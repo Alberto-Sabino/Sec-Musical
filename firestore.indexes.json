@@ -96,6 +96,15 @@
         { "fieldPath": "id_setor", "order": "ASCENDING" },
         { "fieldPath": "data_atualizacao", "order": "DESCENDING" }
       ]
+    },
+    {
+      "collectionGroup": "usuarios",
+      "queryScope": "COLLECTION",
+      "fields": [
+        { "fieldPath": "ids_setor", "arrayConfig": "CONTAINS" },
+        { "fieldPath": "ativo", "order": "ASCENDING" },
+        { "fieldPath": "capabilities.solicitacoes_agir_setor", "order": "ASCENDING" }
+      ]
     }
   ],
   "fieldOverrides": []

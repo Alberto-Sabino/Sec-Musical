@@ -142,11 +142,13 @@ Funcionalidades do Admin:
 A solução será construída com arquitetura simples baseada em **Vue + Firebase**, evitando backend tradicional no fluxo principal do MVP.
 
 ### Stack principal
-- **Vue** para interface
+- **Vue** (com Vue Router e Vite) para interface
 - **Firebase Authentication** para login e sessão
 - **Cloud Firestore** para dados
 - **Cloud Storage** para arquivos
 - **Firebase Hosting** para publicação
+- **Cloud Functions** (Node 22) para lógica privilegiada: sincronização de claims e envio de notificações
+- **Firebase Cloud Messaging (Web)** para notificações push
 - **Firebase Security Rules** para autorização
 - **Firebase Emulator Suite** para desenvolvimento e testes locais
 - **Git** para versionamento
@@ -159,10 +161,17 @@ No MVP:
 - a segurança não depende apenas da interface;
 - não haverá backend tradicional obrigatório para o fluxo principal.
 
-### Quando adicionar Cloud Functions
+### Cloud Functions
+| Função | Tipo | Região | Estado |
+|---|---|---|---|
+| `syncClaimsFromUsuario` | callable; sincroniza Custom Claims (Spec 17/23) | `us-central1` | publicada |
+| `notificarSolicitacaoCriada`, `notificarSolicitacaoAtualizada` | triggers de `solicitacoes`; enviam push FCM por FID quando a solicitação é criada, assumida ou concluída (Spec 25) | `southamerica-east1` (a do Firestore) | implementadas, **não publicadas** |
+
+As funções de notificação não escrevem em `solicitacoes` e não criam coleção de auditoria de envios. O estado vivo de publicação fica em `docs/decisoes/status-execucao.md`.
+
+### Quando adicionar novas Cloud Functions
 Somente se houver necessidade real de:
 - lógica privilegiada adicional;
-- notificações automáticas;
 - rotinas agendadas;
 - integrações externas;
 - saneamento automático de dados órfãos.
@@ -205,6 +214,15 @@ Campos principais:
 > do campo em legados é tratada como `false`. As regras do Firestore permitem ao
 > usuário apenas a transição `true → false` do próprio documento (nenhum outro
 > campo), mantendo bloqueada toda a demais escrita em `usuarios`.
+
+### Subcoleção `usuarios/{id_usuario}/fcm_ids/{fid}` (Spec 25)
+Uma instalação de browser por documento; o ID do documento é o Firebase Installation
+ID (FID). Campo único: `data_atualizacao` (timestamp do servidor). O usuário cria,
+atualiza e remove apenas os próprios documentos; o cliente não lê essa subcoleção. A
+Cloud Function de notificações a lê via Admin SDK e remove o documento quando o FCM
+informa que o FID não está mais registrado. Nenhum campo novo no documento
+`usuarios/{id_usuario}`, que continua sem escrita pelo cliente (exceto
+`primeiro_acesso`).
 
 ### Coleção `setores`
 Campos principais:
@@ -280,6 +298,7 @@ Campos principais:
 ### Subcoleções de auditoria
 - `arquivos/{id_arquivo}/auditoria`
 - `solicitacoes/{id_solicitacao}/auditoria`
+- `usuarios/{id_usuario}/fcm_ids` (registro de instalações FCM, Spec 25)
 
 > A auditoria de solicitações é append-only (`acao`, `id_usuario`,
 > `status_anterior`, `status_novo`, `data`) e registra os eventos do fluxo
@@ -311,9 +330,8 @@ Campos principais:
 ---
 
 ## Modos de execução (emulador e produção)
-O Cloud Billing (Blaze) está **ativo**: o Cloud Storage real (bucket em
-`southamerica-east1`) e as Cloud Functions (`syncClaimsFromUsuario`) estão
-publicados e validados em produção. As operações de arquivo são **reais** em
+O Cloud Billing (Blaze) está **ativo** e o Cloud Storage real (bucket em
+`southamerica-east1`) está em produção. As operações de arquivo são **reais** em
 ambos os modos; não há camada simulada.
 
 A infraestrutura de arquivos usa o SDK real do Storage e tem uma única

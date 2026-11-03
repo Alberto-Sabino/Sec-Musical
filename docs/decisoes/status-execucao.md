@@ -9,9 +9,22 @@ Não registrar intenção como se fosse entrega concluída.
 
 ---
 
+### Spec 25 — FCM Web com FIDs + envio server-side via Cloud Functions
+- Status: **implementada e validada localmente; não publicada em produção** (detalhes em `docs/specs/spec-25-firestore-cloud-messages.md` §11)
+- Feito: triggers `notificarSolicitacaoCriada`/`notificarSolicitacaoAtualizada` (`southamerica-east1`); regras e testes de `usuarios/{uid}/fcm_ids`; índice composto de `usuarios`; ciclo de vida do registro, destino da notificação, componente `NotificacaoFcm.vue`, convite `AtivarNotificacoes.vue` e Service Worker estático `public/firebase-messaging-sw.js`
+- Decisões: idempotência priorizando não perder push (sem estado durável; duplicata rara aceita e colapsada por `tag`); cancelamento fora de escopo; Node 22.23.3; Service Worker estático com SDK compat por `importScripts` (Firefox não suporta Service Worker em módulo)
+- Base: `firebase` 13.1.0, `@firebase/rules-unit-testing` 6.0.0, `firebase-admin` 14.5.0, `firebase-functions` 7.4.0, Node 22.23.3
+- Validação: test:unit 208 testes sem falhas, eslint OK, build e build:prod OK, regras via Docker 162/162. `format:check` falha em arquivos anteriores não tocados
+- Correção (2026-11-03): corrida de geração no registro FCM que fazia o primeiro acesso logar `messaging/invalid-on-registered-handler` no console; tratada como benigna quando a geração mudou (Spec 25 §11.2), com teste de regressão em `tests/unit/cicloFcm.test.js`
+- Regressão local (2026-11-03): A.1 (automatizados), A.3 (produto) e A.4 (cliente FCM no emulador) executadas sem regressões. O disparo dos triggers não é validável no emulador (bug `firebase-tools` 13.29.1 / `firebase-functions` 7; firebase/firebase-tools#8925) — decidido validar no smoke em produção (Rota 1)
+- Decisões de publicação fechadas (2026-11-03): decisões 1 a 7 da §1.1 do `guia-publicacao-v2.md` confirmadas — aceitar o aviso de engines sem upgrade para Node 24 nem `overrides`; chave VAPID própria gerada e gravada em `VITE_FIREBASE_VAPID_KEY` no `.env.prod`; Service Worker compat; `retry: true` + janela 30 min + tetos 500/20; índice composto de `usuarios`; convite "Ativar notificações"; ciclo FCM no logout
+- Pendências: commit + tag de ponto de retorno; habilitar a API FCM Registration (`fcmregistrations.googleapis.com`) e ajustar restrições da chave web; publicar Functions (`nodejs22`), regras e índice; smoke test em produção (disparo dos triggers + envio FCM real + push em segundo plano e clique); monitorar 24 h pós-publicação
+
+---
+
 ## Estado atual
-- Fase ativa: **Sprint 3 concluída** (Specs 13, 14, 15 e 16 aplicadas) + Analytics GA4 + **Spec 17 aplicada** (Custom Claims + hardening de rules + Cloud Functions) + **Spec 18 aplicada** (Biblioteca Global: escopo global|setor + admin_global) + **Spec 19 aplicada** (UI Motion: animações leves e padronizadas) + **Spec 20 aplicada** (primeiro acesso: troca obrigatória de senha via flag `primeiro_acesso`) + **Spec 21 aplicada** (auditoria `anexo_visualizado` após download do anexo final) + **Spec 22 aplicada** (capabilities no Firestore + claim `caps[]`; autorização migrada, legado mantido) + **Spec 23 aplicada** (hard cut: legado `nivel_acesso`/`admin_global` removido; `cargo` + `arquivo_privado` + capabilities/caps como única base)
-- Ambiente de produção: **funcional e completo** — Hosting (v0.5.0), Firestore (regras + índices), Authentication, **Cloud Storage real** e **Cloud Functions** (`syncClaimsFromUsuario`) publicados, operando e validados; Analytics GA4 ativo
+- Fase ativa: Sprints 1 a 3 concluídas e Specs 11 a 24 aplicadas (Specs 13 a 25 têm entrada própria abaixo, com resultado e validação). **Spec 25** (notificações FCM) implementada e validada localmente, **não publicada**.
+- Ambiente de produção: **funcional e completo** — Hosting (v0.5.0), Firestore (regras + índices), Authentication, **Cloud Storage real** e a callable `syncClaimsFromUsuario` (`us-central1`, `nodejs20`) publicados, operando e validados; Analytics GA4 ativo. **Não publicado:** os triggers de notificação (Spec 25), o índice de `usuarios` e as regras de `fcm_ids`
 - Sprints anteriores: Sprint 1 (Spec 09) e Sprint 2 (Spec 10) concluídas; ajustes Spec 11 e Spec 12 aplicados
 - Status geral: **MVP em produção plena (dia da virada concluído)** — ver `docs/decisoes/dia-da-virada.md`
 - **Billing/Blaze:** **ativo**. Cloud Storage real (bucket `sec-musical-mvp.firebasestorage.app` em `southamerica-east1`) e Cloud Functions no ar. Não há mais pendência de Billing.
@@ -19,7 +32,9 @@ Não registrar intenção como se fosse entrega concluída.
 ### Dia da virada (produção) — concluído
 - **Publicação completa:** Hosting, Firestore (regras + índices), Storage (regras + bucket real), Cloud Functions e CORS do bucket publicados; runbook executado em `docs/guias/guia-publicacao-piloto.md` (§B/§C). Registro em `docs/decisoes/dia-da-virada.md`.
 - **Correções da virada:** (1) visibilidade de arquivo privado no formulário (select booleano→token string, `biblioteca.js`/`PaginaArquivoForm.vue`); (2) índices compostos de `arquivos` para o perfil que vê privados (listagem por tipo + busca), que faltavam em produção (`firestore.indexes.json`).
-- **Pendências conhecidas (aceitas, pós-piloto):** upgrade `firebase` 11→12 (CVE transitório de `@grpc/grpc-js`, fora do bundle do browser); runtime das Cloud Functions Node 20 (descomissionamento em 2026-10-30) — reavaliar upgrade antes de novo deploy de Functions.
+- **Pendências conhecidas (aceitas, pós-piloto):**
+  - **CVE transitivo em `@grpc/grpc-js` 1.9.16** (via `@firebase/firestore` 4.19.0). O `npm audit --omit=dev` do frontend ainda reporta 4 vulnerabilidades altas com `firebase` 13.1.0, e o `npm audit fix --force` propõe um downgrade para o `firebase` 9, que não deve ser usado. Verificado em 2026-10-30: o código afetado (`@grpc/grpc-js`, `getAuthContext`, `ServerCredentials`) não está no bundle do navegador; o pacote só consta em `node_modules`. O `audit` de `functions/` não reporta vulnerabilidades. Aguardar uma versão do `firebase` que atualize o `@grpc/grpc-js`.
+  - **Runtime das Functions:** `firebase.json` e `functions/package.json` apontam para `nodejs22`, mas a produção ainda roda `syncClaimsFromUsuario` em `nodejs20` até o próximo deploy (`docs/guias/guia-publicacao-v2.md`).
 
 ### Spec 13 — Shell autenticado, navegação global e orientação inicial
 - Status: aplicado (produção)
@@ -181,19 +196,21 @@ Não registrar intenção como se fosse entrega concluída.
 ---
 
 ## Última atualização
-- Data: 2026-10-22
+- Data: 2026-10-30
 - Responsável: Kiro
-- Status: concluído
+- Status: concluído (Spec 25 implementada localmente; publicação pendente)
 
 ### Resumo
-- Objetivo: aplicar a Spec 24 — defesa em profundidade nas `storage.rules` (extensão no path + nível válido), testes anti-bypass e consistência docs×scripts de seed.
-- Resultado: helpers `temExtensao`/`extensaoBiblioteca`/`nivelValido` aplicados no create/update/delete; 12 testes anti-bypass novos; `setup-local.md` e `piloto-seed-dados.md` alinhados aos scripts reais.
+- Objetivo: implementar a Spec 25 — notificações FCM Web por FID com envio server-side por Cloud Functions, após upgrade de base (firebase 13, admin 14, functions 7, Node 22.23.3).
+- Resultado: triggers de `solicitacoes`, subcoleção `usuarios/{uid}/fcm_ids` com regras e testes, ciclo de vida do registro no cliente, componente de notificação em primeiro plano e Service Worker estático. Spec 24 (anterior): defesa em profundidade nas `storage.rules`, 12 testes anti-bypass, `setup-local.md` e `piloto-seed-dados.md` alinhados.
 
 ### Validação
-- Testes de regras (Docker) OK (152/152)
+- Testes unitários OK (207), eslint OK, build e build:prod OK
+- Testes de regras (Docker) OK (162/162)
 
 ### Pendências
 - Publicar `storage.rules` em produção (`firebase deploy --only storage`)
+- Spec 25: publicar Functions, regras e índice; chave VAPID e API FCM Registration; smoke test com FCM real (ver Spec 25 §11.4)
 
 ### Bloqueios
 - Nenhum

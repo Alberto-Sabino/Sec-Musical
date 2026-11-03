@@ -92,8 +92,8 @@ afirmar o que o código ou o estado de produção não sustentam. Detalhe comple
 desta regra no `README.md` ("Regra de alinhamento da documentação").
 
 ## Billing/Blaze ativo (produção plena)
-O Cloud Billing (Blaze) está **ativo**: o Cloud Storage real e as Cloud
-Functions (`syncClaimsFromUsuario`) estão publicados e validados em produção. A
+O Cloud Billing (Blaze) está **ativo** e o Cloud Storage real está em produção
+(estado de publicação: `docs/decisoes/status-execucao.md`). A
 regra operacional transitória "quando Billing estiver ausente" foi **encerrada**
 na virada de produção (ver `docs/decisoes/dia-da-virada.md`). Permanecem válidas,
 como invariantes de arquitetura (não como restrição transitória):

@@ -29,7 +29,7 @@ Este documento é o registro datado da virada. O estado vivo do projeto fica em
 3. Cloud Functions: `npm install` em `functions/` + `firebase deploy --only functions`
    (habilitou as APIs necessárias; cleanup policy do Artifact Registry = 1 dia).
 4. Usuários do piloto: criados via `scripts/seed-producao.mjs` (Admin SDK no Cloud
-   Shell), que grava o doc `usuarios/{uid}` **e** injeta os custom claims na mesma
+   Shell; arquivo **não versionado** de propósito, pois contém dados reais do piloto), que grava o doc `usuarios/{uid}` **e** injeta os custom claims na mesma
    execução — fechando o bootstrap do 1º admin e a sincronização sem passo manual.
 5. CORS do bucket: `gsutil cors set` com as origens do Hosting
    (`sec-musical-mvp.web.app` e `sec-musical-mvp.firebaseapp.com`).
@@ -82,6 +82,9 @@ oficial (Spec 22); claims espelham as capabilities (`ativo`, `ids_setor`, `caps`
 - Setores, arquivos, solicitações e usuários criados e operando.
 
 ## Pendências conhecidas (aceitas, pós-piloto)
+
+> Registro de 2026-10-22. A situação atual (firebase 13, `nodejs22`, CVE ainda
+> reportado pelo `npm audit`) está em `docs/decisoes/status-execucao.md`.
 
 - **Upgrade `firebase` 11→12.** `npm audit --omit=dev` reporta 4 high em
   `@grpc/grpc-js` (transitivo via `@firebase/firestore`). **Não afeta o bundle do

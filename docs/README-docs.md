@@ -1,27 +1,11 @@
 # Índice da documentação — Portal Musical MVP
 
-Mapa da pasta `docs/`. O MVP está **funcional em produção** (Hosting, Auth,
-Firestore e regras de Storage publicados). A documentação registra as decisões, o
-contrato do domínio e a evolução das specs.
+Mapa da pasta `docs/`. A documentação registra as decisões, o contrato do
+domínio e a evolução das specs.
 
-> Estado vivo do projeto: ver [`decisoes/status-execucao.md`](decisoes/status-execucao.md).
-> É a fonte única de "o que já foi feito e o que falta".
-
----
-
-## Estado atual (resumo)
-
-- **Sprints 1, 2 e 3 concluídas.** Specs 09 a 16 aplicadas; Analytics GA4 ativo
-  (só em `producao`).
-- **Specs 17 a 23** aplicadas (Custom Claims + hardening de rules + Cloud
-  Functions, Biblioteca Global, UI Motion, primeiro acesso, auditoria de anexo,
-  capabilities e hard cut do legado).
-- **Produção plena (dia da virada concluído):** Hosting, Firestore (regras +
-  índices), Authentication, **Cloud Storage real** e **Cloud Functions**
-  (`syncClaimsFromUsuario`) publicados e validados. **Cloud Billing (Blaze)
-  ativo** — não há mais pendência de Billing. Registro em
-  [`decisoes/dia-da-virada.md`](decisoes/dia-da-virada.md); runbook executado em
-  [`guias/guia-publicacao-piloto.md`](guias/guia-publicacao-piloto.md).
+> **Estado vivo** (o que está entregue, publicado e pendente): ver
+> [`decisoes/status-execucao.md`](decisoes/status-execucao.md). É o único lugar onde
+> esse estado é mantido; os demais documentos apontam para ele.
 
 ---
 
@@ -32,23 +16,19 @@ docs/
   README-docs.md            ← este índice
   master/                   ← documento técnico mestre (fonte de verdade do produto)
   steering/                 ← guardrails permanentes (01 a 05)
-  specs/                    ← specs de domínio e de execução (01 a 19, contínuas)
+  specs/                    ← specs de domínio e de execução (01 a 25, contínuas)
   guias/                    ← runbooks e referências operacionais
   decisoes/                 ← decisões de UX/código e status de execução
 ```
 
 ---
 
-## Fonte de verdade (ordem de precedência)
+## Precedência e ordem de leitura
 
-Em caso de dúvida, conflito ou ambiguidade, seguir esta ordem:
-
-1. `master/documento-tecnico-mestre-portal-musical-mvp.md`
-2. `steering/steering-01.md` … `steering-05.md`
-3. `specs/` — a spec mais específica do tema em questão
-4. Código já existente no repositório
-
-Se houver conflito real entre documentos, **parar e pedir confirmação humana**.
+A ordem de precedência (mestre → steering → spec mais específica → estado vivo →
+código), a ordem obrigatória de leitura e a regra de parar diante de conflito
+ficam no [`README.md`](../README.md) da raiz, seções "Fonte de verdade" e "Ordem
+obrigatória de leitura". Para subir o ambiente, comece por `guias/setup-local.md`.
 
 ---
 
@@ -99,6 +79,7 @@ evoluções.
 | 22 | Capabilities & Claims — `usuarios.capabilities` + claim `caps[]` (legado mantido) |
 | 23 | Hard cut — remove `nivel_acesso`/`admin_global`; `cargo` + `arquivo_privado`; capabilities/caps como única base |
 | 24 | Hardening de Storage Rules (extensão no path + nível válido) + testes anti-bypass + consistência de seeds |
+| 25 | FCM Web (notificações) por FID + envio server-side por Cloud Functions — implementada e validada localmente; publicação e smoke test pendentes |
 
 ## guias/
 
@@ -106,6 +87,7 @@ Runbooks e referências operacionais:
 
 - `setup-local.md` — como rodar o projeto localmente (emuladores via Docker, seeds, testes).
 - `guia-publicacao-piloto.md` — runbook de publicação e ativação do Billing (deploys restantes).
+- `guia-publicacao-v2.md` — roteiro da publicação da Spec 25 (notificações FCM) e do upgrade de base: regressão local, console, deploy, teste em produção e reversão.
 - `claims-e-sincronizacao.md` — Custom Claims do Storage: o que são, como sincronizar e depurar.
 - `analytics-eventos.md` — eventos GA4, parâmetros e relatórios sugeridos.
 - `piloto-seed-dados.md` — estrutura exata dos documentos iniciais (contrato de dados).
@@ -118,19 +100,8 @@ Runbooks e referências operacionais:
 
 ---
 
-## Ordem de leitura recomendada
-
-Para contexto completo antes de implementar:
-
-1. `master/documento-tecnico-mestre-portal-musical-mvp.md`
-2. `steering/steering-01.md` a `steering-05.md`
-3. `decisoes/status-execucao.md` (o que já está pronto e o que falta)
-4. A(s) spec(s) específica(s) do tema em que vai trabalhar
-5. `guias/setup-local.md` para subir o ambiente
-
-> Para execução histórica das Sprints, as Specs 09 (Sprint 1) e 10 (Sprint 2)
-> descrevem os lotes. Ambas já estão concluídas; novas evoluções entram como
-> specs próprias (padrão das Specs 11 a 19).
+> As Specs 09 (Sprint 1) e 10 (Sprint 2) descrevem os lotes de execução e estão
+> concluídas; novas evoluções entram como specs próprias (padrão das Specs 11 a 25).
 
 ---
 

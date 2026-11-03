@@ -46,6 +46,9 @@
         />
       </BaseCard>
 
+      <!-- Convite para ativar notificações (só aparece se o browser suporta e a permissão está pendente). -->
+      <AtivarNotificacoes />
+
       <!-- 3. Cards dos módulos acessíveis -->
       <BaseCard v-for="mod in modulos" :key="mod.modulo">
         <button
@@ -73,6 +76,7 @@ import ContainerPagina from '@/componentes/ContainerPagina.vue'
 import CabecalhoPagina from '@/componentes/CabecalhoPagina.vue'
 import BaseCard from '@/componentes/BaseCard.vue'
 import BaseSelect from '@/componentes/BaseSelect.vue'
+import AtivarNotificacoes from '@/componentes/AtivarNotificacoes.vue'
 import IconeConta from '@/componentes/icones/IconeConta.vue'
 import IconeBiblioteca from '@/componentes/icones/IconeBiblioteca.vue'
 import IconeSolicitacoes from '@/componentes/icones/IconeSolicitacoes.vue'

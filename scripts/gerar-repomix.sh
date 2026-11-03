@@ -58,9 +58,9 @@ gerar "03-stack-configs.md" \
 gerar "04-backend-seguranca.md" \
   "functions/**,firebase.json,.firebaserc,firestore.rules,firestore.indexes.json,storage.rules"
 
-# 05 — Frontend núcleo & UI: entrada do app, componentes, enums.
+# 05 — Frontend núcleo & UI: entrada do app, componentes, enums e design system.
 gerar "05-frontend-ui.md" \
-  "src/app/**,src/componentes/**,src/enums/**"
+  "src/app/**,src/componentes/**,src/enums/**,design-system/**,public/**"
 
 # 06 — Frontend domínio: serviços e composables (regras de negócio / estado).
 gerar "06-frontend-dominio.md" \
@@ -74,6 +74,18 @@ gerar "07-frontend-navegacao.md" \
 gerar "08-testes-scripts.md" \
   "tests/**,src/tests/**,scripts/**,Dockerfile.rules-test"
 
+# 10–14 — Camada de relações (Graphify): mapa arquivo → bloco e ligações entre arquivos.
+# Atualiza o grafo (só AST, sem LLM e sem custo) e gera as notas de relações.
+if command -v graphify >/dev/null 2>&1; then
+  echo ">> atualizando grafo (graphify update .)"
+  graphify update . >/dev/null
+  echo ">> gerando camada de relações (10–14)"
+  python3 scripts/gerar-kit-ia.py
+else
+  echo "!! graphify não encontrado no PATH: camada de relações (10–14) não gerada."
+  echo "   Instale com: uv tool install graphifyy"
+fi
+
 echo ""
 echo "=================================================="
 echo "Blocos gerados em $OUT/ :"
@@ -85,6 +97,8 @@ done
 total=$(cat "$OUT"/*.md | wc -c)
 echo "--------------------------------------------------"
 printf "  %-34s %8d bytes  (~%d tokens)\n" "TOTAL" "$total" "$((total/4))"
+echo ""
+echo "Workspace de IA externo: suba todos os arquivos de $OUT/ (comece por 10-kit-leia-primeiro.md)."
 echo ""
 echo "Dica de carregamento por tarefa:"
 echo "  - Onboarding da IA .......: 00 primeiro, depois os demais em ordem"

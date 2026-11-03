@@ -12,8 +12,11 @@ O "porquê" das decisões de UX e de estilo está em `docs/decisoes/decisoes-ux.
 
 - Vue 3 (`<script setup>`) + Vue Router.
 - Vite para dev/build.
-- Firebase (Auth, Firestore, Storage). Em desenvolvimento tudo roda contra os
-  emuladores locais (Docker) — ver `docs/guias/setup-local.md`.
+- Firebase (Auth, Firestore, Storage, Cloud Functions e FCM Web). Em desenvolvimento
+  tudo roda contra os emuladores locais (Docker), exceto o FCM, que não tem emulador —
+  ver `docs/guias/setup-local.md`.
+- Node 22.23.3 (frontend, Functions e imagens Docker). Versões das dependências:
+  `package.json` e `functions/package.json`.
 
 Sem biblioteca de UI, sem gerenciador de estado externo, sem lib de ícones. Se
 for tentado a adicionar uma dependência, pense duas vezes: quase tudo aqui foi
@@ -25,9 +28,8 @@ feito com o mínimo de dependências de propósito.
 npm install
 cp .env.example .env.local        # preencher as chaves
 docker compose up -d emuladores   # sobe Auth/Firestore/Storage/Functions
-npm run seed:emulador             # usuários + setores
-npm run seed:arquivos             # arquivos de exemplo
-npm run seed:solicitacoes         # solicitações de exemplo
+npm run seed:emulador             # setores + usuários (com claims)
+npm run seed:clonar-arquivos      # opcional: clona arquivos entre setores
 npm run dev                       # app (fala com os emuladores)
 ```
 
@@ -35,8 +37,8 @@ Antes de abrir um PR:
 
 ```bash
 npm run build        # tem que passar
-npm run test:unit    # helpers puros
-npm run lint         # eslint --fix
+npm run test:unit    # helpers puros, backend de notificações, ciclo FCM e Service Worker
+npm run lint         # eslint --fix (altera arquivos; use `npx eslint .` só para checar)
 npm run format       # prettier
 ```
 
@@ -57,6 +59,8 @@ src/
   modulos/        # telas por domínio: autenticacao, biblioteca, solicitacoes, admin
   router/         # rotas e guards
   servicos/       # camadas de dados e integração (ver abaixo)
+public/           # arquivos estáticos servidos na raiz (robots.txt, firebase-messaging-sw.js)
+functions/        # Cloud Functions (pacote isolado; não importa de src/)
 ```
 
 ## A regra mais importante: camadas
@@ -149,15 +153,25 @@ Coisas que você vai encontrar e é bom seguir para manter a consistência:
   provisionados pela Cloud Function `syncClaimsFromUsuario` (e injetados pelo seeder
   no emulador). Não há mais `nivel_acesso`/`admin_global`. Capability ausente =
   negado (fail-closed).
+- **Notificações push (Spec 25).** O envio é feito só por Cloud Functions
+  (`functions/notificacoes.js` é puro e testável; `index.js` liga os triggers). No
+  cliente, o ciclo de registro é um módulo puro com portas injetadas
+  (`servicos/casos_de_uso/notificacoesFcm.js`), e `App.vue` o dirige por um único valor
+  derivado (o UID). Não chame `register()` em watchers de rota, em render ou no
+  callback de token. O Service Worker (`public/firebase-messaging-sw.js`) é estático:
+  a versão do SDK e a configuração ficam nele, e o teste unitário garante que batem
+  com `package-lock.json` e `.env.prod`. Ao criar um novo evento notificável, atualize
+  a matriz da Spec 25, `classificarEvento` e os testes; nunca grave em `solicitacoes` a
+  partir do trigger.
 - **Bucket**: o seeder e o app têm que usar o mesmo bucket
   (`VITE_FIREBASE_STORAGE_BUCKET`). Se divergirem, o arquivo é gravado num bucket
   que o app não consulta e você vê 404 no download/remoção.
 - **Emulador é persistente**: os dados ficam num volume Docker (exporta ao
   derrubar, importa ao subir). Para começar limpo, remova o volume — ver
   `docs/guias/setup-local.md`.
-- **Produção do Storage + Cloud Functions** dependem de Billing (Blaze) e ainda não
-  foram validadas; trate como pendente. Runbook em
-  `docs/guias/guia-publicacao-piloto.md` (§B).
+- **Publicação.** Storage e a callable de claims já estão em produção; as funções de
+  notificação ainda não. Estado: `docs/decisoes/status-execucao.md`. Roteiro:
+  `docs/guias/guia-publicacao-v2.md`.
 
 ## Como evoluir (autorização e novos recursos)
 

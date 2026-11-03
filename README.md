@@ -20,7 +20,7 @@ Em caso de dúvida, conflito ou ambiguidade, seguir esta ordem:
 
 1. `docs/master/documento-tecnico-mestre-portal-musical-mvp.md`
 2. `docs/steering/steering-01.md` até `docs/steering/steering-05.md`
-3. `docs/specs/` — a spec mais específica do tema (01 a 19; 01–08 são as specs base de domínio)
+3. `docs/specs/` — a spec mais específica do tema (01 a 25; 01–08 são as specs base de domínio)
 4. `docs/decisoes/status-execucao.md` (estado vivo do projeto)
 5. Código já existente no repositório
 
@@ -44,14 +44,11 @@ Antes de implementar qualquer coisa, ler nesta ordem:
 
 ### Estado atual do projeto
 
-O MVP está **funcional em produção** (Hosting, Auth, Firestore, Cloud Storage e
-Cloud Functions publicados e validados). As Sprints 1, 2 e 3 estão concluídas
-(Specs 09 a 16), além das Specs 17, 18, 19 e do hard cut de capabilities (Specs
-22 e 23). O **Cloud Billing (Blaze) está ativo**: o Cloud Storage real
-(bucket em `southamerica-east1`) e as Cloud Functions (`syncClaimsFromUsuario`)
-estão no ar. O registro da publicação está em
-`docs/decisoes/dia-da-virada.md`; o runbook executado, em
-`docs/guias/guia-publicacao-piloto.md`.
+O MVP está **funcional em produção** e o Cloud Billing (Blaze) está ativo. O que já
+foi entregue, o que está publicado e o que está pendente (incluindo a Spec 25,
+notificações FCM, ainda não publicada) fica em `docs/decisoes/status-execucao.md`,
+que é o único lugar onde esse estado é mantido. Registro da virada:
+`docs/decisoes/dia-da-virada.md`.
 
 ### Specs base de domínio (01 a 08)
 
@@ -71,7 +68,7 @@ técnico do domínio. Consultá-las ao mexer no tema correspondente:
 
 As Specs 09 (Sprint 1) e 10 (Sprint 2) descrevem os lotes de execução e estão
 **concluídas**. Novas evoluções entram como specs próprias (padrão das Specs 11
-a 19).
+a 25).
 
 ---
 
@@ -85,13 +82,9 @@ O projeto roda em dois modos, controlados por `VITE_APP_MODE` (`emulador` |
 - `producao`: sem emuladores; aponta para o **Cloud Storage real** e as
   **Cloud Functions** em produção (Billing/Blaze ativo).
 
-Regras que permanecem válidas em ambos os modos:
-
-- manter o mesmo contrato de dados;
-- manter o formato oficial de `id_nuvem`;
-- não criar campos temporários no Firestore;
-- a camada de arquivos tem uma única implementação real (`firebase.js`); não há
-  implementação mock.
+Os invariantes que valem nos dois modos (mesmo contrato de dados, formato de
+`id_nuvem`, sem campos temporários, uma única implementação real da camada de
+arquivos) estão no documento técnico mestre, seção "Modos de execução".
 
 ---
 

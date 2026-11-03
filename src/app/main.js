@@ -3,7 +3,10 @@ import App from './App.vue'
 import { router } from '@/router'
 import { dispararEvento } from '@/servicos/firebase/analytics'
 import { ERROS } from '@/enums/eventosAnalytics'
+import { capturarSolicitacaoDaUrl } from '@/composables/usarNotificacoesFcm'
 import '@/componentes/tokens.css'
+
+capturarSolicitacaoDaUrl()
 
 const app = createApp(App)
 

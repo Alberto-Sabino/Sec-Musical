@@ -37,7 +37,7 @@
 - paginação/cursor nas listagens (P2 — fica para quando "doer");
 - cache de globais por sessão (P2);
 - padronização do contrato de erro `throw` vs `{ ok, erro }` (P2);
-- upgrade `firebase` 11→12 e runtime Node das Functions (manutenção já registrada em `docs/decisoes/dia-da-virada.md`);
+- upgrade `firebase` 11→12 e runtime Node das Functions (manutenção registrada em `docs/decisoes/dia-da-virada.md`; o upgrade para `firebase` 13 e Node 22 foi feito na Spec 25);
 - qualquer mudança em Firestore Rules ou no frontend de autorização.
 
 ---

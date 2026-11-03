@@ -6,6 +6,9 @@ dist-ssr
 # Repomix
 repomix-out
 
+# Graphify (grafo de conhecimento local; reconstruído pelos git hooks)
+graphify-out/
+
 # Variáveis de ambiente (Vite)
 .env
 .env.local

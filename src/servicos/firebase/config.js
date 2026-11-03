@@ -12,6 +12,10 @@ export const firebaseConfig = {
   measurementId: import.meta.env.VITE_FIREBASE_MEASUREMENT_ID,
 }
 
+// Chave pública VAPID do FCM Web (Console do Firebase > Cloud Messaging > Web Push
+// certificates). Opcional: sem ela, o SDK usa a chave padrão do FCM. É pública.
+export const vapidKeyFcm = import.meta.env.VITE_FIREBASE_VAPID_KEY || undefined
+
 // Modo único da aplicação (fonte única de verdade do ambiente).
 // Deriva o comportamento das camadas a partir de UMA variável.
 //

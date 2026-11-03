@@ -3,7 +3,7 @@
 Guia curto para rodar o projeto localmente. Não cobre produção.
 
 ## Pré-requisitos
-- Node 20+
+- Node 22.23.3 (LTS; runtime oficial do projeto, incluindo Cloud Functions e imagens Docker)
 - npm
 - Docker (apenas para os testes de regras)
 
@@ -18,6 +18,16 @@ Ver `.env.example`. Destaques:
 - `VITE_APP_MODE` — modo único da aplicação (flag única que deriva emuladores + destino dos arquivos):
   - `emulador` — emuladores locais ligados; upload/download/remoção reais via **Storage emulator**. Modo de desenvolvimento (padrão). O login e o desenvolvimento dependem dos emuladores.
   - `producao` — sem emuladores; **Cloud Storage real** de produção (Billing/Blaze ativo). Usado pela build `build:prod`.
+
+- `VITE_FIREBASE_VAPID_KEY` — chave pública VAPID do FCM Web (opcional; Console do Firebase > Cloud Messaging > Web Push certificates). Sem ela o SDK usa a chave padrão.
+
+## Notificações push (FCM Web, Spec 25)
+- O FCM **não tem emulador**. Em desenvolvimento só dá para verificar a interface (convite "Ativar notificações", ciclo de registro, escrita em `usuarios/{uid}/fcm_ids` no emulador do Firestore). O envio real por Cloud Functions depende do projeto em produção.
+- No `.env.local`, `VITE_FIREBASE_API_KEY`, `VITE_FIREBASE_MESSAGING_SENDER_ID` e `VITE_FIREBASE_APP_ID` precisam estar preenchidos com os valores públicos reais (ver `.env.example`), **mesmo no emulador**. O Auth aceitaria valores fictícios, mas o Firebase Installations (base do FCM) falha com `installations/missing-app-config-values` se faltarem, e o registro de FID não acontece.
+- Service Worker e Push exigem contexto seguro: funcionam em `http://localhost` e HTTPS. Acessando por IP da rede em HTTP, o app detecta a falta de suporte e não registra nada.
+- O Service Worker é o arquivo estático `public/firebase-messaging-sw.js`. Ele guarda a configuração pública do app web e a versão do SDK (`importScripts` do compat). Ao mudar a versão de `firebase` no `package-lock.json` ou as chaves do `.env.prod`, atualize o arquivo: `npm run test:unit` falha se divergirem (`tests/unit/serviceWorkerFcm.test.js`).
+- Os triggers (`notificarSolicitacaoCriada` e `notificarSolicitacaoAtualizada`) ficam na região `southamerica-east1` e usam `firebase-admin` 14, que exige Node >= 22.
+- O **disparo** dos triggers não é validável no emulador: o `firebase-tools` 13.29.1 mata a função ao invocá-la (chama `functions.config()`, removido no `firebase-functions` 7). É defeito só do emulador; produção não é afetada. O disparo e o envio são validados pelo smoke em produção (`guia-publicacao-v2.md` Parte D). Detalhes: Spec 25 §11.4.
 
 ## Executar a aplicação
 ```bash
@@ -39,7 +49,10 @@ Storage `9199`.
 > instaladas **dentro da imagem** (`Dockerfile.emuladores`). Ao alterar o código
 > em `functions/`, refazer o build: `docker compose up -d --build emuladores`.
 > A callable `syncClaimsFromUsuario` fica em
-> `http://127.0.0.1:5001/sec-musical-mvp/us-central1/syncClaimsFromUsuario`.
+> `http://127.0.0.1:5001/sec-musical-mvp/us-central1/syncClaimsFromUsuario`. Os
+> triggers de notificação são declarados pelo mesmo pacote e o emulador de Functions
+> os carrega; o envio real exige o FCM, que não tem emulador (ver a seção de
+> notificações abaixo). Não testei a execução desses triggers no emulador.
 Persistência: os dados são mantidos entre reinícios num volume Docker
 (`emulador-dados`, montado em `/data`). No `down`/`stop`, o entrypoint faz um
 export explícito para `/data/export`; no `up` seguinte, reimporta esse estado.

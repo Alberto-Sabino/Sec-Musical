@@ -4,14 +4,17 @@
 Definir a arquitetura prática do projeto para que Vue e Firebase sejam usados com simplicidade, clareza e boa separação de responsabilidades.
 
 ## Stack oficial
-- Vue
-- Vue Router
+- Vue, Vue Router e Vite
 - Firebase Authentication
 - Cloud Firestore
 - Cloud Storage
 - Firebase Hosting
 - Firebase Security Rules
 - Firebase Emulator Suite
+- Cloud Functions (Node 22), restritas aos usos listados abaixo
+- Firebase Cloud Messaging (Web), para notificações push
+
+Versões e funções publicadas: ver o documento técnico mestre (§8) e `package.json`.
 
 ## Decisão arquitetural central
 O MVP não depende de backend tradicional no fluxo principal.
@@ -20,7 +23,7 @@ Isso significa:
 - upload e download acontecem pela aplicação;
 - regras do Firebase fazem parte da proteção real do sistema;
 - Firestore e Storage não são detalhes de infraestrutura, mas parte central da arquitetura;
-- Cloud Functions só entram se houver necessidade real posterior.
+- Cloud Functions só entram por necessidade real e aprovada; hoje existem a sincronização de claims e o envio de notificações (documento técnico mestre §8).
 
 ## Organização sugerida do projeto
 - `src/app`
@@ -35,7 +38,8 @@ Isso significa:
 - `src/servicos/repositorios`
 - `src/servicos/casos_de_uso`
 - `src/router`
-- `src/tests`
+- `public` (arquivos estáticos servidos na raiz, como o Service Worker do FCM)
+- `functions` (pacote isolado das Cloud Functions; não importa de `src/`)
 
 ## Separação de responsabilidades
 ### Interface
@@ -91,9 +95,8 @@ Não criar no início:
 - máquina de estados completa se transições simples resolverem;
 - backend espelho do que já está protegido por regras.
 
-## Quando Cloud Functions podem entrar
+## Quando novas Cloud Functions podem entrar
 Somente se surgir necessidade real de:
-- notificações automáticas;
 - rotinas agendadas;
 - integrações externas;
 - operações privilegiadas fora do alcance confortável das regras;

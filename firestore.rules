@@ -71,6 +71,31 @@ service cloud.firestore {
         && request.auth.uid == idUsuario
         && soMudaPrimeiroAcesso();
       allow create, delete: if false;
+
+      // ---- usuarios/{uid}/fcm_ids/{fid} (Spec 25) ----
+      // Uma instalação de browser por documento; o ID do documento é o FID.
+      // O próprio usuário cria/atualiza/remove só os seus. Campo único e estrito:
+      // data_atualizacao == request.time (serverTimestamp). Sem leitura pelo cliente
+      // (a Function lê via Admin SDK) e sem escrita no documento principal
+      // usuarios/{uid}. Criar/atualizar exige usuário ativo; remover é sempre
+      // permitido ao dono (revogação no logout/onUnregistered).
+      function fidValido(idFid) {
+        return idFid.matches('^[A-Za-z0-9_-]{1,128}$');
+      }
+      function dadosFidValidos() {
+        return request.resource.data.keys().hasOnly(['data_atualizacao'])
+          && request.resource.data.keys().hasAll(['data_atualizacao'])
+          && request.resource.data.data_atualizacao == request.time;
+      }
+      match /fcm_ids/{idFid} {
+        allow read: if false;
+        allow create, update: if estaAutenticado()
+          && request.auth.uid == idUsuario
+          && estaAtivo()
+          && fidValido(idFid)
+          && dadosFidValidos();
+        allow delete: if estaAutenticado() && request.auth.uid == idUsuario;
+      }
     }
 
     // ---- setores ----

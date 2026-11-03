@@ -7,6 +7,16 @@
     </router-view>
     <BarraInferior v-if="mostrarBarra" />
 
+    <!-- Notificação FCM em primeiro plano (Spec 25): componente próprio, montado uma vez. -->
+    <NotificacaoFcm
+      v-if="uidFcm"
+      :notificacao="fcm.estado.notificacao"
+      :aviso="fcm.estado.avisoDeFalhaAoAbrir"
+      @abrir="abrirNotificacao"
+      @fechar="fcm.dispensarNotificacao"
+      @fechar-aviso="fcm.dispensarAviso"
+    />
+
     <!-- Confirmação de saída de formulário com alterações não salvas (dirty-guard). -->
     <Transition name="fade" appear>
       <div
@@ -40,16 +50,20 @@
 </template>
 
 <script setup>
-import { computed, ref } from 'vue'
-import { useRoute } from 'vue-router'
+import { computed, ref, watch, onBeforeUnmount } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
 import BarraInferior from '@/componentes/BarraInferior.vue'
 import BaseBotao from '@/componentes/BaseBotao.vue'
+import NotificacaoFcm from '@/componentes/NotificacaoFcm.vue'
 import { usarSessao } from '@/composables/usarSessao'
+import { usarNotificacoesFcm } from '@/composables/usarNotificacoesFcm'
 import { confirmacaoSaida, responderConfirmacaoSaida } from '@/composables/usarGuardaFormulario'
 import { usarModalAcessivel } from '@/composables/usarModalAcessivel'
 
 const route = useRoute()
-const { estado } = usarSessao()
+const router = useRouter()
+const { estado, definirSetorAtivo } = usarSessao()
+const fcm = usarNotificacoesFcm()
 
 // A barra aparece em toda a área autenticada; nunca na tela de login nem
 // durante o primeiro acesso (Spec 20), em que a navegação global é bloqueada.
@@ -60,6 +74,69 @@ const mostrarBarra = computed(
     route.meta?.requerAuth === true &&
     estado.contexto?.primeiro_acesso !== true,
 )
+
+// --- Notificações FCM (Spec 25 §2.1) ---------------------------------------
+// O ciclo é dirigido por UM valor derivado: o UID quando há sessão com contexto
+// válido e fora do primeiro acesso. Como é uma string, o watcher só dispara quando
+// o valor muda (login, logout, troca de usuário). Refresh de token, navegação e
+// re-render não o alteram, então não geram novo registro nem escritas.
+const uidFcm = computed(() =>
+  estado.autenticado && estado.usuarioAuth && estado.contexto?.primeiro_acesso !== true
+    ? estado.usuarioAuth.uid
+    : null,
+)
+
+watch(
+  uidFcm,
+  (uid, anterior) => {
+    if (uid) {
+      fcm.iniciar(uid)
+    } else if (anterior) {
+      fcm.encerrar({ remoto: false }) // sessão já encerrada: só limpeza local
+    }
+  },
+  { immediate: true },
+)
+
+function abrirSolicitacaoPorId(idSolicitacao) {
+  return fcm.abrirSolicitacao(idSolicitacao, {
+    router,
+    idUsuario: estado.contexto?.id_usuario,
+    contexto: estado.contexto,
+    setorAtivo: estado.setorAtivo,
+    definirSetorAtivo,
+  })
+}
+
+// Toque na notificação em primeiro plano.
+function abrirNotificacao(notificacao) {
+  fcm.dispensarNotificacao()
+  abrirSolicitacaoPorId(notificacao.idSolicitacao)
+}
+
+// Clique em notificação em segundo plano: janela nova (id na URL, guardado até a
+// sessão ficar pronta) ou janela já aberta (mensagem do Service Worker).
+watch(
+  () => uidFcm.value !== null,
+  (pronto) => {
+    if (pronto) {
+      const id = fcm.consumirSolicitacaoPendente()
+      if (id) {
+        abrirSolicitacaoPorId(id)
+      }
+    }
+  },
+  { immediate: true },
+)
+
+const pararOuvinteSw = fcm.ouvirAberturasDoServiceWorker((id) => {
+  if (uidFcm.value) {
+    abrirSolicitacaoPorId(id)
+  } else {
+    fcm.guardarSolicitacaoPendente(id)
+  }
+})
+onBeforeUnmount(pararOuvinteSw)
 
 function responder(sair) {
   responderConfirmacaoSaida(sair)

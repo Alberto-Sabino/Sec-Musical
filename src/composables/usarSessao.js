@@ -10,6 +10,7 @@ import {
   carregarContextoUsuario,
 } from '@/servicos/casos_de_uso/autenticacao'
 import { obterNomesSetores } from '@/servicos/repositorios/repositorioSetores'
+import { encerrarNotificacoesNoLogout } from '@/composables/usarNotificacoesFcm'
 import { CAP, temCapability } from '@/enums/capabilities'
 
 const CHAVE_SETOR_ATIVO = 'portal_musical:setor_ativo'
@@ -150,6 +151,9 @@ async function login(email, senha) {
 }
 
 async function logout() {
+  // Revoga o FID deste browser enquanto a sessão ainda é válida (Spec 25). Limitado
+  // a poucos segundos e sem lançar: o logout não depende do FCM.
+  await encerrarNotificacoesNoLogout()
   await fazerLogout()
   // limpeza efetiva ocorre no observador (usuario = null)
 }

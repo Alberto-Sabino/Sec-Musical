@@ -39,7 +39,7 @@ Projeto Firebase: `sec-musical-mvp`. **Billing/Blaze ativo.**
 ---
 
 ## 0. Pré-requisitos
-- Node 20+ e npm instalados.
+- Node 22.23.3 e npm instalados (runtime oficial das Cloud Functions: `nodejs22`).
 - Conta Firebase com o projeto `sec-musical-mvp`.
 - Firebase CLI:
   ```bash
@@ -124,6 +124,12 @@ firebase deploy --only functions
 > Região: a callable usa a região padrão (`us-central1`), compatível com o cliente
 > (`getFunctions(app)` sem região explícita). Se mudar a região no deploy, ajustar o
 > cliente com `getFunctions(app, '<regiao>')` em `src/servicos/firebase/index.js`.
+> Os triggers de notificação (Spec 25) ficam em `southamerica-east1`, a região do
+> Firestore, e não afetam o cliente.
+
+### B.3.1 Notificações FCM (Spec 25)
+O roteiro de publicação (regressão local, console, deploy, teste em produção e reversão) está em
+[`guia-publicacao-v2.md`](guia-publicacao-v2.md).
 
 ### B.4 Sincronizar os claims dos usuários existentes
 Sem claims, as Storage Rules **negam** acesso a arquivos. Após o deploy, sincronizar
@@ -149,7 +155,7 @@ cada usuário (um admin ativo chama a Function por uid). Opções:
 > de um usuário. Detalhes e depuração em `docs/guias/claims-e-sincronizacao.md`.
 
 > Alternativa usada na virada: o script `scripts/seed-producao.mjs` (Admin SDK, no
-> Cloud Shell) cria o doc `usuarios/{uid}` **e** injeta os claims na mesma
+> Cloud Shell; **não versionado** de propósito, pois contém dados reais do piloto) cria o doc `usuarios/{uid}` **e** injeta os claims na mesma
 > execução, fechando B.4/B.5 para os usuários semeados sem bootstrap manual nem
 > chamada à Function. Útil para criar os usuários iniciais do piloto com as
 > capabilities da matriz oficial (Spec 22).
@@ -260,17 +266,11 @@ Seguir `docs/guias/piloto-indicadores.md`:
 
 ---
 
-## Pendências conhecidas (aceitas, pós-piloto)
+## Pendências conhecidas
 A virada para produção foi **concluída** (Billing/Blaze ativo; Cloud Storage real
-e Cloud Functions no ar). Permanecem, como manutenção futura (não bloqueiam):
-
-- **Upgrade `firebase` 11→12:** o `npm audit` reporta CVE transitório em
-  `@grpc/grpc-js` (via `@firebase/firestore`). Não afeta o bundle do browser
-  (grpc-js só roda em Node; ausente em `dist/`). Correção real = upgrade para o
-  major 12 (breaking), agendado. **Não** usar `npm audit fix --force` (faz
-  downgrade 11→9).
-- **Runtime das Cloud Functions Node 20:** descomissionamento em 2026-10-30.
-  Reavaliar upgrade de runtime/`firebase-functions` antes de um novo deploy de
-  Functions.
+e Cloud Functions no ar). As pendências de manutenção (CVE transitivo do
+`@grpc/grpc-js`, runtime `nodejs22` das Functions e a publicação da Spec 25) ficam em
+`docs/decisoes/status-execucao.md`; o roteiro de publicação está em
+`docs/guias/guia-publicacao-v2.md`.
 
 Registro completo da virada em `docs/decisoes/dia-da-virada.md`.

@@ -26,6 +26,7 @@ Usar como referência principal:
 ## Subcoleções oficiais
 - `arquivos/{id_arquivo}/auditoria`
 - `solicitacoes/{id_solicitacao}/auditoria`
+- `usuarios/{id_usuario}/fcm_ids` (Spec 25): documento por instalação, ID = FID, único campo `data_atualizacao`
 
 ## Campos estruturais que não podem ser inventados sem aprovação
 ### `usuarios`
@@ -86,7 +87,8 @@ Usar como referência principal:
 
 ### Usuário
 - lê apenas o próprio documento em `usuarios`;
-- no primeiro acesso, conclui a troca obrigatória de senha marcando `primeiro_acesso` de `true` para `false` no próprio documento — única escrita permitida em `usuarios`, sem alterar nenhum outro campo;
+- no primeiro acesso, conclui a troca obrigatória de senha marcando `primeiro_acesso` de `true` para `false` no próprio documento — única escrita permitida no documento `usuarios/{uid}`, sem alterar nenhum outro campo;
+- cria, atualiza e remove apenas os próprios documentos em `usuarios/{uid}/fcm_ids/{fid}` (FID com até 128 caracteres `A-Za-z0-9_-`, único campo `data_atualizacao` igual ao horário do servidor; criar e atualizar exigem usuário ativo; remover é sempre permitido ao dono); não lê essa subcoleção;
 - lê os arquivos públicos do próprio setor e os arquivos públicos globais;
 - cria solicitação apenas no próprio setor;
 - lê apenas as próprias solicitações;
