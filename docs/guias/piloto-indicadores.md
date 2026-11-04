@@ -1,4 +1,4 @@
-# Indicadores do piloto — Portal Musical MVP
+# Indicadores do piloto — Secretaria Musical MVP
 
 Indicadores simples para acompanhar o piloto controlado. Manter leve; sem analytics sofisticado.
 

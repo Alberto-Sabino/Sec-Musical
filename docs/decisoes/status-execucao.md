@@ -1,4 +1,4 @@
-# Status de Execução — Portal Musical MVP
+# Status de Execução — Secretaria Musical MVP
 
 ## Regra de uso
 Atualizar este arquivo ao final de cada lote, de forma curta e objetiva.
@@ -10,7 +10,7 @@ Não registrar intenção como se fosse entrega concluída.
 ---
 
 ### Spec 25 — FCM Web com FIDs + envio server-side via Cloud Functions
-- Status: **implementada e validada localmente; não publicada em produção** (detalhes em `docs/specs/spec-25-firestore-cloud-messages.md` §11)
+- Status: **publicada em produção e validada (desktop e Android) em 2026-11-03**; validação no iOS pendente (depende do PWA instalado na tela de início) — detalhes em `docs/specs/spec-25-firestore-cloud-messages.md` §11
 - Feito: triggers `notificarSolicitacaoCriada`/`notificarSolicitacaoAtualizada` (`southamerica-east1`); regras e testes de `usuarios/{uid}/fcm_ids`; índice composto de `usuarios`; ciclo de vida do registro, destino da notificação, componente `NotificacaoFcm.vue`, convite `AtivarNotificacoes.vue` e Service Worker estático `public/firebase-messaging-sw.js`
 - Decisões: idempotência priorizando não perder push (sem estado durável; duplicata rara aceita e colapsada por `tag`); cancelamento fora de escopo; Node 22.23.3; Service Worker estático com SDK compat por `importScripts` (Firefox não suporta Service Worker em módulo)
 - Base: `firebase` 13.1.0, `@firebase/rules-unit-testing` 6.0.0, `firebase-admin` 14.5.0, `firebase-functions` 7.4.0, Node 22.23.3
@@ -18,12 +18,14 @@ Não registrar intenção como se fosse entrega concluída.
 - Correção (2026-11-03): corrida de geração no registro FCM que fazia o primeiro acesso logar `messaging/invalid-on-registered-handler` no console; tratada como benigna quando a geração mudou (Spec 25 §11.2), com teste de regressão em `tests/unit/cicloFcm.test.js`
 - Regressão local (2026-11-03): A.1 (automatizados), A.3 (produto) e A.4 (cliente FCM no emulador) executadas sem regressões. O disparo dos triggers não é validável no emulador (bug `firebase-tools` 13.29.1 / `firebase-functions` 7; firebase/firebase-tools#8925) — decidido validar no smoke em produção (Rota 1)
 - Decisões de publicação fechadas (2026-11-03): decisões 1 a 7 da §1.1 do `guia-publicacao-v2.md` confirmadas — aceitar o aviso de engines sem upgrade para Node 24 nem `overrides`; chave VAPID própria gerada e gravada em `VITE_FIREBASE_VAPID_KEY` no `.env.prod`; Service Worker compat; `retry: true` + janela 30 min + tetos 500/20; índice composto de `usuarios`; convite "Ativar notificações"; ciclo FCM no logout
-- Pendências: commit + tag de ponto de retorno; habilitar a API FCM Registration (`fcmregistrations.googleapis.com`) e ajustar restrições da chave web; publicar Functions (`nodejs22`), regras e índice; smoke test em produção (disparo dos triggers + envio FCM real + push em segundo plano e clique); monitorar 24 h pós-publicação
+- Publicação (2026-11-03): índices, regras, Functions (`nodejs22`, incluindo migração do `syncClaimsFromUsuario`) e Hosting publicados; smoke validado em desktop e Android. Service Worker servido com `no-cache` e content-type JS confirmados
+- PWA mínimo (2026-11-03): `public/manifest.webmanifest` (`display: standalone`, `#2456c4`) e ícones em `public/icons/` (192/512, maskable, `apple-touch-icon` 180, favicons 32/16, `favicon.svg`); `index.html` com manifest, `apple-touch-icon` e metatags `apple-mobile-web-app-*`. Pré-requisito do Web Push no iOS. Sem offline/precache (fora de escopo). Ícone de origem: `repomix-out/logo2.png`
+- Pendências: validar o Web Push no iOS (Adicionar à Tela de Início + abrir pelo ícone); monitorar 24 h pós-publicação (leituras/escritas, logs `resultado: "falha"`, faturamento)
 
 ---
 
 ## Estado atual
-- Fase ativa: Sprints 1 a 3 concluídas e Specs 11 a 24 aplicadas (Specs 13 a 25 têm entrada própria abaixo, com resultado e validação). **Spec 25** (notificações FCM) implementada e validada localmente, **não publicada**.
+- Fase ativa: Sprints 1 a 3 concluídas e Specs 11 a 24 aplicadas (Specs 13 a 25 têm entrada própria abaixo, com resultado e validação). **Spec 25** (notificações FCM) publicada em produção em 2026-11-03 e validada em desktop e Android; validação no iOS pendente (PWA na tela de início).
 - Ambiente de produção: **funcional e completo** — Hosting (v0.5.0), Firestore (regras + índices), Authentication, **Cloud Storage real** e a callable `syncClaimsFromUsuario` (`us-central1`, `nodejs20`) publicados, operando e validados; Analytics GA4 ativo. **Não publicado:** os triggers de notificação (Spec 25), o índice de `usuarios` e as regras de `fcm_ids`
 - Sprints anteriores: Sprint 1 (Spec 09) e Sprint 2 (Spec 10) concluídas; ajustes Spec 11 e Spec 12 aplicados
 - Status geral: **MVP em produção plena (dia da virada concluído)** — ver `docs/decisoes/dia-da-virada.md`

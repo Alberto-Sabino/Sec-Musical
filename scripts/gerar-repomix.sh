@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 #
 # gerar-repomix.sh
-# Gera a base técnica do Portal Musical empacotada em blocos Repomix separados por
+# Gera a base técnica do Secretaria Musical empacotada em blocos Repomix separados por
 # contexto, prontos para serem enviados a uma IA externa. Cada bloco é uma unidade
 # coerente que pode ser carregada isoladamente, economizando janela de contexto.
 #

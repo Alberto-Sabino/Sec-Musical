@@ -1,4 +1,4 @@
-# Design System — Portal Musical (MASTER)
+# Design System — Secretaria Musical (MASTER)
 
 > Fonte única de verdade visual do projeto. Documenta o design system **existente**;
 > não é uma proposta nova. Código-fonte dos tokens: `src/componentes/tokens.css`.

@@ -1,6 +1,6 @@
 <template>
   <ContainerPagina>
-    <CabecalhoPagina titulo="Portal Musical" subtitulo="Acesse com suas credenciais" />
+    <CabecalhoPagina titulo="Secretaria Musical" subtitulo="Acesse com suas credenciais" />
 
     <BaseCard>
       <form class="login" @submit.prevent="enviar">

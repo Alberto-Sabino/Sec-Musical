@@ -1,7 +1,7 @@
 # Spec 13 — Shell autenticado, navegação global e orientação inicial
 
 ## Objetivo
-Implementar a base estrutural da Sprint 3 para que a área autenticada do Portal Musical funcione como um sistema único, navegável por módulos, com foco em previsibilidade, clareza e baixo risco de alucinação na implementação.
+Implementar a base estrutural da Sprint 3 para que a área autenticada do Secretaria Musical funcione como um sistema único, navegável por módulos, com foco em previsibilidade, clareza e baixo risco de alucinação na implementação.
 
 Esta spec cobre apenas o que é transversal e global:
 - shell autenticado;
@@ -432,4 +432,4 @@ Durante esta spec, o Kiro não deve:
 - tratar esta spec como redesign visual amplo.
 
 ## Resultado final esperado
-Ao concluir esta spec, a área autenticada do Portal Musical deve ter uma base estrutural clara, modular e persistente, com navegação direta entre módulos, contexto mais forte na home e comportamento previsível de retorno e troca de rota, sem poluição visual e sem dependência nova desnecessária.
+Ao concluir esta spec, a área autenticada do Secretaria Musical deve ter uma base estrutural clara, modular e persistente, com navegação direta entre módulos, contexto mais forte na home e comportamento previsível de retorno e troca de rota, sem poluição visual e sem dependência nova desnecessária.

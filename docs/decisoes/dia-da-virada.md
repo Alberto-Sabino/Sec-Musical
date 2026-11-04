@@ -1,6 +1,6 @@
 # Dia da virada — publicação em produção (2026-10-22)
 
-Registro factual da virada do Portal Musical MVP para **produção plena**, com
+Registro factual da virada do Secretaria Musical MVP para **produção plena**, com
 Cloud Billing (Blaze) ativo. Branch publicada: `feature/v0.5.0`, mergeada em
 `master`. Projeto Firebase: `sec-musical-mvp`.
 

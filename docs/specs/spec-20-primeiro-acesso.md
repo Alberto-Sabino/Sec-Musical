@@ -1,6 +1,6 @@
 # Spec 20 — Primeiro acesso: troca obrigatória de senha (flag `primeiro_acesso`)
 
-**Projeto:** Portal Musical MVP (Vue/Vite + Firebase)  
+**Projeto:** Secretaria Musical MVP (Vue/Vite + Firebase)  
 **Baseline:** 2026-10-20  
 **Objetivo:** aumentar segurança operacional forçando a troca da senha padrão no primeiro acesso, sem depender de Cloud Functions.
 

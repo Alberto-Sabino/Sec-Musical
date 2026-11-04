@@ -1,6 +1,6 @@
 # Spec 24 — Hardening de Storage Rules + testes anti-bypass + consistência de seeds
 
-**Projeto:** Portal Musical MVP (Vue/Vite + Firebase)
+**Projeto:** Secretaria Musical MVP (Vue/Vite + Firebase)
 **Baseline:** 2026-10-22 (pós dia da virada — produção plena, Billing/Blaze ativo)
 **Origem:** avaliação externa em `docs/relatorio-gemini-acoes.md` (plano P1). Os itens P0 (virada de Storage/Functions, CORS, download real) já foram concluídos na virada — ver `docs/decisoes/dia-da-virada.md`. Esta spec trata apenas melhorias P1.
 **Objetivo:** ampliar a cobertura de testes anti-bypass do Storage e alinhar a documentação de seeds aos scripts reais. A validação de extensão no path entra como **melhoria oportunística / débito técnico** — não como pendência ou falha de segurança.

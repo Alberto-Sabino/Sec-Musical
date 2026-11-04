@@ -24,7 +24,7 @@ Isso implica:
 
 ## Docs obrigatórios para esta execução
 Ler antes de iniciar:
-- Documento técnico mestre — Portal Musical MVP
+- Documento técnico mestre — Secretaria Musical MVP
 - Steering 01 a Steering 05
 - Spec 02 — Autenticação, sessão e contexto do usuário
 - Spec 03 — Design system base e layout mobile-first
@@ -228,4 +228,4 @@ Não incluir como parte desta entrega:
 - backend tradicional ou Cloud Functions sem necessidade comprovada.
 
 ## Resultado final
-Ao concluir esta spec, o Portal Musical MVP entra em estado de operação piloto real dentro do escopo aprovado.
+Ao concluir esta spec, o Secretaria Musical MVP entra em estado de operação piloto real dentro do escopo aprovado.

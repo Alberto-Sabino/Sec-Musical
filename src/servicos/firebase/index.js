@@ -33,7 +33,7 @@ if (usarEmuladores) {
     : 'Storage de produção'
 
   console.info(
-    `[Portal Musical] Modo=${MODO_APP} | emuladores=${usarEmuladores ? 'ligados' : 'desligados'} | arquivos → ${destinoArquivos}`,
+    `[Secretaria Musical] Modo=${MODO_APP} | emuladores=${usarEmuladores ? 'ligados' : 'desligados'} | arquivos → ${destinoArquivos}`,
   )
 }
 

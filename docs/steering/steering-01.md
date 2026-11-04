@@ -1,7 +1,7 @@
 # Steering 01 — Produto e limites do MVP
 
 ## Objetivo
-Garantir que toda implementação permaneça aderente ao problema real do Portal Musical MVP e não desvie para funcionalidades prematuras.
+Garantir que toda implementação permaneça aderente ao problema real do Secretaria Musical MVP e não desvie para funcionalidades prematuras.
 
 ## Problema que o produto resolve
 O MVP existe para:

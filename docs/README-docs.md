@@ -1,4 +1,4 @@
-# Índice da documentação — Portal Musical MVP
+# Índice da documentação — Secretaria Musical MVP
 
 Mapa da pasta `docs/`. A documentação registra as decisões, o contrato do
 domínio e a evolução das specs.

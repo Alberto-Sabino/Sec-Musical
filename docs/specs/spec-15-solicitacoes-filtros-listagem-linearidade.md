@@ -456,4 +456,4 @@ Durante esta spec, o Kiro não deve:
 - alterar o módulo Biblioteca.
 
 ## Resultado final esperado
-Ao concluir esta spec, o módulo de Solicitações do Portal Musical deve ter listagens mais controláveis, de/talhes mais lineares, histórico mais útil e tratamento de anexo final mais seguro, preservando a simplicidade do MVP e sem introduzir complexidade desnecessária.
+Ao concluir esta spec, o módulo de Solicitações do Secretaria Musical deve ter listagens mais controláveis, de/talhes mais lineares, histórico mais útil e tratamento de anexo final mais seguro, preservando a simplicidade do MVP e sem introduzir complexidade desnecessária.

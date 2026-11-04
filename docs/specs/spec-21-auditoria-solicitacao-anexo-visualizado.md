@@ -1,6 +1,6 @@
 # Spec 21 — Solicitações: auditoria “anexo_visualizado” (após download com sucesso)
 
-**Projeto:** Portal Musical MVP (Vue/Vite + Firebase)  
+**Projeto:** Secretaria Musical MVP (Vue/Vite + Firebase)  
 **Baseline:** 2026-10-20  
 **Objetivo:** registrar auditoria real (append-only) quando o solicitante baixar com sucesso o anexo final (`resposta.pdf`) de uma solicitação concluída.
 

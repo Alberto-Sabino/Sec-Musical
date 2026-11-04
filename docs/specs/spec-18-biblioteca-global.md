@@ -1,6 +1,6 @@
 # Biblioteca Global por padrão (escopo `global|setor`) + `admin_global` + hardening de rules (v2)
 
-**Projeto:** Portal Musical MVP (Vue/Vite + Firebase)  
+**Projeto:** Secretaria Musical MVP (Vue/Vite + Firebase)  
 **Baseline:** 2026-10-06  
 **Objetivo:** permitir que arquivos da Biblioteca sejam **globais por padrão** (visíveis em todos os setores), com opção de restringir a um setor; manter `nivel_acesso` (1/2) independente de escopo; introduzir claim `admin_global` para governança de escrita em globais.
 
@@ -230,7 +230,7 @@ Parar se precisar:
 
 # Continuação
 — UI: indicador de arquivo global + gating de ações + guard de edição (admin_global)
-**Projeto:** Portal Musical MVP (Vue/Vite + Firebase)
+**Projeto:** Secretaria Musical MVP (Vue/Vite + Firebase)
 **Baseline:** 2026-10-06
 **Pré-requisito:** Spec “Biblioteca Global por padrão (escopo `global|setor` + claim `admin_global`)” já implementada com sucesso.
 

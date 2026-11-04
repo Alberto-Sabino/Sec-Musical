@@ -1,4 +1,4 @@
-# Portal Musical MVP
+# Secretaria Musical MVP
 
 Implementação orientada por IA com **Kiro**, usando **Vue + Firebase**, com execução controlada por documentação e foco em baixo desperdício de tokens.
 
@@ -6,7 +6,7 @@ Implementação orientada por IA com **Kiro**, usando **Vue + Firebase**, com ex
 
 ## Objetivo deste repositório
 
-Construir o **Portal Musical MVP** com execução disciplinada por IA, sem expansão indevida de escopo, sem backend tradicional e com segurança tratada desde o início.
+Construir o **Secretaria Musical MVP** com execução disciplinada por IA, sem expansão indevida de escopo, sem backend tradicional e com segurança tratada desde o início.
 
 > Para manutenção e evolução do código (convenções, arquitetura em camadas,
 > fontes únicas de verdade e pontos de atenção do Firebase), ver

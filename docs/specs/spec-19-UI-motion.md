@@ -1,6 +1,6 @@
 # Spec 19 — UI Motion: animações leves e padronizadas (smooth, sem perder métricas)
 
-**Projeto:** Portal Musical MVP (Vue/Vite + Firebase)  
+**Projeto:** Secretaria Musical MVP (Vue/Vite + Firebase)  
 **Baseline:** 2026-10-06  
 **Objetivo:** adicionar e padronizar animações **leves, consistentes e previsíveis** para melhorar a sensação de fluidez (“smooth”) **sem degradar performance** (Lighthouse/WebPageTest) e **sem instabilidade visual** (layout shift).
 

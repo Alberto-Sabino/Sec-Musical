@@ -1,6 +1,6 @@
 # Spec 23 — Hard cut: capabilities como única base (remover legado) + `cargo` + `arquivo_privado`
 
-**Projeto:** Portal Musical MVP (Vue/Vite + Firebase)  
+**Projeto:** Secretaria Musical MVP (Vue/Vite + Firebase)  
 **Baseline:** 2026-10-20  
 **Objetivo:** concluir a migração iniciada na Spec 22 removendo completamente o legado (`nivel_acesso`, `admin_global`) e adotando **capabilities** como única base de autorização (Firestore) e **caps** como única base de autorização no Storage (Custom Claims). Substituir o “nível de acesso” do arquivo por `arquivo_privado` (booleano) e substituir o “nível de acesso” do usuário por `cargo` (string de exibição).
 

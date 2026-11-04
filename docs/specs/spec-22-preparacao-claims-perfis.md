@@ -1,6 +1,6 @@
 # Spec 22 — Capabilities & Claims (migração compatível com legado)
 
-**Projeto:** Portal Musical MVP (Vue/Vite + Firebase)  
+**Projeto:** Secretaria Musical MVP (Vue/Vite + Firebase)  
 **Baseline:** 2026-10-20  
 **Objetivo:** introduzir um modelo evolutivo de **capabilities** (fonte de verdade no Firestore) e um espelho mínimo em **Custom Claims** (lista de strings) para endurecer e preparar autorização por perfil **sem quebrar o comportamento atual** do MVP. Esta spec mantém compatibilidade com o legado (`nivel_acesso`, `admin_global`) e prepara o hard cut para uma spec seguinte.
 

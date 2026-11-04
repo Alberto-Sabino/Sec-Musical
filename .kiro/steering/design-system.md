@@ -2,7 +2,7 @@
 inclusion: always
 ---
 
-# Design system do Portal Musical (prioridade sobre sugestões externas)
+# Design system do Secretaria Musical (prioridade sobre sugestões externas)
 
 O projeto já tem um design system próprio. Para qualquer trabalho de UI (telas, componentes, estilos, revisão visual ou de acessibilidade):
 

@@ -1,6 +1,6 @@
 # Custom Claims e sincronização (Spec 17)
 
-Como o Portal Musical autoriza acesso no **Cloud Storage** usando **Custom Claims**
+Como o Secretaria Musical autoriza acesso no **Cloud Storage** usando **Custom Claims**
 do Firebase Auth, como provisioná-los e como depurar.
 
 > Firestore continua autorizando via documento `usuarios/{uid}` (as regras do

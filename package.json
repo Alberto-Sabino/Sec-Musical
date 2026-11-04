@@ -1,7 +1,7 @@
 {
   "name": "sec-musical-mvp",
   "version": "1.0.0",
-  "description": "Portal Musical MVP - Vue + Firebase, execução controlada por documentação.",
+  "description": "Secretaria Musical MVP - Vue + Firebase, execução controlada por documentação.",
   "type": "module",
   "directories": {
     "doc": "docs"

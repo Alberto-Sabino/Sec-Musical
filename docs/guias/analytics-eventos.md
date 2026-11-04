@@ -1,4 +1,4 @@
-# Analytics — Eventos GA4 do Portal Musical MVP
+# Analytics — Eventos GA4 do Secretaria Musical MVP
 
 Este documento descreve os eventos de Google Analytics (GA4) do projeto: onde
 são disparados, quais parâmetros carregam e que relatórios podem ser montados no

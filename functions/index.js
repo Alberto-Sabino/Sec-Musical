@@ -1,4 +1,4 @@
-// Cloud Functions do Portal Musical:
+// Cloud Functions do Secretaria Musical:
 //  - syncClaimsFromUsuario (callable): sincroniza Custom Claims a partir de usuarios/{uid}
 //    (Specs 17 e 23; docs/guias/claims-e-sincronizacao.md);
 //  - notificarSolicitacaoCriada e notificarSolicitacaoAtualizada (triggers de solicitacoes):

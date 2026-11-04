@@ -1,14 +1,14 @@
 # SPEC — FCM Web com Firebase Installation IDs (FIDs) + envio server-side via Cloud Functions
 
-**Status:** implementada e validada localmente (testes unitários, regras via Docker, builds em 2026-10-30; regressão manual do produto e do cliente FCM no emulador em 2026-11-03). **Não publicada em produção**; o disparo dos triggers e o envio FCM real dependem do smoke em produção. Pendências e riscos: §11.4 e §11.5. Roteiro de publicação: `docs/guias/guia-publicacao-v2.md`.  
-**Projeto:** Portal Musical MVP (Vue/Vite + Firebase)  
+**Status:** **publicada em produção em 2026-11-03** e validada em desktop e Android (smoke após o deploy). Implementação e testes locais: unitários, regras via Docker e builds. No iOS o Web Push depende do PWA instalado na tela de início (§11.5) — validação no iPhone pendente. Pendências e riscos: §11.4 e §11.5. Roteiro de publicação: `docs/guias/guia-publicacao-v2.md`.  
+**Projeto:** Secretaria Musical MVP (Vue/Vite + Firebase)  
 **Baseline original:** 2026-10-26
 
 > Spec orientada a execução por agente de IA; não substitui revisão humana, especialmente em segurança. Os guardrails reduzem riscos conhecidos, mas não permitem prometer ausência absoluta de falhas. O agente explicita riscos residuais e para diante de conflito de contrato ou falta de estratégia aprovada de idempotência.
 
 ## 0) Objetivo
 
-Notificações FCM end-to-end no Portal Musical web: registrar FIDs no cliente, receber mensagens em primeiro e segundo plano, enviar push server-side por Cloud Functions a partir dos eventos aprovados (§6) e manter a regressão dos recursos existentes.
+Notificações FCM end-to-end na Secretaria Musical web: registrar FIDs no cliente, receber mensagens em primeiro e segundo plano, enviar push server-side por Cloud Functions a partir dos eventos aprovados (§6) e manter a regressão dos recursos existentes.
 
 ### 0.1) Decisões de planejamento (2026-10-30)
 
@@ -248,6 +248,7 @@ Antes de qualquer novo upgrade de `firebase`, `firebase-admin`, `firebase-functi
 | Cliente: adaptadores | `src/servicos/firebase/messaging.js`, `src/servicos/repositorios/repositorioFcm.js` |
 | Cliente: interface | `src/composables/usarNotificacoesFcm.js`, `src/componentes/NotificacaoFcm.vue`, `src/componentes/AtivarNotificacoes.vue`, ligação em `App.vue`, `main.js`, `PaginaInicial.vue` e `usarSessao.js` (logout) |
 | Service Worker | `public/firebase-messaging-sw.js`; cabeçalho `no-cache` em `firebase.json` |
+| PWA (pré-requisito do Web Push no iOS) | `public/manifest.webmanifest` (`display: standalone`, `theme_color`/`background_color` `#2456c4`); ícones em `public/icons/` (192/512, 192/512 maskable, `apple-touch-icon` 180, favicons 32/16 e `favicon.svg`); `index.html` com `rel="manifest"`, `apple-touch-icon` e metatags `apple-mobile-web-app-*` |
 
 ### 11.2 Comportamento implementado no cliente
 
@@ -278,9 +279,9 @@ Escala (`tests/unit/notificacoesFcm.test.js`): o evento `criada` com 3, 30 e 300
 1. **Envio real pelo FCM.** Não há emulador de FCM. O envio por `fid` com `sendEach` foi validado por tipos e por testes com portas falsas. Falta o smoke test em produção.
 2. **Disparo dos triggers no emulador.** O emulador de Functions do `firebase-tools` 13.29.1 chama `functions.config()`, removido no `firebase-functions` 7, e mata a função ao ser invocada (firebase/firebase-tools#8925; corrigido no CLI ≥ 14). É um defeito **só do emulador** — o runtime de produção do Google não é afetado. Decisão de 2026-11-03: não subir o CLI agora (stop condition §10); o disparo dos triggers é coberto pelo smoke em produção (guia Parte D), junto do envio real.
 3. **Deploy.** Funções em `nodejs22` e `southamerica-east1`, regras e índice composto não foram publicados.
-4. **Browser real.** Validado manualmente no emulador em 2026-11-03 (Edge): Service Worker ativo, registro e escrita de FID em `usuarios/{uid}/fcm_ids`, sem duplicar no reload, logout removendo o FID, troca de usuário e permissão negada sem quebrar o app. Falta confirmar push em segundo plano e clique, que dependem de envio real (produção).
+4. **Smoke em produção.** Executado em 2026-11-03 após o deploy: notificações validadas em **desktop** e **Android** (primeiro/segundo plano/app fechado, clique abrindo o detalhe, troca de setor, assumir e concluir). No **iOS** depende do PWA instalado na tela de início (§11.5); o PWA mínimo foi adicionado e a validação no iPhone fica pendente.
 5. **Regressão manual do produto (§9)** em emulador: executada em 2026-11-03, sem regressões.
-6. **Pré-requisitos de console:** chave VAPID gerada e gravada em `VITE_FIREBASE_VAPID_KEY` (2026-11-03). Falta habilitar a API FCM Registration (`fcmregistrations.googleapis.com`) e restringir a chave de API web por referenciador.
+6. **Pré-requisitos de console:** chave VAPID gerada e gravada em `VITE_FIREBASE_VAPID_KEY`; FCM Registration API habilitada e chave de API web restringida (2026-11-03).
 
 ### 11.5 Riscos residuais e decisões pendentes
 
@@ -291,6 +292,7 @@ Escala (`tests/unit/notificacoesFcm.test.js`): o evento `criada` com 3, 30 e 300
 - **FID em mais de um usuário:** o envio ocorre uma vez ao FID e a limpeza remove o documento de todos os donos.
 - **Service Worker com SDK compat** (§1.4) e **versão do SDK escrita no arquivo:** ao subir `firebase` no `package-lock.json`, atualizar o arquivo; o teste falha se divergir.
 - **Aviso de engines** do `@firebase/app` (§0.2).
+- **iOS (Safari/Chrome):** o Web Push só funciona com o app **instalado como PWA** na tela de início (iOS/iPadOS 16.4+); numa aba comum o navegador não suporta push e o convite "Ativar notificações" nem aparece. Por isso o app traz um PWA mínimo (manifest `display: standalone`, `apple-touch-icon`, metatags `apple-mobile-web-app-*`); sem precache nem offline (fora de escopo). Validado em desktop e Android em 2026-11-03; no iOS depende de "Adicionar à Tela de Início" e abrir pelo ícone. Implementação e geração dos ícones: §12.
 - **Revisão humana pendente** das decisões derivadas: `retry: true`, janela de 30 minutos, tetos de 500 administradores e 20 FIDs, índice composto em `usuarios`, convite "Ativar notificações" na Início e chamada do ciclo FCM no `logout`.
 
 ### 11.6 Custo do piloto e verificação de loops (2026-10-30)
@@ -312,3 +314,49 @@ Escala (`tests/unit/notificacoesFcm.test.js`): o evento `criada` com 3, 30 e 300
 | Cliente: 25 usuários com 50 cargas por dia | 1.250 escritas (6,3%) e 1.250 leituras de regra (2,5%) | |
 
 Fontes dos limites: `firebase.google.com/pricing`, consultada em 2026-10-30. FCM é gratuito. Cada gravação em `fcm_ids` custa uma leitura de regra, porque `estaAtivo()` lê o documento do usuário. Não foi verificada a cobrança de Eventarc nem de Cloud Logging para esse volume.
+
+## 12) PWA e ícones (pré-requisito do Web Push no iOS, 2026-11-03)
+
+O Web Push no iOS/iPadOS (16.4+) só funciona com o app instalado como PWA na tela de início
+(§11.5). Para isso foi adicionado um PWA mínimo — manifest, ícones e metatags — **sem** offline,
+precache ou `vite-plugin-pwa` (fora de escopo; evolução futura).
+
+### 12.1 Arquivos
+
+- `public/manifest.webmanifest`: `name` "Secretaria Musical", `short_name` "Sec. Musical",
+  `display: standalone`, `start_url`/`scope` `/`, `theme_color`/`background_color` `#2456c4`
+  (token `--cor-primaria`), e os ícones (192, 512 e as versões `maskable`).
+- `index.html`: `link rel="manifest"`, `apple-touch-icon`, favicons e metatags
+  `apple-mobile-web-app-capable`/`-status-bar-style`/`-title`; `theme-color` `#2456c4`.
+- `public/icons/`: ícones gerados (tabela abaixo).
+
+Firebase Hosting serve `.webmanifest` e os ícones diretamente (o rewrite `**` → `/index.html`
+só atua quando o arquivo não existe), sem configuração extra.
+
+### 12.2 Ícones
+
+| Arquivo | Tamanho | Uso | Observação |
+|---|---|---|---|
+| `icon-192.png`, `icon-512.png` | 192, 512 | PWA (`purpose: any`) | logo completo |
+| `icon-192-maskable.png`, `icon-512-maskable.png` | 192, 512 | PWA (`purpose: maskable`) | símbolo a ~78% sobre o azul de fundo, com margem segura para o recorte do SO |
+| `apple-touch-icon.png` | 180 | tela de início do iOS | PNG sem transparência |
+| `favicon-32.png`, `favicon-16.png` | 32, 16 | aba do navegador | derivados do `favicon.svg` |
+| `favicon.svg` | vetorial | favicon moderno | documento com colcheia, branco sobre `#2456c4`; símbolo simples, legível em 16px (o logo completo não lê nesse tamanho) e sem margem de corte (o favicon não sofre máscara do SO) |
+
+### 12.3 Geração (reprodutível)
+
+Ícone de origem do app: `repomix-out/logo2.png` (1254×1254; pasta aberta com documentos, clave
+de sol e a sigla "CCB", branco sobre azul ~`#0D46B8`). O arquivo fica em `repomix-out/`, que é
+ignorado pelo git; guardar a origem ao regenerar.
+
+Processo (sem instalar nada no host; containers efêmeros `docker run --rm`):
+
+1. Ícones PNG a partir do `logo2.png` com Pillow (Python): resize direto para 192/512/180/32/16;
+   as versões `maskable` reduzem o símbolo a ~78% e preenchem a borda com a cor amostrada do
+   canto do próprio logo, para a emenda ficar invisível.
+2. `favicon.svg` desenhado à mão (documento + colcheia) e rasterizado para `favicon-16/32.png`
+   com `librsvg2-bin` (`rsvg-convert`).
+3. Ao final, as imagens Docker usadas são removidas; nada permanece no host.
+
+O favicon é propositalmente distinto do ícone do app: nos tamanhos pequenos o logo completo
+(documentos + clave + "CCB") fica ilegível, então o favicon usa só documento + colcheia.

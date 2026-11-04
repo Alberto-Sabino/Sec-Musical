@@ -1,7 +1,7 @@
-# Documento técnico mestre — Portal Musical MVP
+# Documento técnico mestre — Secretaria Musical MVP
 
 ## 1. Objetivo deste documento
-Consolidar em uma única referência a visão funcional, técnica, operacional e de segurança do MVP do **Portal Musical**, usando como base as notas já aprovadas no workspace.
+Consolidar em uma única referência a visão funcional, técnica, operacional e de segurança do MVP do **Secretaria Musical**, usando como base as notas já aprovadas no workspace.
 
 Este documento deve servir para:
 - alinhar produto, operação e desenvolvimento;
@@ -574,7 +574,7 @@ Objetivo: garantir consistência visual, acelerar implementação e reduzir retr
 ---
 
 ## 20. Síntese final
-O Portal Musical MVP nasce para resolver uma dor operacional clara: **tirar a comunicação dispersa do centro do processo e substituí-la por um portal simples, organizado, rastreável e seguro**.
+O Secretaria Musical MVP nasce para resolver uma dor operacional clara: **tirar a comunicação dispersa do centro do processo e substituí-la por um portal simples, organizado, rastreável e seguro**.
 
 A solução foi conscientemente desenhada para ser:
 - simples de operar;

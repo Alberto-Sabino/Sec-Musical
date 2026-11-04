@@ -14,7 +14,7 @@ Ao final desta spec, o projeto deve ter:
 
 ## Docs obrigatórios para esta execução
 Ler antes de iniciar:
-- Documento técnico mestre — Portal Musical MVP
+- Documento técnico mestre — Secretaria Musical MVP
 - Steering 01 a Steering 05
 - Spec 01 — Fundação técnica, ambiente e estrutura inicial
 - Spec 02 — Autenticação, sessão e contexto do usuário

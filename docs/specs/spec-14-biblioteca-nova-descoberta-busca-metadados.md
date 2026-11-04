@@ -533,4 +533,4 @@ Durante esta spec, o Kiro não deve:
 - instalar a biblioteca completa do Lucide.
 
 ## Resultado final esperado
-Ao concluir esta spec, a Biblioteca do Portal Musical deve funcionar como um módulo guiado por tipos e busca por nome, com telas mais previsíveis, metadados mais úteis, suporte real a `.pdf` e `.xlsx`, tratamento seguro de arquivos legados e upload mais robusto, preservando a simplicidade visual do MVP e sem introduzir dependências novas desnecessárias.
+Ao concluir esta spec, a Biblioteca do Secretaria Musical deve funcionar como um módulo guiado por tipos e busca por nome, com telas mais previsíveis, metadados mais úteis, suporte real a `.pdf` e `.xlsx`, tratamento seguro de arquivos legados e upload mais robusto, preservando a simplicidade visual do MVP e sem introduzir dependências novas desnecessárias.

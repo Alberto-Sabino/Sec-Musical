@@ -1,6 +1,6 @@
 # Como contribuir
 
-Guia rápido para quem for mexer no código do Portal Musical. A ideia aqui é
+Guia rápido para quem for mexer no código do Secretaria Musical. A ideia aqui é
 economizar o seu tempo: reunir num lugar só as convenções que já estão espalhadas
 pelo projeto, para você não precisar descobrir tudo lendo arquivo por arquivo.
 

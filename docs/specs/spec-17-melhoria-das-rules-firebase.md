@@ -1,6 +1,6 @@
 # Spec técnica (orientada a agentes de IA) — Custom Claims + Hardening de Rules (Firestore/Storage) + Sync via Cloud Functions
 
-**Projeto:** Portal Musical MVP (Vue/Vite + Firebase)  
+**Projeto:** Secretaria Musical MVP (Vue/Vite + Firebase)  
 **Data:** 2026-10-02  
 **Escopo desta spec:** orientar um agente de IA a implementar **Custom Claims** e **endurecer** (hardening) as regras de **Firestore** e **Cloud Storage**, mantendo o projeto **frontend puro + Firebase** (sem servidor próprio), usando **Cloud Functions (callable)** apenas para **provisionar/sincronizar claims**.
 

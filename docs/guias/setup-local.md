@@ -1,4 +1,4 @@
-# Setup local — Portal Musical MVP
+# Setup local — Secretaria Musical MVP
 
 Guia curto para rodar o projeto localmente. Não cobre produção.
 
