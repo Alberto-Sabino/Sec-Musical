@@ -63,7 +63,7 @@ Não inclui:
 ### Biblioteca
 - escopo setor: usuário ativo do setor lê `nivel_1`; `nivel_2` só admin; escrita/remoção só por admin do setor;
 - escopo global: usuário ativo lê `nivel_1`; `nivel_2` só admin; escrita/remoção só por `admin_global`;
-- validação de MIME (PDF/XLSX) e teto de tamanho.
+- validação de MIME (PDF/XLSX/DOCX) e teto de tamanho.
 
 ### Solicitações
 - o anexo final (`resposta.pdf`) é legível **somente pelo solicitante** — nem o admin lê;

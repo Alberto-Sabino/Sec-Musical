@@ -109,12 +109,12 @@ Usar como referência principal:
 - não lê o anexo final da solicitação (restrito ao solicitante);
 - não opera fora dos setores aos quais pertence.
 
-## Contrato oficial de `id_nuvem` ### Biblioteca - `biblioteca/{id_setor}/nivel_1/{id_arquivo}.pdf`
-- `biblioteca/{id_setor}/nivel_2/{id_arquivo}.pdf`
+## Contrato oficial de `id_nuvem` ### Biblioteca - `biblioteca/{id_setor}/nivel_1/{id_arquivo}.pdf|.xlsx|.docx`
+- `biblioteca/{id_setor}/nivel_2/{id_arquivo}.pdf|.xlsx|.docx`
 
 ### Biblioteca Global
-- `biblioteca_global/nivel_1/{id_arquivo}.pdf`
-- `biblioteca_global/nivel_2/{id_arquivo}.pdf`
+- `biblioteca_global/nivel_1/{id_arquivo}.pdf|.xlsx|.docx`
+- `biblioteca_global/nivel_2/{id_arquivo}.pdf|.xlsx|.docx`
 
 ### Solicitações
 - `solicitacoes/{id_setor}/{id_solicitante}/{id_solicitacao}/resposta.pdf`

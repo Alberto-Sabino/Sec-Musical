@@ -94,7 +94,7 @@ docker run --rm portal-musical-rules-test
 ```
 Os testes ficam em `tests/regras/` e validam cenários permitidos e bloqueados de
 `usuarios`, `arquivos`, `solicitacoes` (Firestore) e dos caminhos de upload no
-`storage.rules` (PDF/XLSX na Biblioteca; PDF no anexo de Solicitações).
+`storage.rules` (PDF/XLSX/DOCX na Biblioteca; PDF no anexo de Solicitações).
 
 ## Estado atual
 - Em desenvolvimento, arquivos (upload/download) usam o **Storage real via SDK** apontando para o **Storage emulator** local (modo `emulador`). Em produção, apontam para o **Cloud Storage real** (Billing/Blaze ativo).

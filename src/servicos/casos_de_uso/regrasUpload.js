@@ -13,11 +13,15 @@ const FORMATOS = {
     extensao: 'xlsx',
     mime: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
   },
+  docx: {
+    extensao: 'docx',
+    mime: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+  },
 }
 
-// Regras do módulo Biblioteca: PDF e XLSX; 2 MB padrão; exceção `metodos` = 50 MB.
+// Regras do módulo Biblioteca: PDF, XLSX e DOCX; 2 MB padrão; exceção `metodos` = 50 MB.
 const BIBLIOTECA = {
-  formatos: [FORMATOS.pdf, FORMATOS.xlsx],
+  formatos: [FORMATOS.pdf, FORMATOS.xlsx, FORMATOS.docx],
   limitePadraoBytes: 2 * MB,
   excecoesPorTipo: {
     metodos: 50 * MB,
@@ -76,7 +80,7 @@ export function validarArquivoBiblioteca(arquivo, tipo) {
   }
   const ext = extensaoDoNome(arquivo.name)
   if (!extensoesBiblioteca().includes(ext)) {
-    return { ok: false, erro: 'Formato não aceito. Envie PDF ou XLSX.' }
+    return { ok: false, erro: 'Formato não aceito. Envie PDF, XLSX ou DOCX.' }
   }
   const limite = limiteBibliotecaBytes(tipo)
   if (arquivo.size > limite) {
@@ -104,7 +108,7 @@ export function validarAnexoSolicitacao(arquivo) {
 // Texto de hint da Biblioteca conforme o tipo selecionado.
 export function hintBiblioteca(tipo) {
   const limite = limiteBibliotecaBytes(tipo)
-  return `PDF ou XLSX · Max: ${limite / MB} MB`
+  return `PDF, XLSX ou DOCX · Max: ${limite / MB} MB`
 }
 
 // Texto de hint do anexo de Solicitações.

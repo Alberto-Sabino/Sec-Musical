@@ -28,10 +28,11 @@ function extensaoDeCaminho(idNuvem) {
   return ponto >= 0 ? nome.slice(ponto + 1).toLowerCase() : ''
 }
 
-// MIME type por extensão (Biblioteca: pdf, xlsx; anexo de solicitações: pdf).
+// MIME type por extensão (Biblioteca: pdf, xlsx, docx; anexo de solicitações: pdf).
 const MIME_POR_EXTENSAO = {
   pdf: 'application/pdf',
   xlsx: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+  docx: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
 }
 
 function mimeDeExtensao(ext) {

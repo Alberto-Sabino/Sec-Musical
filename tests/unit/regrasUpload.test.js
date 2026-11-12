@@ -37,8 +37,8 @@ test('limite de Solicitações é fixo em 2 MB', () => {
   assert.equal(limiteSolicitacoesBytes(), 2 * MB)
 })
 
-test('accept da Biblioteca inclui pdf e xlsx; Solicitações só pdf', () => {
-  assert.equal(acceptBiblioteca(), '.pdf,.xlsx')
+test('accept da Biblioteca inclui pdf, xlsx e docx; Solicitações só pdf', () => {
+  assert.equal(acceptBiblioteca(), '.pdf,.xlsx,.docx')
   assert.equal(acceptSolicitacoes(), '.pdf')
 })
 
@@ -51,6 +51,14 @@ test('validarArquivoBiblioteca aceita PDF e XLSX dentro do limite', () => {
     ok: true,
     erro: '',
   })
+  assert.deepEqual(validarArquivoBiblioteca(arquivo('a.docx', 1 * MB), 'circulares'), {
+    ok: true,
+    erro: '',
+  })
+})
+
+test('validarArquivoBiblioteca aplica 2 MB ao DOCX no tipo padrão', () => {
+  assert.equal(validarArquivoBiblioteca(arquivo('doc.docx', 3 * MB), 'circulares').ok, false)
 })
 
 test('validarArquivoBiblioteca rejeita formato não aceito', () => {

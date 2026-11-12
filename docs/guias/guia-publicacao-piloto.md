@@ -214,7 +214,7 @@ Encarregado e Secretário global:
 - [x] Biblioteca: admin marca arquivo como **Privado** e ele fica realmente privado (some para o encarregado) — correção de visibilidade no formulário.
 - [x] Biblioteca: admin faz upload/edição/remoção no próprio setor; é negado fora do setor.
 - [x] Solicitações: admin do setor anexa `resposta.pdf`; **somente o solicitante** baixa a resposta (admin não baixa).
-- [x] Download real no navegador funciona (CORS OK) para PDF e XLSX.
+- [x] Download real no navegador funciona (CORS OK) para PDF, XLSX e DOCX.
 - [x] Analytics GA4 registrando eventos em produção.
 - [x] E-mail real de redefinição de senha chega (template do Firebase Auth) — ver `docs/specs/spec-16-autenticacao-senha.md`.
 

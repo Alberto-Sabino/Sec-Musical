@@ -10,7 +10,7 @@ Esta spec cobre:
 - identificação visual por tipo;
 - exibição de tamanho do arquivo;
 - tratamento explícito de arquivos legados;
-- suporte real a `.PDF` e `.XLSX` na Biblioteca;
+- suporte real a `.PDF`, `.XLSX` e `.DOCX` na Biblioteca;
 - validações de formato e tamanho específicas da Biblioteca;
 - correção do fluxo técnico de binário e `id_nuvem` no upload/edição/download.
 
@@ -22,11 +22,11 @@ Ao final desta spec, o projeto deve ter:
 - remoção da antiga visão “todos os documentos”;
 - remoção do antigo filtro por tipo via select;
 - cards de documento mais informativos, com tamanho do arquivo em MB;
-- suporte real a arquivos `.PDF` e `.XLSX` na Biblioteca;
+- suporte real a arquivos `.PDF`, `.XLSX` e `.DOCX` na Biblioteca;
 - ordenação alfabética na listagem por tipo;
 - validação de upload da Biblioteca com regras centralizadas;
 - tratamento seguro para arquivos legados sem `tamanho_bytes` e sem `extensao_arquivo`;
-- download correto para `.pdf` e `.xlsx`;
+- download correto para `.pdf`, `.xlsx` e `.docx`;
 - correção do bug de reenvio simbólico herdado da fase mock.
 
 ## Pré-condições obrigatórias
@@ -75,7 +75,7 @@ Esta spec cobre:
 - Lote C — descoberta e escaneabilidade da Biblioteca;
 - parte da Sprint 3 ligada aos metadados da Biblioteca;
 - parte da Sprint 3 ligada ao upload da Biblioteca;
-- correções técnicas mínimas necessárias para `.pdf` e `.xlsx`.
+- correções técnicas mínimas necessárias para `.pdf`, `.xlsx` e `.docx`.
 
 ## Fora de escopo
 Não implementar aqui:
@@ -107,7 +107,7 @@ Não implementar aqui:
 - na tela de resultados da busca;
 - na modal de ação do arquivo.
 - A paginação foi removida do módulo da Biblioteca.
-- Na Biblioteca, os formatos permitidos são `.PDF` e `.XLSX`.
+- Na Biblioteca, os formatos permitidos são `.PDF`, `.XLSX` e `.DOCX`.
 - O limite padrão de upload na Biblioteca é 2 MB.
 - Existe exceção apenas para arquivos do tipo `metodos`, com limite de 50 MB.
 - Ícones do Lucide continuam locais, sem biblioteca completa.
@@ -391,7 +391,7 @@ A partir desta spec, o caminho oficial da Biblioteca passa a ser:
 
 Onde:
 - `extensao` deve refletir o formato real do arquivo aprovado;
-- formatos aceitos nesta spec: `pdf` e `xlsx`;
+- formatos aceitos nesta spec: `pdf`, `xlsx` e `docx`;
 - a extensão deve ser normalizada em minúsculas.
 
 O Kiro deve ajustar:
@@ -422,6 +422,7 @@ O download da Biblioteca não pode mais assumir PDF fixo.
 O Kiro deve garantir que o download funcione corretamente para:
 - `.pdf`
 - `.xlsx`
+- `.docx`
 
 Regras:
 - o nome final do arquivo deve respeitar a extensão real;
@@ -435,6 +436,7 @@ Regras:
 Na Biblioteca:
 - permitir `.PDF`
 - permitir `.XLSX`
+- permitir `.DOCX`
 
 Regras:
 - validação deve considerar extensão e/ou tipo do arquivo de forma robusta;
@@ -477,7 +479,7 @@ O Kiro pode:
 - ampliar `DetalheArquivo.vue`;
 - evoluir `UploaderArquivo.vue` para aceitar ajuda/hint;
 - atualizar `repositorioArquivos.js` e `bibliotecaAdmin.js` para suportar `tamanho_bytes`, `extensao_arquivo` e extensão real do `id_nuvem`;
-- atualizar a infraestrutura de download para `.pdf` e `.xlsx`;
+- atualizar a infraestrutura de download para `.pdf`, `.xlsx` e `.docx`;
 - corrigir o fluxo técnico de mover binário existente quando o caminho mudar sem novo upload.
 
 O Kiro não deve:
@@ -500,12 +502,12 @@ Esta spec só pode ser dada como concluída se:
 - o tamanho em MB aparecer nos locais definidos;
 - quando `tamanho_bytes` não existir, a UI exibir `—` sem quebrar;
 - a modal de detalhe mostrar tamanho;
-- uploads `.pdf` e `.xlsx` funcionarem na Biblioteca;
+- uploads `.pdf`, `.xlsx` e `.docx` funcionarem na Biblioteca;
 - uploads de tipo `metodos` aceitarem até 50 MB;
 - demais tipos na Biblioteca respeitarem 2 MB;
 - `tamanho_bytes` estiver sendo persistido corretamente em novos uploads e substituições;
 - `extensao_arquivo` estiver sendo persistida corretamente em novos uploads e substituições;
-- o download funcionar para `.pdf` e `.xlsx`;
+- o download funcionar para `.pdf`, `.xlsx` e `.docx`;
 - arquivos legados sem `extensao_arquivo` ainda possam ser baixados por inferência;
 - o bug de reenvio simbólico tiver sido removido;
 - a paginação da Biblioteca não exista;

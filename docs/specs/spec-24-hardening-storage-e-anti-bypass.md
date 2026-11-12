@@ -19,7 +19,7 @@
 2. **Autorização continua 100% por capabilities** (`caps[]`) — Spec 23. Esta spec não reintroduz legado nem muda o modelo de autorização.
 3. **A extensão no path é melhoria opcional (defesa em profundidade), não correção de falha.** O `contentType` (MIME) continua sendo a validação primária. Se a checagem de extensão não for trivial/limpa no emulador, **registrar como débito técnico** e não bloquear a entrega.
 4. **Extensões aceitas por área (alinhadas ao MIME já validado):**
-   - Biblioteca (setor e global): `pdf` ou `xlsx`.
+   - Biblioteca (setor e global): `pdf`, `xlsx` ou `docx`.
    - Solicitações (resposta final): `pdf`.
 5. **Não introduzir Cloud Functions, dependências novas nem alterar o fluxo de claims.**
 
@@ -29,7 +29,7 @@
 
 ### 1.1 Inclui
 - adicionar testes anti-bypass em `tests/regras/storage.test.js` (path inválido, `{allPaths=**}` negado, MIME divergente do esperado);
-- endurecer `storage.rules` para exigir extensão coerente no último segmento do path, por área (`.pdf`/`.xlsx` na biblioteca; `.pdf` em solicitações);
+- endurecer `storage.rules` para exigir extensão coerente no último segmento do path, por área (`.pdf`/`.xlsx`/`.docx` na biblioteca; `.pdf` em solicitações);
 - revisar a consistência entre os scripts de seed (`scripts/`) e a documentação que os cita (`docs/guias/setup-local.md`, `docs/guias/piloto-seed-dados.md`), ajustando o que estiver divergente;
 - atualizar documentação impactada para refletir o estado real.
 
@@ -60,14 +60,14 @@ function temExtensao(arquivo, ext) {
 }
 
 function extensaoBiblioteca(arquivo) {
-  return temExtensao(arquivo, 'pdf') || temExtensao(arquivo, 'xlsx');
+  return temExtensao(arquivo, 'pdf') || temExtensao(arquivo, 'xlsx') || temExtensao(arquivo, 'docx');
 }
 ```
 
 > Observação: a regex deve casar com o nome real do objeto (segmento final). Validar o comportamento exato de `matches()` nos testes antes de dar como pronto; se o segmento capturado não corresponder ao esperado, parar e ajustar (ver §5 Stop conditions).
 
 ### 2.2 Aplicação por área
-- `match /biblioteca/{idSetor}/{nivel}/{arquivo}`: em `create, update`, exigir `extensaoBiblioteca(arquivo)` além de `(ehPdf() || ehXlsx())` e `dentroTetoBiblioteca()`.
+- `match /biblioteca/{idSetor}/{nivel}/{arquivo}`: em `create, update`, exigir `extensaoBiblioteca(arquivo)` além de `(ehPdf() || ehXlsx() || ehDocx())` e `dentroTetoBiblioteca()`.
 - `match /biblioteca_global/{nivel}/{arquivo}`: idem (`extensaoBiblioteca(arquivo)`).
 - `match /solicitacoes/{idSetor}/{idSolicitante}/{idSolicitacao}/{arquivo}`: em `create, update`, exigir `temExtensao(arquivo, 'pdf')` além de `ehPdf()` e do teto de 2 MB.
 

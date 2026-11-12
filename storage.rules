@@ -13,7 +13,7 @@ rules_version = '2';
 // 100% por capabilities (Spec 23); não há mais legado de perfil no token.
 //
 // Spec 24: defesa em profundidade adicional no create/update — validação da
-// extensão no último segmento do path (pdf|xlsx na biblioteca; pdf em
+// extensão no último segmento do path (pdf|xlsx|docx na biblioteca; pdf em
 // solicitações) somada ao contentType, e restrição do nível ao contrato
 // (nivel_1|nivel_2). Não substitui as validações de MIME/tamanho/capability.
 //
@@ -58,6 +58,11 @@ service firebase.storage {
         'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
     }
 
+    function ehDocx() {
+      return request.resource.contentType ==
+        'application/vnd.openxmlformats-officedocument.wordprocessingml.document';
+    }
+
     function dentroTetoBiblioteca() {
       return request.resource.size <= 50 * 1024 * 1024;
     }
@@ -69,7 +74,7 @@ service firebase.storage {
     }
 
     function extensaoBiblioteca(arquivo) {
-      return temExtensao(arquivo, 'pdf') || temExtensao(arquivo, 'xlsx');
+      return temExtensao(arquivo, 'pdf') || temExtensao(arquivo, 'xlsx') || temExtensao(arquivo, 'docx');
     }
 
     // Nível de biblioteca restrito ao contrato (Spec 24): nivel_1 | nivel_2.
@@ -77,7 +82,7 @@ service firebase.storage {
       return nivel == 'nivel_1' || nivel == 'nivel_2';
     }
 
-    // biblioteca/{id_setor}/nivel_1|nivel_2/{id_arquivo}.{pdf|xlsx}
+    // biblioteca/{id_setor}/nivel_1|nivel_2/{id_arquivo}.{pdf|xlsx|docx}
     match /biblioteca/{idSetor}/{nivel}/{arquivo} {
       allow read: if pertenceAoSetor(idSetor)
         && (
@@ -88,7 +93,7 @@ service firebase.storage {
       allow create, update: if temCap('biblioteca_gerenciar_setor')
         && pertenceAoSetor(idSetor)
         && nivelValido(nivel)
-        && (ehPdf() || ehXlsx())
+        && (ehPdf() || ehXlsx() || ehDocx())
         && extensaoBiblioteca(arquivo)
         && dentroTetoBiblioteca();
 
@@ -97,14 +102,14 @@ service firebase.storage {
         && nivelValido(nivel);
     }
 
-    // biblioteca_global/nivel_1|nivel_2/{id_arquivo}.{pdf|xlsx}
+    // biblioteca_global/nivel_1|nivel_2/{id_arquivo}.{pdf|xlsx|docx}
     match /biblioteca_global/{nivel}/{arquivo} {
       allow read: if (nivel == 'nivel_1' && temCap('biblioteca_ler_publicos'))
         || (nivel == 'nivel_2' && temCap('biblioteca_ler_privados'));
 
       allow create, update: if temCap('biblioteca_gerenciar_global')
         && nivelValido(nivel)
-        && (ehPdf() || ehXlsx())
+        && (ehPdf() || ehXlsx() || ehDocx())
         && extensaoBiblioteca(arquivo)
         && dentroTetoBiblioteca();
 

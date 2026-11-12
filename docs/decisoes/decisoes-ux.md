@@ -85,7 +85,7 @@ aqui explicamos as escolhas.
 ## Microcopy
 
 - Preferência por texto curto e claro no mobile a texto "bonito" porém longo.
-- Hints de upload no formato curto "PDF ou XLSX · Max: 2 MB" (a exceção de
+- Hints de upload no formato curto "PDF, XLSX ou DOCX · Max: 2 MB" (a exceção de
   Métodos, 50 MB, aparece dinamicamente conforme o tipo).
 - Marcações `// TODO: revisar mensagem` sinalizam copy provisória para revisão
   manual posterior.
