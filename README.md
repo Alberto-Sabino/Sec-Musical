@@ -20,7 +20,7 @@ Em caso de dúvida, conflito ou ambiguidade, seguir esta ordem:
 
 1. `docs/master/documento-tecnico-mestre-portal-musical-mvp.md`
 2. `docs/steering/steering-01.md` até `docs/steering/steering-05.md`
-3. `docs/specs/` — a spec mais específica do tema (01 a 25; 01–08 são as specs base de domínio)
+3. `docs/specs/` — a spec mais específica do tema (01 a 28; 01–08 são as specs base de domínio)
 4. `docs/decisoes/status-execucao.md` (estado vivo do projeto)
 5. Código já existente no repositório
 

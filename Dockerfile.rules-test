@@ -22,6 +22,8 @@ RUN npx firebase setup:emulators:firestore \
 # Copia apenas o necessário para os testes de regras.
 COPY firebase.json firestore.rules firestore.indexes.json storage.rules .firebaserc ./
 COPY tests ./tests
+# Os testes de presets importam os enums puros do frontend (sem Vue/SDK).
+COPY src/enums ./src/enums
 
 ENV CI=true
 

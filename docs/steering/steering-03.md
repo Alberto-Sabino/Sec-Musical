@@ -109,6 +109,21 @@ Usar como referência principal:
 - não lê o anexo final da solicitação (restrito ao solicitante);
 - não opera fora dos setores aos quais pertence.
 
+### Somente leitura (preset `readonly`, Spec 26)
+- consulta a Biblioteca pública permitida (`biblioteca_ler_publicos`) e a fila, o detalhe, o comentário/resposta e o histórico das solicitações dos setores vinculados (`solicitacoes_ver_setor`);
+- não cria solicitações, não age sobre elas (assumir, comentar, anexar, concluir, cancelar), não grava histórico e não gerencia nem envia arquivos;
+- não lê o anexo final (restrito ao solicitante) nem arquivos privados;
+- pode alternar entre os setores vinculados; não acessa setores não vinculados.
+
+## Presets de capabilities (Spec 26)
+Cinco combinações iniciais nomeadas (`master`, `admin`, `subadmin`, `user`, `readonly`), definidas em `src/enums/presets.js` (fonte única; matriz em `docs/specs/spec-26-presets-capabilities.md` §3). Separação de conceitos:
+- `cargo`: rótulo informativo; não autoriza;
+- preset: cópia inicial de um mapa de capabilities; **não é persistido** (nem no usuário nem nos claims) e não é inferido de um mapa existente;
+- `capabilities` efetivas (`usuarios/{uid}.capabilities`): definem o acesso configurável;
+- `ids_setor`: delimita o escopo setorial. `master` não é bypass e opera apenas os setores vinculados.
+- `admin` inclui `biblioteca_gerenciar_global`; `subadmin` não. Alterar a definição de um preset não modifica usuários existentes.
+- Combinações personalizadas são ajustadas manualmente no Firestore + sincronização de claims (`docs/guias/claims-e-sincronizacao.md` §7). `usuarios_ver`/`usuarios_gerenciar` estão reservadas e não implementam gestão de usuários (A2).
+
 ## Contrato oficial de `id_nuvem` ### Biblioteca - `biblioteca/{id_setor}/nivel_1/{id_arquivo}.pdf|.xlsx|.docx`
 - `biblioteca/{id_setor}/nivel_2/{id_arquivo}.pdf|.xlsx|.docx`
 
@@ -164,4 +179,4 @@ respeitando o mesmo contrato de dados e o formato oficial de `id_nuvem`.
 - não mover responsabilidade de segurança para o frontend.
 
 ## Resultado esperado
-Toda implementação deve manter isolamento por perfil e setor, consistência de dados e segurança real desde a infraestrutura.
+Toda implementação deve manter isolamento por perfil e setor, consistência de dados e segurança real desde a infraestrutura.

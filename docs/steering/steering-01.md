@@ -26,6 +26,7 @@ Uma aplicação web mobile-first com dois módulos principais:
 - representa Secretário Musical;
 - pode atuar em um ou mais setores;
 - opera com um setor ativo por vez na interface;
+- qualquer usuário com mais de um setor vinculado pode alternar o setor ativo (independe de cargo, preset ou capability; Spec 26);
 - mantém biblioteca e trata solicitações.
 
 ## Regra de precedência
@@ -78,4 +79,4 @@ Ao gerar solução:
 - manter foco em operação real no celular.
 
 ## Resultado esperado
-Toda entrega deve fortalecer o objetivo central do MVP: substituir comunicação dispersa por um fluxo simples, oficial, seguro e rastreável.
+Toda entrega deve fortalecer o objetivo central do MVP: substituir comunicação dispersa por um fluxo simples, oficial, seguro e rastreável.

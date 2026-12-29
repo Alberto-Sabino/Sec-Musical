@@ -1,7 +1,7 @@
 <template>
   <ContainerPagina>
     <CabecalhoPagina titulo="Minhas solicitações">
-      <template #acoes>
+      <template v-if="podeCriarSolicitacao" #acoes>
         <BaseBotao @click="irParaNova">Nova solicitação</BaseBotao>
       </template>
     </CabecalhoPagina>
@@ -22,7 +22,7 @@
       "
     >
       <template #icone><IconeVazio /></template>
-      <template v-if="bruta.length === 0" #acao>
+      <template v-if="bruta.length === 0 && podeCriarSolicitacao" #acao>
         <BaseBotao @click="irParaNova">Nova solicitação</BaseBotao>
       </template>
     </EstadoVazio>
@@ -87,7 +87,7 @@ import { dispararEvento } from '@/servicos/firebase/analytics'
 import { ACOES } from '@/enums/eventosAnalytics'
 
 const router = useRouter()
-const { estado } = usarSessao()
+const { estado, podeCriarSolicitacao } = usarSessao()
 
 const bruta = ref([])
 const carregandoInicial = ref(true)

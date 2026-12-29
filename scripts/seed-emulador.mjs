@@ -14,6 +14,7 @@ import { doc, setDoc, serverTimestamp } from 'firebase/firestore'
 import { initializeTestEnvironment } from '@firebase/rules-unit-testing'
 import { capabilitiesDoLegado, capabilitiesParaLista } from '../src/enums/capabilities.js'
 import { CLAIM } from '../src/enums/claims.js'
+import { capabilitiesDoPreset, capabilitiesPersonalizadas } from '../src/enums/presets.js'
 
 const PROJETO = 'sec-musical-mvp'
 const EMU_HOST = process.env.EMULATOR_HOST || '127.0.0.1'
@@ -112,7 +113,73 @@ const USUARIOS = [
     nivel: 1,
     setores: ['sjbarreiro'],
   },
+  // Contas SINTÉTICAS dos presets (Spec 26). `preset`/`capabilities` só servem para
+  // gerar o mapa efetivo no seed: nenhum nome de preset é gravado no usuário.
+  {
+    email: 'preset-master@exemplo.com',
+    nome: 'Teste Preset Master',
+    comum: 'Sede',
+    cargo: 'Cargo livre A',
+    preset: 'master',
+    setores: ['cachoeira'], // master com um só setor: opera apenas o vínculo
+  },
+  {
+    email: 'preset-admin@exemplo.com',
+    nome: 'Teste Preset Admin',
+    comum: 'Sede',
+    cargo: 'Cargo livre B',
+    preset: 'admin',
+    setores: ['cachoeira', 'cruzeiro'],
+  },
+  {
+    email: 'preset-subadmin@exemplo.com',
+    nome: 'Teste Preset Subadmin',
+    comum: 'Sede',
+    cargo: 'Cargo livre C',
+    preset: 'subadmin',
+    setores: ['cachoeira'],
+  },
+  {
+    email: 'preset-user@exemplo.com',
+    nome: 'Teste Preset User',
+    comum: 'Sede',
+    cargo: 'Cargo livre D',
+    preset: 'user',
+    setores: ['cachoeira'],
+  },
+  {
+    email: 'preset-readonly@exemplo.com',
+    nome: 'Teste Preset Readonly (4 setores)',
+    comum: 'Sede',
+    cargo: 'Cargo livre E',
+    preset: 'readonly',
+    setores: ['cachoeira', 'cruzeiro', 'queluz', 'sjbarreiro'],
+  },
+  {
+    email: 'preset-personalizado@exemplo.com',
+    nome: 'Teste Combinação Personalizada',
+    comum: 'Sede',
+    cargo: 'Cargo livre F',
+    // Fora de todos os presets: lê privados e vê a fila, sem agir nem gerir.
+    capabilities: {
+      biblioteca_ler_publicos: true,
+      biblioteca_ler_privados: true,
+      solicitacoes_ver_setor: true,
+    },
+    setores: ['cachoeira', 'cruzeiro'],
+  },
 ]
+
+// Mapa efetivo de capabilities do usuário de seed (preset, mapa personalizado ou legado).
+function capabilitiesDoUsuarioSeed(u) {
+  if (u.preset) {
+    return capabilitiesDoPreset(u.preset)
+  }
+  if (u.capabilities) {
+    return capabilitiesPersonalizadas(u.capabilities)
+  }
+  return capabilitiesDoLegado(u.nivel, u.nivel === 2 && u.admin_global === true)
+}
 
 const app = initializeApp({ projectId: PROJETO, apiKey: 'demo' })
 const auth = getAuth(app)
@@ -179,7 +246,6 @@ async function main() {
 
     // Usuários
     for (const u of comUid) {
-      const adminGlobal = u.nivel === 2 && u.admin_global === true
       await setDoc(doc(db, 'usuarios', u.uid), {
         id_usuario: u.uid,
         nome_completo: u.nome,
@@ -187,11 +253,11 @@ async function main() {
         celular: u.celular || '',
         comum_congregacao: u.comum || '',
         // cargo (Spec 23): exibição do perfil; não autoriza.
-        cargo: u.nivel === 2 ? 'Secretário Musical' : 'Encarregado Local',
+        cargo: u.cargo || (u.nivel === 2 ? 'Secretário Musical' : 'Encarregado Local'),
         ativo: true,
         ids_setor: u.setores,
         // capabilities (Spec 23): fonte única de autorização, derivada do perfil.
-        capabilities: capabilitiesDoLegado(u.nivel, adminGlobal),
+        capabilities: capabilitiesDoUsuarioSeed(u),
         data_criacao: serverTimestamp(),
         data_atualizacao: serverTimestamp(),
       })
@@ -203,11 +269,10 @@ async function main() {
   // Injeta os custom claims espelhando o cadastro (Spec 23): ativo, ids_setor e
   // caps (lista) derivada do mesmo mapa de capabilities. Sem legado no token.
   for (const u of comUid) {
-    const adminGlobal = u.nivel === 2 && u.admin_global === true
     await definirClaimsEmulador(u.uid, {
       [CLAIM.ATIVO]: true,
       [CLAIM.IDS_SETOR]: u.setores,
-      [CLAIM.CAPS]: capabilitiesParaLista(capabilitiesDoLegado(u.nivel, adminGlobal)),
+      [CLAIM.CAPS]: capabilitiesParaLista(capabilitiesDoUsuarioSeed(u)),
     })
   }
 
@@ -216,7 +281,7 @@ async function main() {
   const larguraNome = Math.max(...USUARIOS.map((u) => u.nome.length))
   const larguraEmail = Math.max(...USUARIOS.map((u) => u.email.length))
   for (const u of USUARIOS) {
-    const papel = u.nivel === 2 ? 'Secretário' : 'Encarregado'
+    const papel = u.preset ? `preset ${u.preset}` : u.capabilities ? 'personalizado' : u.nivel === 2 ? 'Secretário' : 'Encarregado'
     const nome = u.nome.padEnd(larguraNome)
     const email = u.email.padEnd(larguraEmail)
     console.log(`  - ${nome}  ${email}  ${SENHA}  ${papel}`)

@@ -70,7 +70,7 @@ export default [
   },
   // Cloud Functions (Node, ESM) e Service Worker do FCM (script clássico).
   {
-    files: ['functions/**/*.js'],
+    files: ['functions/**/*.{js,mjs}'],
     languageOptions: {
       ecmaVersion: 'latest',
       sourceType: 'module',
@@ -94,7 +94,7 @@ export default [
       'src/**/*.{js,vue}',
       'scripts/**/*.{js,mjs}',
       'tests/**/*.{js,mjs}',
-      'functions/**/*.js',
+      'functions/**/*.{js,mjs}',
       'public/**/*.js',
       '*.js',
     ],

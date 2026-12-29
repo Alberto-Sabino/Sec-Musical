@@ -78,7 +78,10 @@ npm run seed:clonar-arquivos   # clona arquivos da Biblioteca entre setores (opc
 O `seed:emulador` cria os 4 setores do piloto e os usuários (com `cargo`,
 `capabilities` e claims `ativo`/`ids_setor`/`caps`). Não cria arquivos nem
 solicitações: arquivos entram pela UI de admin ou via `seed:clonar-arquivos`;
-solicitações nascem pelo uso na interface.
+solicitações nascem pelo uso na interface. Também cria contas **sintéticas** dos
+presets da Spec 26 (`preset-master@`, `preset-admin@`, `preset-subadmin@`,
+`preset-user@`, `preset-readonly@` — este com 4 setores — e `preset-personalizado@`,
+todas `@exemplo.com`, senha `senha123`). O nome do preset só gera o mapa no seed: não é gravado.
 
 ## Testes de unidade (sem emulador)
 Helpers puros (formatação, regras de upload, navegação, caminhos da Biblioteca):

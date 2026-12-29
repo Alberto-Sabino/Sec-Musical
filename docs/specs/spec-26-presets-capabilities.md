@@ -1,7 +1,7 @@
 # Spec 26 — Presets de capabilities
 
 **Projeto:** Secretaria Musical / Portal Musical (Vue + Firebase)  
-**Status:** implementada e validada localmente em 24 de novembro de 2026; **publicação em produção, execução do script em produção e aceite funcional (§9.2) pendentes** de autorização específica.  
+**Status:** implementada e validada localmente em 29 de dezembro de 2026, na branch `feature/v0.8.0` (a primeira implementação, de 24 de novembro de 2026, foi perdida sem commit e refeita a partir desta spec); **regressão manual no navegador, publicação em produção, execução do script em produção e aceite funcional (§9.2) pendentes** de autorização específica.  
 **Data:** 24 de novembro de 2026  
 **Base:** Specs 22–25, contrato vigente de capabilities e decisões de produto desta discussão. Confirmar o estado real do repositório antes de implementar.
 
@@ -234,7 +234,7 @@ A entrega só é concluída com evidência dos itens abaixo. Uma execução não
 - [x] Readonly consulta Biblioteca pública permitida e detalhes, comentários/resposta e histórico completos das solicitações do setor vinculado, sem criar, gerir, enviar ou alterar dados. Anexo final e regras de negócio permanecem preservados. *(regras Firestore/Storage e lógica testadas; conferência visual no navegador pendente, §9.2)*
 - [x] O script `functions/criar-usuario.mjs` (não versionado, no `.gitignore`) permite preencher dados básicos, setores e preset, mostra projeto/resumo, pede confirmação, cria nova conta e produz documento/claims coerentes; exige troca no primeiro acesso.
 - [x] E-mail existente é informado e não é modificado; falhas parciais, resultados ambíguos, concorrência e recuperação são tratados conforme §6 e verificados no emulador (§8.4).
-- [x] Testes unitários e de Firestore/Storage Rules, positivos e anti-bypass, adequados e aprovados; regressão e builds executados e reportados. Pendência relacionada impede conclusão.
+- [ ] Testes unitários e de Firestore/Storage Rules, positivos e anti-bypass, adequados e aprovados; regressão e builds executados e reportados. Pendência relacionada impede conclusão. *(automatizados e builds aprovados, §11; falta a regressão manual no navegador, §8.5)*
 - [x] Seed/fixtures e documentação ativa refletem o estado real; A2 permanece futuro; não há afirmação falsa de implementação, teste ou deploy.
 - [x] Não houve publicação, provisionamento ou alteração de dados em produção sem autorização específica; plano de implantação e retorno entregue.
 
@@ -267,44 +267,55 @@ Parar e pedir decisão humana antes de prosseguir se for necessário:
 
 Registrar evidência, impacto e pergunta específica. Não substituir decisão humana por suposição.
 
-## 11) Resultado da execução (2026-11-24)
+## 11) Resultado da execução (2026-12-29)
 
-**Estado de referência.** Base no commit `2142f43`. As alterações desta entrega estão no working tree, sem commit. O grafo do Graphify (gerado em 2026-11-24) serviu de mapa inicial; todas as conclusões foram confirmadas por leitura do código. Repomix não foi necessário.
+**Estado de referência.** Branch `feature/v0.8.0`, base no commit `1a92023` (que adicionou as Specs 26 a 28; o código vem de `091b58d`). As alterações desta entrega estão no working tree, sem commit. O grafo do Graphify (`graphify --code-only`, gerado em 2026-12-29 antes da mudança) serviu de mapa inicial; as conclusões foram confirmadas por leitura do código. Repomix não foi necessário.
 
-**Matriz.** A matriz de §3 foi conferida contra o enum real: as 10 chaves de `src/enums/capabilities.js` e `functions/claims.js` coincidem. Nenhuma célula foi alterada.
+**Reexecução.** O trabalho de 24/11 foi perdido (nenhum dos arquivos descritos existia no repositório). Tudo abaixo foi refeito e medido de novo; nenhum resultado foi herdado do registro anterior.
 
-**Diferenças entre o snapshot e o código real**
-1. Confirmado: `podeTrocarSetor`, `resolverSetorAtivo` e `definirSetorAtivo` (`usarSessao.js`) dependiam de `biblioteca_gerenciar_setor`; o seletor da home usava a mesma capability sem checar o número de setores.
-2. O detalhe da fila (`PaginaFilaDetalhe.vue`) mostrava assumir, anexar, comentar e concluir sem gate por `solicitacoes_agir_setor` (`podeAgirSolicitacoesSetor` e `podeCriarSolicitacao` não tinham consumidores).
+**Matriz.** As 10 chaves de `src/enums/capabilities.js` e `functions/claims.js` coincidem com §3; nenhuma célula foi alterada. Um teste de paridade (`tests/unit/presets.test.js`) compara a matriz escrita por extenso com o enum e o espelho de `functions/`.
+
+**Diferenças entre o snapshot e o código real (confirmadas)**
+1. `podeTrocarSetor`, `resolverSetorAtivo` e `definirSetorAtivo` (`usarSessao.js`) dependiam de `biblioteca_gerenciar_setor`; o seletor da home usava a mesma capability sem checar o número de setores.
+2. `PaginaFilaDetalhe.vue` mostrava assumir, anexar, comentar e concluir sem gate por `solicitacoes_agir_setor`.
 3. As rotas de solicitações próprias não tinham `requerCapability`.
-4. **Lacuna de regra (Firestore):** a `auditoria` de solicitação aceitava escrita de quem só tinha `solicitacoes_ver_setor`. O teste anti-bypass falhou antes da correção (197/198) e passou depois (198/198): o somente leitura conseguia gravar histórico forjado. Correção mínima: exigir `solicitacoes_agir_setor` de quem não é o solicitante. Não muda perfis existentes (admin tem `agir`) e não altera regra de negócio.
+4. **Lacuna de regra (Firestore):** a `auditoria` de solicitação aceitava escrita de quem só tinha `solicitacoes_ver_setor`. Os dois testes anti-bypass novos falharam antes da correção (198/200) e passaram depois (200/200): o somente leitura conseguia gravar histórico forjado. Correção mínima em `firestore.rules`: quem não é o solicitante precisa de `solicitacoes_agir_setor`. Não muda perfis existentes (admin tem `agir`) nem regra de negócio, mas altera uma regra de segurança publicada: **requer revisão humana** e está listada na publicação (`guia-publicacao-piloto.md` §10). Contexto informado pelo responsável (2026-12-29): produção tem apenas 2 usuários, ambos com perfil admin atual (têm `agir`), e serão remapeados pelo módulo de gestão (Specs 27 e 28) depois do lançamento; por isso o impacto da regra é considerado baixo e nenhuma migração ou reclassificação é feita nesta entrega.
 
 **Arquivos e contratos**
-- Novos: `src/enums/presets.js`, `src/servicos/casos_de_uso/setorAtivo.js`, `tests/unit/presets.test.js`, `tests/unit/setorAtivo.test.js`, `tests/regras/presets.test.js`, `tests/regras/presetsStorage.test.js`, `functions/criar-usuario.mjs` (não versionado).
-- Alterados: `src/composables/usarSessao.js`, `src/app/PaginaInicial.vue`, `src/modulos/admin/PaginaFilaDetalhe.vue`, `src/modulos/solicitacoes/PaginaMinhasSolicitacoes.vue`, `src/router/index.js`, `firestore.rules`, `scripts/seed-emulador.mjs`, `Dockerfile.rules-test`, `.dockerignore`, `.gitignore` e a documentação listada em §12.
-- Contrato de dados: sem campo novo; nenhum nome, origem ou vínculo de preset é persistido. `usuarios/{uid}` ganha só o que o contrato já previa (mapa `capabilities`, `primeiro_acesso`).
-- Decisões do responsável (2026-11-24): script em `functions/`, não versionado e de uso manual; presets em enum único em `src/`, importado pelo script; `firebase-admin` vem de `functions/node_modules`; nenhuma dependência nova.
+- Novos: `src/enums/presets.js`, `src/servicos/casos_de_uso/setorAtivo.js`, `tests/unit/presets.test.js`, `tests/unit/setorAtivo.test.js`, `tests/regras/presets.test.js`, `tests/regras/presetsStorage.test.js`; `functions/criar-usuario.mjs` e `functions/criar-usuario.validacao.mjs` (ambos não versionados).
+- Alterados: `src/composables/usarSessao.js`, `src/app/PaginaInicial.vue`, `src/modulos/admin/PaginaFilaDetalhe.vue` (controles de gestão só com `agir`; comentário/resposta em leitura), `src/modulos/solicitacoes/PaginaMinhasSolicitacoes.vue` (botão "Nova solicitação" só com `solicitacoes_criar`), `src/router/index.js` (`solicitacoes_ver_proprias` nas rotas de próprias solicitações; `solicitacoes_criar` em `solicitacao-nova`), `firestore.rules`, `scripts/seed-emulador.mjs` (contas sintéticas dos cinco presets e uma combinação personalizada), `Dockerfile.rules-test` e `.dockerignore` (copiam `src/enums`, necessário para os testes de regras importarem o enum), `eslint.config.js` (globais Node também para `functions/**/*.mjs`), `.gitignore` e a documentação de §12.
+- Contrato de dados: sem campo novo; nenhum nome, origem ou vínculo de preset é persistido. `usuarios/{uid}` usa só o que o contrato já previa (`capabilities`, `primeiro_acesso`).
+- Decisões do responsável (2026-11-24, mantidas): script em `functions/`, não versionado e de uso manual; presets em enum único em `src/`, importado pelo script; `firebase-admin` vem de `functions/node_modules` (`npm ci`, dependência já declarada); nenhuma dependência nova.
 
 **Testes e comandos (resultados reais)**
-- `npm run test:unit`: 236/236.
-- Regras via Docker (`Dockerfile.rules-test`): 198/198, sendo 36 novos (Firestore e Storage com os presets, readonly multissetor, admin x subadmin x master, user, personalizado, ausência de capability, inativo, claims atrasadas).
-- `npx eslint .`: sem erros. Prettier: arquivos novos e o script formatados; `scripts/seed-emulador.mjs`, `PaginaInicial.vue`, `PaginaFilaDetalhe.vue` e `router/index.js` já estavam fora do padrão no HEAD e não foram reformatados (`format:check` global segue falhando por arquivos anteriores).
-- `npm run build` e `npm run build:prod`: ok.
+- `npm run test:unit`: 241 testes, 240 ok, 1 ignorado (`.env.prod` ausente neste ambiente), 0 falhas. Linha de base antes da mudança: 209 (207 ok, 2 ignorados; o segundo agora executa porque `dist/` existe após o build).
+- Regras via Docker (`Dockerfile.rules-test`): **200/200** (Firestore e Storage), com os testes novos de presets em `tests/regras/presets*.test.js`: readonly multissetor, admin x subadmin x master, user, personalizado, mapa vazio, inativo, claims atrasadas, anexo final só do solicitante, cliente não eleva o próprio privilégio, exceções de primeiro acesso e FCM.
+- `npx eslint .`: sem erros. `prettier --check`: arquivos novos e `usarSessao.js`/`PaginaMinhasSolicitacoes.vue` formatados; `scripts/seed-emulador.mjs`, `PaginaInicial.vue`, `PaginaFilaDetalhe.vue` e `router/index.js` já estavam fora do padrão no HEAD e não foram reformatados (`format:check` global segue falhando por arquivos anteriores).
+- `npm run build` e `npm run build:prod`: ok. O seed foi executado nos emuladores (Docker) e criou as contas sintéticas.
 
-**Script de criação (`functions/criar-usuario.mjs`).** Validado nos emuladores de Auth e Firestore, dentro do Docker, com dados sintéticos e fora do repositório: 88/88 verificações. Cobriu os cinco presets pela interface (mapa e claims exatos, sem preset gravado, cargo fora dos claims, login com a senha provisória, senha não impressa), e-mail existente (inclusive em maiúsculas e após resposta perdida) sem nenhuma alteração, projeto divergente, confirmação negada, entrada encerrada, emulador pela metade, oito entradas inválidas sem gravar e falhas injetadas em cada etapa (criação, resposta perdida, documento, claims, verificação, habilitação, confirmação perdida e corrida por e-mail). O script não contém operações de exclusão. O aviso `MetadataLookupWarning` do Admin SDK no contêiner é inofensivo.
+**Script de criação (`functions/criar-usuario.mjs`).** Validado nos emuladores de Auth e Firestore, dentro do Docker, com dados sintéticos e fora do repositório: **149/149 verificações** (`functions/criar-usuario.validacao.mjs`, não versionado). Cobriu: os cinco presets (mapa e claims exatos, sem chave de preset, cargo fora dos claims, login com a senha provisória, senha não impressa); e-mail existente (igual e em maiúsculas) sem alteração em conta, documento ou claims; projeto divergente, confirmação negada, stdin encerrado, projeto ausente, emulador pela metade e 12 entradas inválidas sem nenhuma gravação; erro de consulta de e-mail sem afirmar ausência de alteração; falhas injetadas em cada etapa (criação, resposta perdida na criação, documento antes/perdida, claims antes/perdida, leitura e divergência na verificação, habilitação antes/perdida/estado desconhecido, confirmação final) com conta mantida desabilitada ou estado declarado como incerto; repetição após falha recusada sem alterar a conta; corrida por e-mail sem alterar a conta concorrente. O script não contém operações de exclusão (verificado). O aviso `MetadataLookupWarning` do Admin SDK no contêiner é inofensivo.
 
-**Regressão manual no navegador.** **Não executada** (sem navegador nesta execução). Pendente: login/logout, primeiro acesso, navegação, Biblioteca, fluxo de solicitações, alternância de setor, notificações e as restrições do somente leitura. Faz parte do aceite funcional (§9.2).
+**Regressão manual no navegador.** **Não executada** (sem navegador nesta execução). Pendente: login/logout, primeiro acesso, navegação, Biblioteca, fluxo de solicitações próprias e fila, alternância de setor, notificações e as restrições do somente leitura. Faz parte do aceite funcional (§9.2).
 
 **Limitações e riscos**
-- A senha provisória `senha123` é pública e comum: a conta pode ser tomada antes do primeiro login. Mitigações: criar só quando o acesso puder ser comunicado, e a conta só é habilitada depois de gravar e conferir documento e claims.
+- A senha provisória `senha123` é pública e comum: a conta pode ser tomada antes do primeiro login. Mitigações: criar só quando o acesso puder ser comunicado; a conta só é habilitada depois de gravar e conferir documento e claims.
 - Claims atrasadas: o Storage obedece ao token até o refresh (sem revogação instantânea); o Firestore vale na hora (testado).
 - O `readonly` não recebe push: os destinatários continuam sendo quem tem `solicitacoes_agir_setor` (Spec 25, sem mudança).
 - `master` não tem `solicitacoes_criar` (matriz aprovada) e não é bypass: não age em solicitação assumida por outro nem lê setor não vinculado.
 - Presets são cópias: alterar uma definição não atualiza usuários existentes (por decisão).
 - O script não é versionado: é preciso copiá-lo para `functions/` no Cloud Shell. Não há teste automatizado dele no repositório (validação manual acima).
-- `usuarios_ver` e `usuarios_gerenciar` continuam reservadas; A2 não foi iniciado.
+- O `readonly` não lê o anexo final nem a fila de "minhas solicitações" (não recebe `solicitacoes_ver_proprias`); a rota `/solicitacoes` e as rotas de solicitações próprias agora exigem `solicitacoes_ver_proprias`.
+- `usuarios_ver` e `usuarios_gerenciar` continuam reservadas; A2 (Specs 27 e 28) não foi iniciado.
 
-**Publicação e rollback.** Nada foi publicado nem executado em produção. Plano, teste controlado e reversão: `docs/guias/guia-publicacao-piloto.md` §9. Publicação afeta Hosting e regras do Firestore; Storage, índices e Functions não mudam.
+**Contrato para as Specs 27 e 28 (consistência).** Estes nomes e comportamentos são a base que as próximas specs consomem; não renomear sem atualizar as duas:
+- `src/enums/presets.js` exporta `PRESET`, `PRESETS` (`{ id, rotulo }`, rótulos "Master", "Admin", "Subadmin", "Usuário", "Visualizador"), `listarIdsPreset`, `listarPresets`, `presetValido`, `capabilitiesDoPreset(id)` (cópia completa com as dez chaves), `capabilitiesPersonalizadas(mapa)` (valida chaves oficiais e booleanos, devolve cópia) e `ErroPreset`. A chip "Personalizado" da Spec 28 é estado visual e não existe no enum.
+- A fundação da Spec 27 recebe e valida o **mapa efetivo**; como `functions/` não importa de `src/`, a validação server-side deve usar o espelho `functions/claims.js` (`CAP`, `TODAS_CAPABILITIES`), protegido por teste de paridade (`tests/unit/presets.test.js`). Os claims continuam derivando só do mapa.
+- O script desta spec e a futura criação pela interface gravam o mesmo contrato de `usuarios/{uid}` (`id_usuario`, `nome_completo`, `email`, `celular`, `comum_congregacao`, `cargo`, `ativo`, `ids_setor`, `capabilities`, `primeiro_acesso`, datas), sem campo de preset. Metadados de sessão e de operação ficam para a Spec 27, que os especifica antes de gravar.
+- `requerCapability` das rotas segue aceitando uma capability; o "qualquer de `usuarios_ver`/`usuarios_gerenciar`" é da Spec 28, que estende o guard sem alterar as rotas atuais.
+- Setor ativo: `usarSessao().podeAlternarSetor` e `setorAtivo.js` não dependem de capability; a lista de usuários da Spec 28 opera sobre todos os `ids_setor` do gestor, não sobre o setor ativo.
+- `syncClaimsFromUsuario` não foi alterada (política de sincronização é da Spec 27 §3.1).
+
+**Publicação e rollback.** Nada foi publicado nem executado em produção. Plano, teste controlado e reversão: `docs/guias/guia-publicacao-piloto.md` §10. A publicação afeta Hosting e regras do Firestore; Storage, índices e Functions não mudam.
 
 **Status de deploy/provisionamento:** **pendente** (aguarda autorização específica).
 

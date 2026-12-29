@@ -85,25 +85,41 @@ const routes = [
     path: '/solicitacoes',
     name: 'minhas-solicitacoes',
     component: () => import('@/modulos/solicitacoes/PaginaMinhasSolicitacoes.vue'),
-    meta: { requerAuth: true, tela: TELAS.MINHAS_SOLICITACOES },
+    meta: {
+      requerAuth: true,
+      requerCapability: 'solicitacoes_ver_proprias',
+      tela: TELAS.MINHAS_SOLICITACOES,
+    },
   },
   {
     path: '/solicitacoes/nova',
     name: 'solicitacao-nova',
     component: () => import('@/modulos/solicitacoes/PaginaSolicitacaoForm.vue'),
-    meta: { requerAuth: true, tela: TELAS.SOLICITACAO_NOVA },
+    meta: {
+      requerAuth: true,
+      requerCapability: 'solicitacoes_criar',
+      tela: TELAS.SOLICITACAO_NOVA,
+    },
   },
   {
     path: '/solicitacoes/:id',
     name: 'solicitacao-detalhe',
     component: () => import('@/modulos/solicitacoes/PaginaSolicitacaoDetalhe.vue'),
-    meta: { requerAuth: true, tela: TELAS.SOLICITACAO_DETALHE },
+    meta: {
+      requerAuth: true,
+      requerCapability: 'solicitacoes_ver_proprias',
+      tela: TELAS.SOLICITACAO_DETALHE,
+    },
   },
   {
     path: '/solicitacoes/:id/editar',
     name: 'solicitacao-editar',
     component: () => import('@/modulos/solicitacoes/PaginaSolicitacaoForm.vue'),
-    meta: { requerAuth: true, tela: TELAS.SOLICITACAO_EDITAR },
+    meta: {
+      requerAuth: true,
+      requerCapability: 'solicitacoes_ver_proprias',
+      tela: TELAS.SOLICITACAO_EDITAR,
+    },
   },
   {
     path: '/fila',

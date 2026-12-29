@@ -278,8 +278,10 @@ service cloud.firestore {
       // Sem exclusão de solicitações no MVP.
       allow delete: if false;
 
-      // Auditoria: solicitante e admin do setor podem ler; escrita registra o autor
-      // e exige vínculo com a solicitação (dono ou admin do setor).
+      // Auditoria: solicitante e quem vê a fila do setor podem ler (inclui o somente
+      // leitura); a escrita registra o autor e exige vínculo de AÇÃO com a solicitação:
+      // o dono ou quem tem solicitacoes_agir_setor no setor. Quem só tem
+      // solicitacoes_ver_setor não grava histórico (Spec 26).
       match /auditoria/{idAuditoria} {
         function solPai() {
           return get(/databases/$(database)/documents/solicitacoes/$(idSolicitacao)).data;
@@ -305,7 +307,7 @@ service cloud.firestore {
           && (
             request.resource.data.acao == 'anexo_visualizado'
               ? anexoVisualizadoValido()
-              : (ehSolicitante() || (temCap('solicitacoes_ver_setor') && pertenceAoSetor(solPai().id_setor)))
+              : (ehSolicitante() || (temCap('solicitacoes_agir_setor') && pertenceAoSetor(solPai().id_setor)))
           );
         allow update, delete: if false;
       }

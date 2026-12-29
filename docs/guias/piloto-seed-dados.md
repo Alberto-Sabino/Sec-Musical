@@ -19,7 +19,9 @@ Coleção `setores`, doc id = `id_setor`.
 ```
 
 ## usuarios
-Coleção `usuarios`, doc id = UID do Auth.
+Coleção `usuarios`, doc id = UID do Auth. No emulador, `npm run seed:emulador` também
+cria contas sintéticas dos cinco presets e uma combinação personalizada (Spec 26);
+o mapa vem de `src/enums/presets.js` e **nenhum campo de preset é gravado**.
 `cargo`: rótulo de exibição (ex.: "Secretário Musical", "Encarregado Local"); não
 autoriza. `capabilities`: mapa booleano que define a autorização (Spec 22/23).
 `ids_setor`: array. `primeiro_acesso` (opcional, Spec 20): `true` para usuários

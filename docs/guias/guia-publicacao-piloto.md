@@ -266,6 +266,35 @@ Seguir `docs/guias/piloto-indicadores.md`:
 
 ---
 
+## 10. Publicação da Spec 26 (presets, setor ativo e rules) — plano, não executado
+
+Escopo publicado: **Hosting** (setor ativo por vínculo, somente leitura na fila e guards
+de rota de Solicitações) e **regras do Firestore** (subcoleção `auditoria` de
+solicitações passa a exigir `solicitacoes_agir_setor` de quem não é o solicitante).
+Storage, índices e Functions **não mudam**. Nada foi publicado; exige autorização
+específica.
+
+1. Conferir o commit/tag e o diff de `firestore.rules`; criar ponto de restauração
+   (tag do release anterior).
+2. Pré-checagem: nenhum perfil real depende de `solicitacoes_ver_setor` **sem**
+   `solicitacoes_agir_setor` para gravar auditoria. Em 2026-12-29 há 2 usuários em
+   produção, ambos admin (têm as duas capabilities); conferir os dois documentos antes
+   de publicar. Eles não são alterados por esta entrega: o remapeamento para presets
+   acontece pelo módulo de gestão de usuários (Specs 27 e 28), depois do lançamento.
+3. Publicar regras e Hosting: `firebase deploy --only firestore:rules,hosting`.
+4. Teste controlado com contas **novas e sintéticas** (não alterar usuários existentes):
+   um `readonly` com 2+ setores (alterna setores, vê fila/detalhe/histórico sem ações,
+   baixa arquivo público, não vê privado), um `admin` e um `subadmin` (ambos gerenciam
+   arquivos do setor; só o admin gerencia globais) e uma segunda tentativa com o mesmo
+   e-mail no script (deve recusar sem alterar). Contas criadas com o script de
+   `docs/guias/claims-e-sincronizacao.md` §7.
+5. **Rollback:** reverter o Hosting para a versão anterior e republicar o
+   `firestore.rules` do release anterior (`git checkout <tag> -- firestore.rules` e
+   `firebase deploy --only firestore:rules`). Contas criadas pelo script **não** são
+   desfeitas pelo rollback: desabilitar/ajustar pelo Console, de forma autorizada.
+
+---
+
 ## Pendências conhecidas
 A virada para produção foi **concluída** (Billing/Blaze ativo; Cloud Storage real
 e Cloud Functions no ar). As pendências de manutenção (CVE transitivo do

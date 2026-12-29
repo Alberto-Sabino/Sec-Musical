@@ -90,6 +90,11 @@ Antes de criar uma constante ou repetir um valor, veja se já não existe:
   `TODAS_CAPABILITIES`, `temCapability`, `capabilitiesParaLista`). É a **única**
   base de autorização por perfil. Nunca hardcode string de capability fora daqui.
 - **Nomes de claims**: `enums/claims.js` (`CLAIM`: `ativo`, `ids_setor`, `caps`).
+- **Presets de capabilities** (Spec 26): `enums/presets.js` (`PRESET`, `PRESETS`,
+  `capabilitiesDoPreset`, `capabilitiesPersonalizadas`). Preset é só uma cópia inicial:
+  nunca persista nem consulte o nome do preset para autorizar.
+- **Setor ativo** (Spec 26): `servicos/casos_de_uso/setorAtivo.js` (alternância por
+  vínculo, não por capability); `composables/usarSessao.js` só consome essas regras.
 - **Tipos e status**: `servicos/casos_de_uso/solicitacoes.js`
   (`STATUS`, `STATUS_ROTULOS`, `TIPOS_SOLICITACAO`) e
   `servicos/casos_de_uso/biblioteca.js` (`TIPOS_ARQUIVO`, `ARQUIVO_PRIVADO_OPCOES`,

@@ -4,6 +4,7 @@ dist
 .git
 docs
 src
+!src/enums
 .env
 .env.local
 .env.*.local

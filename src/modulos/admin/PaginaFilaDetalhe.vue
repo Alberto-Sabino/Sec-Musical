@@ -48,6 +48,14 @@
         </div>
       </BaseCard>
 
+      <!-- Somente leitura (Spec 26): sem solicitacoes_agir_setor, nenhum controle de
+           gestão é renderizado. A proteção real está nas Rules; isto é defesa em profundidade. -->
+      <BaseCard v-if="!podeAgirSolicitacoesSetor && solicitacao.conclusao">
+        <h3 class="secao__titulo">Comentário / resposta</h3>
+        <p class="mensagem__texto">{{ solicitacao.conclusao }}</p>
+      </BaseCard>
+
+      <template v-if="podeAgirSolicitacoesSetor">
       <!-- 2. Assumir solicitação pendente -->
       <BaseCard>
         <h3 class="secao__titulo">Assumir solicitação</h3>
@@ -148,6 +156,7 @@
           </BaseBotao>
         </div>
       </BaseCard>
+      </template>
 
       <!-- 6. Histórico -->
       <BaseCard>
@@ -216,7 +225,7 @@ import { dispararEvento } from '@/servicos/firebase/analytics'
 import { ACOES, ERROS, PARAMS_ERRO_FORMULARIO } from '@/enums/eventosAnalytics'
 
 const route = useRoute()
-const { estado } = usarSessao()
+const { estado, podeAgirSolicitacoesSetor } = usarSessao()
 
 const solicitacao = ref(null)
 const historico = ref([])

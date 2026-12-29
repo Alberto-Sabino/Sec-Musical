@@ -36,8 +36,8 @@
         </dl>
       </BaseCard>
 
-      <!-- 2. Seletor de setor (perfis que gerenciam o setor, com mais de um) -->
-      <BaseCard v-if="podeGerenciarBibliotecaSetor">
+      <!-- 2. Seletor de setor (qualquer usuário com mais de um setor vinculado; Spec 26) -->
+      <BaseCard v-if="podeAlternarSetor">
         <BaseSelect
           v-model="setorSelecionado"
           rotulo="Setor ativo"
@@ -89,7 +89,7 @@ const router = useRouter()
 const {
   estado,
   cargo,
-  podeGerenciarBibliotecaSetor,
+  podeAlternarSetor,
   podeVerSolicitacoesSetor,
   opcoesSetor,
   nomeSetorAtivo,

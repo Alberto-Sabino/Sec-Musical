@@ -9,6 +9,14 @@ Não registrar intenção como se fosse entrega concluída.
 
 ---
 
+### Spec 26 — Presets de capabilities, setor ativo, somente leitura e script de criação de usuários
+- Status: **implementada e validada localmente em 2026-12-29 (branch `feature/v0.8.0`, working tree sem commit)**; a primeira implementação (2026-11-24) foi perdida sem commit e refeita do zero a partir da spec. **Publicação, execução do script em produção, regressão manual no navegador e aceite funcional (§9.2) pendentes** — `docs/specs/spec-26-presets-capabilities.md` §11
+- Feito: `src/enums/presets.js` (cinco presets = matriz §3, cópias independentes, mapa personalizado validado); setor ativo por vínculo (`setorAtivo.js`, `usarSessao.js`, seletor da home com mais de um setor); fila/detalhe somente leitura (controles de gestão só com `solicitacoes_agir_setor`); guards de rota de Solicitações por capability; seed com contas sintéticas dos presets; `functions/criar-usuario.mjs` (não versionado, uso manual no Cloud Shell)
+- Regra corrigida: `firestore.rules` — a `auditoria` de solicitação aceitava escrita de quem só tinha `solicitacoes_ver_setor` (evidência: teste anti-bypass falhou 198/200 antes da correção, 200/200 depois). Agora exige `solicitacoes_agir_setor` de quem não é o solicitante
+- Validação: test:unit 241 (240 ok, 1 ignorado por `.env.prod` ausente); regras via Docker 200/200; script de criação 149/149 nos emuladores (validação manual, não versionada); eslint OK; build e build:prod OK. `format:check` global segue falhando por arquivos anteriores
+- Produção (informado em 2026-12-29): 2 usuários, ambos admin; serão remapeados pelo módulo de gestão após o lançamento (Specs 27 e 28). Esta entrega não migra nem reclassifica usuários
+- Pendências: regressão manual no navegador; publicação (Hosting + `firestore.rules`) e smoke com contas sintéticas; A2 (Specs 27 e 28) não iniciado
+
 ### Spec 25 — FCM Web com FIDs + envio server-side via Cloud Functions
 - Status: **publicada em produção e validada (desktop e Android) em 2026-11-03**; validação no iOS pendente (depende do PWA instalado na tela de início) — detalhes em `docs/specs/spec-25-firestore-cloud-messages.md` §11
 - Feito: triggers `notificarSolicitacaoCriada`/`notificarSolicitacaoAtualizada` (`southamerica-east1`); regras e testes de `usuarios/{uid}/fcm_ids`; índice composto de `usuarios`; ciclo de vida do registro, destino da notificação, componente `NotificacaoFcm.vue`, convite `AtivarNotificacoes.vue` e Service Worker estático `public/firebase-messaging-sw.js`
@@ -25,7 +33,7 @@ Não registrar intenção como se fosse entrega concluída.
 ---
 
 ## Estado atual
-- Fase ativa: Sprints 1 a 3 concluídas e Specs 11 a 24 aplicadas (Specs 13 a 25 têm entrada própria abaixo, com resultado e validação). **Spec 25** (notificações FCM) publicada em produção em 2026-11-03 e validada em desktop e Android; validação no iOS pendente (PWA na tela de início).
+- Fase ativa: Sprints 1 a 3 concluídas e Specs 11 a 24 aplicadas (Spec 26 implementada localmente na branch `feature/v0.8.0`, publicação pendente) (Specs 13 a 25 têm entrada própria abaixo, com resultado e validação). **Spec 25** (notificações FCM) publicada em produção em 2026-11-03 e validada em desktop e Android; validação no iOS pendente (PWA na tela de início).
 - Ambiente de produção: **funcional e completo** — Hosting (v0.5.0), Firestore (regras + índices), Authentication, **Cloud Storage real** e a callable `syncClaimsFromUsuario` (`us-central1`, `nodejs20`) publicados, operando e validados; Analytics GA4 ativo. **Não publicado:** os triggers de notificação (Spec 25), o índice de `usuarios` e as regras de `fcm_ids`
 - Sprints anteriores: Sprint 1 (Spec 09) e Sprint 2 (Spec 10) concluídas; ajustes Spec 11 e Spec 12 aplicados
 - Status geral: **MVP em produção plena (dia da virada concluído)** — ver `docs/decisoes/dia-da-virada.md`

@@ -87,7 +87,7 @@ Marque cada item. Os perfis vêm do seed.
 
 - [ ] Login e logout; sessão persiste ao recarregar
 - [ ] Primeiro acesso: troca obrigatória de senha; recuperação de senha
-- [ ] Permissões, claims e navegação por perfil; troca de setor ativo (administrador)
+- [ ] Permissões, claims e navegação por perfil; troca de setor ativo (qualquer usuário com mais de um setor)
 - [ ] Biblioteca: listagem, tipo, busca, acesso por setor e perfil, download
 - [ ] Biblioteca admin: cadastrar, editar e remover arquivo
 - [ ] Solicitações do solicitante: criar, editar e cancelar

@@ -54,9 +54,9 @@ Representa o **Secretário Musical**.
 Se uma pessoa acumular, na prática, os dois papéis, no sistema ela será cadastrada **somente como Admin**.
 
 ### 4.4 Regra de setores
-- Usuário comum pertence a **um único setor**.
-- Admin pode atuar em **um ou mais setores**.
-- O Admin deve operar, na interface, com **um setor ativo por vez**, para simplificar navegação, consultas e regras.
+- Um usuário pode ter **um ou mais setores** vinculados (`ids_setor`); o escopo setorial vem dos vínculos, não do cargo nem do preset.
+- Na interface, opera-se com **um setor ativo por vez**, para simplificar navegação, consultas e regras.
+- **Qualquer usuário com mais de um setor vinculado** pode alternar o setor ativo (Spec 26); com um só, ele permanece ativo e não há seletor. Uma escolha nunca sai dos vínculos. Trocar de setor não concede leitura nem escrita.
 
 ---
 
@@ -202,6 +202,11 @@ Campos principais:
 > Firestore Rules autorizam lendo `capabilities`; as Storage Rules autorizam pela
 > claim `caps` (lista de strings derivada do mesmo mapa) + `ids_setor` + `ativo`.
 > Não há mais `nivel_acesso`/`admin_global` (removidos no hard cut da Spec 23).
+
+> **Presets (Spec 26):** `src/enums/presets.js` define cinco combinações iniciais
+> (`master`, `admin`, `subadmin`, `user`, `readonly`). Aplicar um preset copia o mapa
+> para o usuário; nome, origem ou versão do preset **não são persistidos** e nunca
+> autorizam. Detalhes e matriz: `docs/specs/spec-26-presets-capabilities.md` e `docs/steering/steering-03.md`.
 
 > `cargo` (string, Spec 23) é apenas rótulo de exibição do perfil (ex.: "Secretário
 > Musical", "Encarregado Local"); **não autoriza** nada.
@@ -384,7 +389,7 @@ em produção está registrada em `docs/decisoes/dia-da-virada.md`.
 - arquivos globais só podem ser criados, alterados ou removidos por quem tem `biblioteca_gerenciar_global`;
 - arquivos de setor só podem ser mantidos por quem tem `biblioteca_gerenciar_setor` no próprio setor;
 - Usuário vê apenas as próprias solicitações;
-- Admin vê e trata solicitações dos setores em que atua;
+- Admin vê e trata solicitações dos setores em que atua (`solicitacoes_agir_setor`); quem só tem `solicitacoes_ver_setor` (somente leitura) consulta fila, detalhe e histórico, mas não grava solicitação nem auditoria;
 - o anexo final da solicitação é legível apenas pelo próprio solicitante (nem o admin lê); apenas o admin do setor o envia;
 - uma vez assumida, a solicitação só pode ser alterada pelo responsável que a assumiu.
 
@@ -583,4 +588,4 @@ A solução foi conscientemente desenhada para ser:
 - centrada em celular;
 - evolutiva sem complexidade prematura.
 
-Este documento passa a ser a principal referência consolidada para iniciar o bloco de execução do projeto.
+Este documento passa a ser a principal referência consolidada para iniciar o bloco de execução do projeto.

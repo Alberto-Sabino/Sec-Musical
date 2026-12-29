@@ -16,7 +16,7 @@ docs/
   README-docs.md            ← este índice
   master/                   ← documento técnico mestre (fonte de verdade do produto)
   steering/                 ← guardrails permanentes (01 a 05)
-  specs/                    ← specs de domínio e de execução (01 a 25, contínuas)
+  specs/                    ← specs de domínio e de execução (01 a 28, contínuas)
   guias/                    ← runbooks e referências operacionais
   decisoes/                 ← decisões de UX/código e status de execução
 ```
@@ -80,6 +80,9 @@ evoluções.
 | 23 | Hard cut — remove `nivel_acesso`/`admin_global`; `cargo` + `arquivo_privado`; capabilities/caps como única base |
 | 24 | Hardening de Storage Rules (extensão no path + nível válido) + testes anti-bypass + consistência de seeds |
 | 25 | FCM Web (notificações) por FID + envio server-side por Cloud Functions — implementada e validada localmente; publicação e smoke test pendentes |
+| 26 | Presets de capabilities (`master`, `admin`, `subadmin`, `user`, `readonly`), setor ativo por vínculo, experiência somente leitura e script operacional de criação de usuários — implementada e validada localmente; publicação e aceite funcional pendentes |
+| 27 | Fundação segura para gestão de usuários (server-side, auditoria, sessões) — proposta; não implementada |
+| 28 | Interface do módulo de gestão de usuários — proposta; não implementada (depende da 27) |
 
 ## guias/
 
@@ -101,7 +104,7 @@ Runbooks e referências operacionais:
 ---
 
 > As Specs 09 (Sprint 1) e 10 (Sprint 2) descrevem os lotes de execução e estão
-> concluídas; novas evoluções entram como specs próprias (padrão das Specs 11 a 25).
+> concluídas; novas evoluções entram como specs próprias (padrão das Specs 11 a 28).
 
 ---
 

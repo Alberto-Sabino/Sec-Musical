@@ -145,3 +145,51 @@ política A) **qualquer admin ativo pode sincronizar qualquer uid**. Melhoria
 proposta para spec futura: exigir interseção entre os `ids_setor` do admin
 executor e os `ids_setor` do uid alvo, de modo que um admin só sincronize usuários
 dos setores que ele administra. Impacto: reduz superfície de abuso entre setores.
+
+---
+
+## 7) Presets, personalização manual e criação de usuários (Spec 26)
+
+**Presets.** `src/enums/presets.js` define cinco mapas iniciais de capabilities
+(`master`, `admin`, `subadmin`, `user`, `readonly`; matriz em
+`docs/specs/spec-26-presets-capabilities.md` §3). Um preset é **copiado** para
+`usuarios/{uid}.capabilities`; o nome do preset **não é gravado** no usuário nem nos
+claims, e alterar a definição de um preset não muda usuários existentes. Os claims
+(`ativo`, `ids_setor`, `caps`) derivam sempre do mapa efetivo, nunca de cargo ou preset.
+
+**Personalização manual (usuário existente).** Não há interface (gestão de usuários é
+a futura A2). Procedimento autorizado, no Console/Cloud Shell:
+
+1. Editar `capabilities` do `usuarios/{uid}` usando **apenas** as chaves oficiais, com
+   valores booleanos (chave ausente = `false`).
+2. Sincronizar os claims (§2: callable `syncClaimsFromUsuario`).
+3. O usuário precisa renovar o token (§3: sair e entrar, ou `getIdToken(true)`). O
+   Firestore passa a valer na hora; o Storage só obedece ao novo token após o refresh
+   (não há revogação instantânea).
+
+**Script de criação (`functions/criar-usuario.mjs`, não versionado).** Cria somente
+contas novas (nunca edita nem apaga existentes). Execução manual no Cloud Shell:
+
+```bash
+git clone <repositório> && cd <repositório>/functions && npm ci   # firebase-admin local
+cp /caminho/seguro/criar-usuario.mjs .                             # o script não vem no clone
+export GOOGLE_CLOUD_PROJECT=<ID_DO_PROJETO>
+node criar-usuario.mjs                    # interativo (ou --config dados.json local, fora do git)
+```
+
+Permissões mínimas: Authentication Admin e Datastore User. O script mostra o projeto
+efetivo e exige digitar o ID para confirmar, valida entrada e setores (existentes e
+ativos; não cria setores), recusa e-mail já cadastrado ("já está cadastrado; nenhuma
+capability ou outro dado foi alterado") e pede confirmação do resumo. A conta nasce
+**desabilitada**, grava o documento (`primeiro_acesso: true`) e os claims, verifica
+tudo e só então habilita. Falha em qualquer etapa deixa a conta incompleta
+**desabilitada**, informa etapa e UID e **não apaga nada**; repetir o script para o
+mesmo e-mail apenas recusa. Reparo é procedimento separado, explícito e autorizado.
+Códigos de saída: 0 concluído ou e-mail já cadastrado; 1 cancelado/erro antes de
+gravar; 2 parcial ou ambíguo.
+
+> **Risco da senha provisória.** A senha inicial é `senha123` (pública e comum). Quem
+> souber o e-mail pode entrar antes do dono; a troca obrigatória no primeiro acesso não
+> elimina isso. Crie a conta só quando puder comunicar o acesso em seguida, por canal
+> apropriado, e desative a conta ou redefina a senha se houver suspeita de acesso
+> indevido. A senha não é impressa, registrada em log nem gravada em documento.

@@ -12,6 +12,11 @@ import {
 import { obterNomesSetores } from '@/servicos/repositorios/repositorioSetores'
 import { encerrarNotificacoesNoLogout } from '@/composables/usarNotificacoesFcm'
 import { CAP, temCapability } from '@/enums/capabilities'
+import {
+  podeAlternarSetor,
+  resolverSetorAtivo,
+  decidirTrocaSetor,
+} from '@/servicos/casos_de_uso/setorAtivo'
 
 const CHAVE_SETOR_ATIVO = 'portal_musical:setor_ativo'
 
@@ -50,27 +55,6 @@ function persistirSetor(idSetor) {
   } catch {
     // ignora indisponibilidade de storage
   }
-}
-
-// Resolve o setor ativo:
-// Quem pode alternar o setor ativo: perfis que gerenciam a biblioteca do setor
-// (capability biblioteca_gerenciar_setor). Encarregado tem um único setor.
-function podeTrocarSetor(contexto) {
-  return temCapability(contexto?.capabilities, CAP.BIBLIOTECA_GERENCIAR_SETOR)
-}
-
-// - usuário comum: sempre o seu único setor;
-// - admin: setor persistido se ainda válido, senão o primeiro da lista.
-function resolverSetorAtivo(contexto) {
-  const setores = contexto.ids_setor
-  if (!podeTrocarSetor(contexto)) {
-    return setores[0]
-  }
-  const persistido = lerSetorPersistido()
-  if (persistido && setores.includes(persistido)) {
-    return persistido
-  }
-  return setores[0]
 }
 
 function limparSessao() {
@@ -118,7 +102,8 @@ async function aplicarUsuarioAuth(usuario) {
   }
 
   estado.contexto = resultado.contexto
-  estado.setorAtivo = resolverSetorAtivo(resultado.contexto)
+  // Setor persistido só vale se ainda estiver vinculado ao usuário (Spec 26 §5.1).
+  estado.setorAtivo = resolverSetorAtivo(resultado.contexto.ids_setor, lerSetorPersistido())
   persistirSetor(estado.setorAtivo)
   estado.autenticado = true
   estado.carregandoContexto = false
@@ -158,17 +143,20 @@ async function logout() {
   // limpeza efetiva ocorre no observador (usuario = null)
 }
 
-// Define o setor ativo do admin (um por vez), validando contra os setores permitidos.
+// Define o setor ativo, validando contra os vínculos do usuário atual. A troca não
+// depende de cargo, preset ou capability (Spec 26 §5.1); setor não vinculado é
+// recusado sem alterar o estado.
 function definirSetorAtivo(idSetor) {
   const contexto = estado.contexto
-  if (!contexto || !podeTrocarSetor(contexto)) {
+  if (!contexto) {
     return false
   }
-  if (!contexto.ids_setor.includes(idSetor)) {
+  const decisao = decidirTrocaSetor(contexto.ids_setor, idSetor)
+  if (!decisao.ok) {
     return false
   }
-  estado.setorAtivo = idSetor
-  persistirSetor(idSetor)
+  estado.setorAtivo = decisao.setor
+  persistirSetor(decisao.setor)
   return true
 }
 
@@ -183,6 +171,8 @@ export function usarSessao() {
     // foi concluída. Fonte: contexto do Firestore (ausência = false).
     primeiroAcesso: computed(() => estado.contexto?.primeiro_acesso === true),
     setoresDisponiveis: computed(() => estado.contexto?.ids_setor || []),
+    // Seletor de setor: só com mais de um setor vinculado (Spec 26 §5.1).
+    podeAlternarSetor: computed(() => podeAlternarSetor(estado.contexto?.ids_setor)),
     // Gating de UI por capabilities (Spec 22/23). Fonte: contexto do Firestore
     // (capabilities), não os claims — claims são para as Storage Rules.
     podeGerenciarBibliotecaSetor: computed(() =>
@@ -202,6 +192,9 @@ export function usarSessao() {
     ),
     podeCriarSolicitacao: computed(() =>
       temCapability(estado.contexto?.capabilities, CAP.SOLICITACOES_CRIAR),
+    ),
+    podeVerSolicitacoesProprias: computed(() =>
+      temCapability(estado.contexto?.capabilities, CAP.SOLICITACOES_VER_PROPRIAS),
     ),
     // derivados dos custom claims (Spec 23) — fonte usada pelas Storage Rules
     claims: computed(() => estado.claims || {}),
