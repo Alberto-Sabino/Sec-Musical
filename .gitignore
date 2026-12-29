@@ -49,3 +49,5 @@ scripts/seed-producao*.mjs
 # Script operacional de criação de usuários (Spec 26): uso manual no Cloud Shell, não versionado
 functions/criar-usuario.mjs
 functions/criar-usuario.validacao.mjs
+
+functions/bootstrap-usuarios.mjs

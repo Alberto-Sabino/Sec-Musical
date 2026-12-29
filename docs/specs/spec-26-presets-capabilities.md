@@ -319,6 +319,8 @@ Registrar evidência, impacto e pergunta específica. Não substituir decisão h
 
 **Status de deploy/provisionamento:** **pendente** (aguarda autorização específica).
 
+**Nota posterior (Spec 27, 2026-12-29).** Os números e arquivos acima são os da entrega da Spec 26 (commit `660d7c2`). A Spec 27 alterou depois as Rules (barreira de sessão), o seed, o script de criação (campos `sessao_valida_desde` e `operacao_pendente`; preset com `usuarios_gerenciar` exige `governanca/usuarios`) e a suíte de regras (218 testes). A Spec 26 pode ser publicada isolada a partir do commit `660d7c2`; publicar o estado atual da branch exige antes o bootstrap da Spec 27 (`docs/guias/gestao-usuarios-operacao.md`).
+
 
 ## 12) Documentação obrigatória ao concluir
 

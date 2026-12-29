@@ -3,7 +3,12 @@
 // ativo e os estados de carregamento. As telas leem daqui em vez de falar com o
 // Auth direto. É um reactive compartilhado no módulo — o app tem uma sessão só.
 import { reactive, computed, readonly } from 'vue'
-import { observarTokenId, obterClaims } from '@/servicos/repositorios/repositorioAutenticacao'
+import {
+  observarTokenId,
+  obterClaims,
+  observarDocumentoUsuario,
+  obterAuthTime,
+} from '@/servicos/repositorios/repositorioAutenticacao'
 import {
   fazerLogin,
   fazerLogout,
@@ -11,6 +16,7 @@ import {
 } from '@/servicos/casos_de_uso/autenticacao'
 import { obterNomesSetores } from '@/servicos/repositorios/repositorioSetores'
 import { encerrarNotificacoesNoLogout } from '@/composables/usarNotificacoesFcm'
+import { decidirEncerramentoPorSnapshot } from '@/servicos/casos_de_uso/sessaoObsoleta'
 import { CAP, temCapability } from '@/enums/capabilities'
 import {
   podeAlternarSetor,
@@ -32,10 +38,63 @@ const estado = reactive({
   setorAtivo: null,
   nomesSetores: {}, // mapa { id_setor: nome } dos setores do usuário
   // erros de sessão
-  erroContexto: null, // 'sem_documento' | 'inativo' | 'sem_setor'
+  erroContexto: null, // 'sem_documento' | 'inativo' | 'sem_setor' | 'sessao_encerrada'
 })
 
 let observadorIniciado = false
+let cancelarObservacaoDocumento = null
+let geracaoSessao = 0
+let encerrandoSessao = false
+
+function cancelarObservacaoUsuario() {
+  if (cancelarObservacaoDocumento) {
+    cancelarObservacaoDocumento()
+    cancelarObservacaoDocumento = null
+  }
+}
+
+async function encerrarSessaoObsoleta(geracao) {
+  if (geracao !== geracaoSessao || encerrandoSessao) {
+    return
+  }
+  encerrandoSessao = true
+  cancelarObservacaoUsuario()
+  try {
+    await encerrarNotificacoesNoLogout()
+    await fazerLogout()
+  } catch {
+    estado.autenticado = false
+  }
+  if (!estado.usuarioAuth || geracao === geracaoSessao) {
+    limparSessao()
+    persistirSetor(null)
+    estado.erroContexto = 'sessao_encerrada'
+  }
+  encerrandoSessao = false
+}
+
+async function observarSessaoDoUsuario(usuario, geracao) {
+  let authTime
+  try {
+    authTime = await obterAuthTime(usuario)
+  } catch {
+    return
+  }
+  if (geracao !== geracaoSessao) {
+    return
+  }
+  const aoDecidir = (entrada) => {
+    if (geracao === geracaoSessao && decidirEncerramentoPorSnapshot({ authTime, ...entrada })) {
+      encerrarSessaoObsoleta(geracao)
+    }
+  }
+  cancelarObservacaoUsuario()
+  cancelarObservacaoDocumento = observarDocumentoUsuario(
+    usuario.uid,
+    (dados) => aoDecidir({ dados }),
+    (erro) => aoDecidir({ erro }),
+  )
+}
 
 function lerSetorPersistido() {
   try {
@@ -64,10 +123,15 @@ function limparSessao() {
   estado.claims = {}
   estado.setorAtivo = null
   estado.nomesSetores = {}
-  estado.erroContexto = null
+  if (estado.erroContexto !== 'sessao_encerrada') {
+    estado.erroContexto = null
+  }
 }
 
 async function aplicarUsuarioAuth(usuario) {
+  geracaoSessao += 1
+  const geracao = geracaoSessao
+  cancelarObservacaoUsuario()
   if (!usuario) {
     limparSessao()
     persistirSetor(null)
@@ -107,6 +171,7 @@ async function aplicarUsuarioAuth(usuario) {
   persistirSetor(estado.setorAtivo)
   estado.autenticado = true
   estado.carregandoContexto = false
+  observarSessaoDoUsuario(usuario, geracao)
 
   // Carrega os nomes dos setores do usuário (exibição). Falha não bloqueia a sessão.
   try {

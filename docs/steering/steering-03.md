@@ -124,6 +124,12 @@ Cinco combinações iniciais nomeadas (`master`, `admin`, `subadmin`, `user`, `r
 - `admin` inclui `biblioteca_gerenciar_global`; `subadmin` não. Alterar a definição de um preset não modifica usuários existentes.
 - Combinações personalizadas são ajustadas manualmente no Firestore + sincronização de claims (`docs/guias/claims-e-sincronizacao.md` §7). `usuarios_ver`/`usuarios_gerenciar` estão reservadas e não implementam gestão de usuários (A2).
 
+## Sessão e gestão de usuários (Spec 27)
+- `usuarios/{uid}.sessao_valida_desde` (segundos Unix) é a barreira de sessão: Firestore e Storage só aceitam token com `auth_time` estritamente maior. Documento sem o campo nega o acesso.
+- `usuarios/{uid}.operacao_pendente` (`id_operacao` ou `null`) bloqueia novas operações sobre o usuário.
+- `governanca/usuarios`, `usuarios_operacoes` e `usuarios/{uid}/auditoria` só são acessados por Cloud Functions (Admin SDK); o cliente nunca lê nem escreve.
+- Operações administrativas (criar, editar, ativar/desativar) existem apenas como callables `usuarios*`, que autorizam pelo **documento atual** do executor, nunca por `caps` do token. Detalhes: `docs/guias/gestao-usuarios-operacao.md`.
+
 ## Contrato oficial de `id_nuvem` ### Biblioteca - `biblioteca/{id_setor}/nivel_1/{id_arquivo}.pdf|.xlsx|.docx`
 - `biblioteca/{id_setor}/nivel_2/{id_arquivo}.pdf|.xlsx|.docx`
 

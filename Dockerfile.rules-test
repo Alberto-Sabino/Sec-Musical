@@ -24,8 +24,11 @@ COPY firebase.json firestore.rules firestore.indexes.json storage.rules .firebas
 COPY tests ./tests
 # Os testes de presets importam os enums puros do frontend (sem Vue/SDK).
 COPY src/enums ./src/enums
+COPY functions/package.json functions/package-lock.json ./functions/
+RUN cd functions && npm ci --omit=dev --no-audit --no-fund
+COPY functions ./functions
 
 ENV CI=true
 
 # Sobe o emulador do Firestore e executa os testes de regras.
-CMD ["npm", "run", "test:rules"]
+CMD ["sh", "-c", "npm run test:rules && npm run test:integracao"]

@@ -258,10 +258,21 @@ async function main() {
         ids_setor: u.setores,
         // capabilities (Spec 23): fonte única de autorização, derivada do perfil.
         capabilities: capabilitiesDoUsuarioSeed(u),
+        sessao_valida_desde: 0,
+        operacao_pendente: null,
         data_criacao: serverTimestamp(),
         data_atualizacao: serverTimestamp(),
       })
     }
+
+    const totalDeGestores = comUid.filter(
+      (u) => capabilitiesDoUsuarioSeed(u).usuarios_gerenciar === true,
+    ).length
+
+    await setDoc(doc(db, 'governanca', 'usuarios'), {
+      total_gestores_ativos: totalDeGestores,
+      atualizado_em: serverTimestamp(),
+    })
   })
 
   await testEnv.cleanup()

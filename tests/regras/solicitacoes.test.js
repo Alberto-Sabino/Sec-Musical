@@ -8,6 +8,7 @@ import {
 } from '@firebase/rules-unit-testing'
 import { readFileSync } from 'node:fs'
 import { setDoc, getDoc, updateDoc, deleteDoc, doc } from 'firebase/firestore'
+import { contextoAutenticado } from './contexto.js'
 
 const PROJETO = 'sec-musical-mvp'
 
@@ -79,6 +80,7 @@ beforeEach(async () => {
   await testEnv.withSecurityRulesDisabled(async (ctx) => {
     const db = ctx.firestore()
     await setDoc(doc(db, 'usuarios', UID_USUARIO), {
+      sessao_valida_desde: 0,
       ativo: true,
       ids_setor: [SETOR_A],
       nome_completo: 'Encarregado Um',
@@ -86,6 +88,7 @@ beforeEach(async () => {
       capabilities: capabilitiesPorPerfil(1),
     })
     await setDoc(doc(db, 'usuarios', UID_OUTRO), {
+      sessao_valida_desde: 0,
       ativo: true,
       ids_setor: [SETOR_A],
       nome_completo: 'Encarregado Dois',
@@ -93,6 +96,7 @@ beforeEach(async () => {
       capabilities: capabilitiesPorPerfil(1),
     })
     await setDoc(doc(db, 'usuarios', UID_ADMIN), {
+      sessao_valida_desde: 0,
       ativo: true,
       ids_setor: [SETOR_A],
       nome_completo: 'Secretário Um',
@@ -100,6 +104,7 @@ beforeEach(async () => {
       capabilities: capabilitiesPorPerfil(2),
     })
     await setDoc(doc(db, 'usuarios', UID_ADMIN2), {
+      sessao_valida_desde: 0,
       ativo: true,
       ids_setor: [SETOR_A],
       nome_completo: 'Secretário Dois',
@@ -135,16 +140,16 @@ beforeEach(async () => {
 })
 
 function cUsuario() {
-  return testEnv.authenticatedContext(UID_USUARIO).firestore()
+  return contextoAutenticado(testEnv, UID_USUARIO).firestore()
 }
 function cOutro() {
-  return testEnv.authenticatedContext(UID_OUTRO).firestore()
+  return contextoAutenticado(testEnv, UID_OUTRO).firestore()
 }
 function cAdmin() {
-  return testEnv.authenticatedContext(UID_ADMIN).firestore()
+  return contextoAutenticado(testEnv, UID_ADMIN).firestore()
 }
 function cAdmin2() {
-  return testEnv.authenticatedContext(UID_ADMIN2).firestore()
+  return contextoAutenticado(testEnv, UID_ADMIN2).firestore()
 }
 
 // ---- leitura ----

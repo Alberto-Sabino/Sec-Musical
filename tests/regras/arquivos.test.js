@@ -8,6 +8,7 @@ import {
   assertFails,
 } from '@firebase/rules-unit-testing'
 import { setDoc, getDoc, updateDoc, deleteDoc, deleteField, doc } from 'firebase/firestore'
+import { contextoAutenticado } from './contexto.js'
 
 const PROJETO = 'sec-musical-mvp'
 
@@ -61,23 +62,27 @@ beforeEach(async () => {
   await testEnv.withSecurityRulesDisabled(async (ctx) => {
     const db = ctx.firestore()
     await setDoc(doc(db, 'usuarios', UID_USUARIO), {
+      sessao_valida_desde: 0,
       ativo: true,
       ids_setor: [SETOR_A],
       primeiro_acesso: true,
       capabilities: capabilitiesPorPerfil(1),
     })
     await setDoc(doc(db, 'usuarios', UID_ADMIN), {
+      sessao_valida_desde: 0,
       ativo: true,
       ids_setor: [SETOR_A],
       capabilities: capabilitiesPorPerfil(2),
     })
     // Admin com governança global (biblioteca_gerenciar_global).
     await setDoc(doc(db, 'usuarios', UID_ADMIN_GLOBAL), {
+      sessao_valida_desde: 0,
       ativo: true,
       ids_setor: [SETOR_A],
       capabilities: capabilitiesPorPerfil(2, true),
     })
     await setDoc(doc(db, 'usuarios', UID_INATIVO), {
+      sessao_valida_desde: 0,
       ativo: false,
       ids_setor: [SETOR_A],
       capabilities: capabilitiesPorPerfil(1),
@@ -144,16 +149,16 @@ beforeEach(async () => {
 })
 
 function ctxUsuario() {
-  return testEnv.authenticatedContext(UID_USUARIO).firestore()
+  return contextoAutenticado(testEnv, UID_USUARIO).firestore()
 }
 function ctxAdmin() {
-  return testEnv.authenticatedContext(UID_ADMIN).firestore()
+  return contextoAutenticado(testEnv, UID_ADMIN).firestore()
 }
 function ctxAdminGlobal() {
-  return testEnv.authenticatedContext(UID_ADMIN_GLOBAL).firestore()
+  return contextoAutenticado(testEnv, UID_ADMIN_GLOBAL).firestore()
 }
 function ctxInativo() {
-  return testEnv.authenticatedContext(UID_INATIVO).firestore()
+  return contextoAutenticado(testEnv, UID_INATIVO).firestore()
 }
 function ctxAnonimo() {
   return testEnv.unauthenticatedContext().firestore()

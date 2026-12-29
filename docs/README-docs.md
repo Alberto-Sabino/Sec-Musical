@@ -81,7 +81,7 @@ evoluções.
 | 24 | Hardening de Storage Rules (extensão no path + nível válido) + testes anti-bypass + consistência de seeds |
 | 25 | FCM Web (notificações) por FID + envio server-side por Cloud Functions — implementada e validada localmente; publicação e smoke test pendentes |
 | 26 | Presets de capabilities (`master`, `admin`, `subadmin`, `user`, `readonly`), setor ativo por vínculo, experiência somente leitura e script operacional de criação de usuários — implementada e validada localmente; publicação e aceite funcional pendentes |
-| 27 | Fundação segura para gestão de usuários (server-side, auditoria, sessões) — proposta; não implementada |
+| 27 | Fundação segura para gestão de usuários (server-side, auditoria, barreira de sessão) — implementada e validada localmente; sem interface; publicação e validação em produção pendentes |
 | 28 | Interface do módulo de gestão de usuários — proposta; não implementada (depende da 27) |
 
 ## guias/
@@ -90,6 +90,7 @@ Runbooks e referências operacionais:
 
 - `setup-local.md` — como rodar o projeto localmente (emuladores via Docker, seeds, testes).
 - `guia-publicacao-piloto.md` — runbook de publicação e ativação do Billing (deploys restantes).
+- `gestao-usuarios-operacao.md` — fundação de gestão de usuários (Spec 27): contrato, runbooks (bootstrap, operação pendente), ordem de publicação, IAM, rollback e limites.
 - `guia-publicacao-v2.md` — roteiro da publicação da Spec 25 (notificações FCM) e do upgrade de base: regressão local, console, deploy, teste em produção e reversão.
 - `claims-e-sincronizacao.md` — Custom Claims do Storage: o que são, como sincronizar e depurar.
 - `analytics-eventos.md` — eventos GA4, parâmetros e relatórios sugeridos.

@@ -15,8 +15,13 @@ service cloud.firestore {
       return get(/databases/$(database)/documents/usuarios/$(request.auth.uid)).data;
     }
 
+    function sessaoValida() {
+      return ('sessao_valida_desde' in docUsuario())
+        && request.auth.token.auth_time > docUsuario().sessao_valida_desde;
+    }
+
     function estaAtivo() {
-      return docUsuario().ativo == true;
+      return docUsuario().ativo == true && sessaoValida();
     }
 
     function setoresDoUsuario() {
@@ -61,16 +66,21 @@ service cloud.firestore {
     // não é possível setar true, nem alterar o doc de outro usuário. create e
     // delete seguem negados.
     function soMudaPrimeiroAcesso() {
-      return resource.data.primeiro_acesso == true
+      return sessaoValida()
+        && resource.data.primeiro_acesso == true
         && request.resource.data.primeiro_acesso == false
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['primeiro_acesso']);
     }
     match /usuarios/{idUsuario} {
-      allow read: if estaAutenticado() && request.auth.uid == idUsuario;
+      allow read: if estaAutenticado() && request.auth.uid == idUsuario && sessaoValida();
       allow update: if estaAutenticado()
         && request.auth.uid == idUsuario
         && soMudaPrimeiroAcesso();
       allow create, delete: if false;
+
+      match /auditoria/{idEvento} {
+        allow read, write: if false;
+      }
 
       // ---- usuarios/{uid}/fcm_ids/{fid} (Spec 25) ----
       // Uma instalação de browser por documento; o ID do documento é o FID.
@@ -96,6 +106,14 @@ service cloud.firestore {
           && dadosFidValidos();
         allow delete: if estaAutenticado() && request.auth.uid == idUsuario;
       }
+    }
+
+    match /governanca/{idDocumento} {
+      allow read, write: if false;
+    }
+
+    match /usuarios_operacoes/{idOperacao} {
+      allow read, write: if false;
     }
 
     // ---- setores ----

@@ -12,6 +12,7 @@ import {
 import { ref as storageRef, uploadBytes, deleteObject, getBytes } from 'firebase/storage'
 import { PRESET, capabilitiesDoPreset } from '../../src/enums/presets.js'
 import { capabilitiesParaLista } from '../../src/enums/capabilities.js'
+import { contextoAutenticado, semearUsuariosParaStorage } from './contexto.js'
 
 const PROJETO = 'sec-musical-mvp'
 const MIME_PDF = 'application/pdf'
@@ -26,7 +27,20 @@ let testEnv
 before(async () => {
   testEnv = await initializeTestEnvironment({
     projectId: PROJETO,
+    firestore: { rules: readFileSync('firestore.rules', 'utf8'), host: '127.0.0.1', port: 8080 },
     storage: { rules: readFileSync('storage.rules', 'utf8'), host: '127.0.0.1', port: 9199 },
+  })
+  await semearUsuariosParaStorage(testEnv, {
+    ro4: true,
+    master_a: true,
+    admin_a: true,
+    sub_a: true,
+    dono_a: true,
+    ro_inativo: false,
+    ro_antigo: true,
+    u1: true,
+    u2: true,
+    u3: true,
   })
 })
 
@@ -37,7 +51,7 @@ after(async () => {
 const capsDe = (preset) => capabilitiesParaLista(capabilitiesDoPreset(preset))
 
 function ctx(uid, caps, setores, ativo = true) {
-  return testEnv.authenticatedContext(uid, { ativo, ids_setor: setores, caps }).storage()
+  return contextoAutenticado(testEnv, uid, { ativo, ids_setor: setores, caps }).storage()
 }
 const readonly4 = () => ctx('ro4', capsDe(PRESET.READONLY), [A, B, C, D])
 const master = () => ctx('master_a', capsDe(PRESET.MASTER), [A])
@@ -151,7 +165,7 @@ test('claims/capability ausentes ou desconhecidas não concedem acesso', async (
   await assertFails(getBytes(storageRef(ctx('u1', [], [A]), caminho)))
   await assertFails(getBytes(storageRef(ctx('u2', ['capability_futura', 'master'], [A]), caminho)))
   await assertFails(
-    getBytes(storageRef(testEnv.authenticatedContext('u3', { ativo: true }).storage(), caminho)),
+    getBytes(storageRef(contextoAutenticado(testEnv, 'u3', { ativo: true }).storage(), caminho)),
   )
 })
 

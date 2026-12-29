@@ -140,8 +140,10 @@ novamente para reinjetar os claims.
 
 ## 6) Melhoria futura (registrada — não implementada nesta spec)
 
-**Restringir o sync por setor do admin executor.** Hoje (decisão confirmada,
-política A) **qualquer admin ativo pode sincronizar qualquer uid**. Melhoria
+**(Implementado na Spec 27.)** `syncClaimsFromUsuario` agora exige `usuarios_gerenciar` no
+documento atual do executor, alvo integralmente no escopo e ausência de operação
+pendente, e grava auditoria. O texto abaixo é o histórico da proposta original: antes
+da Spec 27, **qualquer admin ativo podia sincronizar qualquer uid**. Melhoria
 proposta para spec futura: exigir interseção entre os `ids_setor` do admin
 executor e os `ids_setor` do uid alvo, de modo que um admin só sincronize usuários
 dos setores que ele administra. Impacto: reduz superfície de abuso entre setores.
@@ -176,6 +178,10 @@ cp /caminho/seguro/criar-usuario.mjs .                             # o script n�
 export GOOGLE_CLOUD_PROJECT=<ID_DO_PROJETO>
 node criar-usuario.mjs                    # interativo (ou --config dados.json local, fora do git)
 ```
+
+Desde a Spec 27 o script também grava `sessao_valida_desde: 0` e `operacao_pendente: null`, e um
+preset com `usuarios_gerenciar` (`master`) só é criado se `governanca/usuarios` existir
+(o contador de gestores é incrementado junto com o documento).
 
 Permissões mínimas: Authentication Admin e Datastore User. O script mostra o projeto
 efetivo e exige digitar o ID para confirmar, valida entrada e setores (existentes e

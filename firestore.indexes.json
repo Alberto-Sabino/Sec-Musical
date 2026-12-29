@@ -105,6 +105,14 @@
         { "fieldPath": "ativo", "order": "ASCENDING" },
         { "fieldPath": "capabilities.solicitacoes_agir_setor", "order": "ASCENDING" }
       ]
+    },
+    {
+      "collectionGroup": "usuarios",
+      "queryScope": "COLLECTION",
+      "fields": [
+        { "fieldPath": "ids_setor", "arrayConfig": "CONTAINS" },
+        { "fieldPath": "nome_completo", "order": "ASCENDING" }
+      ]
     }
   ],
   "fieldOverrides": []

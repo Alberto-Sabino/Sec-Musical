@@ -115,6 +115,17 @@ Antes de criar uma constante ou repetir um valor, veja se já não existe:
   `biblioteca/{id_setor}/nivel_1|nivel_2/{id_arquivo}.{extensao}`
   (`nivel_2` quando `arquivo_privado === true`).
 
+## Código novo da gestão de usuários (Spec 27)
+
+- `functions/usuarios/`: núcleo puro (escopo, barreira, validação, gestores) separado dos casos de uso que falam com o Admin SDK. Sem comentários no código novo: nomes autoexplicativos e funções curtas.
+- Autorização das callables: só pelo documento atual do executor; nunca por `caps` do token.
+- Testes: `tests/unit` (núcleo puro), `tests/regras` (Rules) e `tests/integracao` (Auth e Firestore reais nos emuladores). Tudo roda no Docker:
+
+```bash
+docker build -f Dockerfile.rules-test -t portal-musical-rules-test .
+docker run --rm portal-musical-rules-test
+```
+
 ## Convenções que já estão no código
 
 Coisas que você vai encontrar e é bom seguir para manter a consistência:

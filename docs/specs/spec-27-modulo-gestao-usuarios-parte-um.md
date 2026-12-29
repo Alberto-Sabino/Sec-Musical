@@ -1,7 +1,7 @@
 # Spec 27 — Fundação segura para gestão de usuários
 
 **Projeto:** Secretaria Musical / Portal Musical — Vue + Firebase  
-**Status:** proposta para revisão e execução; não implementada nem publicada.  
+**Status:** fundação implementada e validada localmente em 29 de dezembro de 2026 (branch `feature/v0.9.0`, sem commit); **publicação, bootstrap, IAM do Storage, validação em produção, regressão no navegador e Spec 28 pendentes**.  
 **Data:** 25 de novembro de 2026  
 **Base:** documento mestre, steering 01–05, Specs 13, 16–17, 19–26, contrato vigente de capabilities e decisões de produto desta discussão.  
 **Dependência funcional:** Spec 26 disponível no repositório de execução; sua publicação em produção não é presumida.  
@@ -298,19 +298,19 @@ Para cada lote: listar arquivos, registrar objetivo, implementar apenas o escopo
 
 ### 12.1 Fundação local
 
-- [ ] Baseline, diferenças e arquivos impactados registrados; Spec 26 presente e contrato conferido no código real.
-- [ ] Lista resumida por interseção e detalhes/gestão por subconjunto integral aplicados no servidor, com dados mínimos e sem vazamento de setores externos.
-- [ ] `usuarios_ver` não acessa detalhes, auditoria ou escrita; `usuarios_gerenciar` tem as leituras necessárias e pode executar apenas operações do escopo.
-- [ ] Criação faz conta desabilitada, valida campos/setores/capabilities, recusa e-mail existente, audita, sincroniza claims, verifica e habilita com falha fechada; senha não sai do servidor e primeiro acesso é obrigatório.
-- [ ] Edição de e-mail atualiza Auth/Firestore com mesmo UID, não verifica endereço automaticamente, evita duplicatas e trata divergências com operação recuperável.
-- [ ] Alteração de status é lógica; não há exclusão física nem alteração de senha pelo gestor.
-- [ ] Auto-desativação/auto-remoção e perda do último gestor são bloqueadas de forma concorrente e com bootstrap/reconciliação demonstrados.
-- [ ] Cada mudança concluída tem auditoria adequada e íntegra; falhas entre serviços são identificadas como pendentes e recuperáveis, sem prometer atomicidade entre Auth e Firestore.
-- [ ] Alterações de acesso/e-mail invalidam sessões antigas em Firestore, Storage e Functions; nova autenticação funciona; alterações apenas cadastrais não provocam logout.
-- [ ] Sync antiga e quaisquer outros caminhos privilegiados não contornam escopo, auditoria, sessão ou estado pendente.
-- [ ] Testes e regressões de §11 passam; limitações anotadas não são apresentadas como testes aprovados.
-- [ ] Contratos para Spec 28, runbook, ameaças, bootstrap, recuperação, deploy e rollback estão documentados; não existe UI provisória de gestão.
-- [ ] Nenhum deploy ou alteração de dados reais ocorreu sem autorização específica; nenhuma dependência nova sem aprovação.
+- [x] Baseline, diferenças e arquivos impactados registrados; Spec 26 presente e contrato conferido no código real.
+- [x] Lista resumida por interseção e detalhes/gestão por subconjunto integral aplicados no servidor, com dados mínimos e sem vazamento de setores externos.
+- [x] `usuarios_ver` não acessa detalhes, auditoria ou escrita; `usuarios_gerenciar` tem as leituras necessárias e pode executar apenas operações do escopo.
+- [x] Criação faz conta desabilitada, valida campos/setores/capabilities, recusa e-mail existente, audita, sincroniza claims, verifica e habilita com falha fechada; senha não sai do servidor e primeiro acesso é obrigatório.
+- [x] Edição de e-mail atualiza Auth/Firestore com mesmo UID, não verifica endereço automaticamente, evita duplicatas e trata divergências com operação recuperável.
+- [x] Alteração de status é lógica; não há exclusão física nem alteração de senha pelo gestor.
+- [x] Auto-desativação/auto-remoção e perda do último gestor são bloqueadas de forma concorrente e com bootstrap/reconciliação demonstrados. *(transações do Firestore; teste de duas desativações simultâneas e bootstrap com relato de divergência; a reconciliação não corrige sozinha)*
+- [x] Cada mudança concluída tem auditoria adequada e íntegra; falhas entre serviços são identificadas como pendentes e recuperáveis, sem prometer atomicidade entre Auth e Firestore.
+- [x] Alterações de acesso/e-mail invalidam sessões antigas em Firestore, Storage e Functions; nova autenticação funciona; alterações apenas cadastrais não provocam logout. *(provado no emulador; ver §18 para o que fica sem evidência até produção)*
+- [x] Sync antiga e quaisquer outros caminhos privilegiados não contornam escopo, auditoria, sessão ou estado pendente.
+- [x] Testes e regressões de §11 passam; limitações anotadas não são apresentadas como testes aprovados. *(exceto a regressão manual no navegador, §18)*
+- [x] Contratos para Spec 28, runbook, ameaças, bootstrap, recuperação, deploy e rollback estão documentados; não existe UI provisória de gestão.
+- [x] Nenhum deploy ou alteração de dados reais ocorreu sem autorização específica; nenhuma dependência nova sem aprovação.
 
 ### 12.2 Produção — etapa separada
 
@@ -386,3 +386,119 @@ Relatar ao responsável: o que foi implementado, arquivos, revisão de seguranç
 - Firestore — regras e acesso a documentos: https://firebase.google.com/docs/firestore/security/rules-conditions
 - Storage Rules — condições e acesso ao Firestore: https://firebase.google.com/docs/storage/security/rules-conditions
 - Firestore — transações e escritas atômicas: https://firebase.google.com/docs/firestore/manage-data/transactions
+
+
+---
+
+## 17. Lote 0 — levantamento e proposta de contrato (2026-12-29, para aprovação; nenhum código de produto escrito)
+
+### 17.1 Estado de referência
+Branch `feature/v0.9.0`, commit `660d7c2` (Spec 26 incluída), working tree limpo. Node 22.23.3, Firebase CLI 16.0.1, Docker ativo. Linha de base nesta branch: `npm run test:unit` 241 (240 ok, 1 ignorado: `.env.prod` ausente); regras via Docker 200/200 (último run, mesmo código); ESLint limpo; `build` e `build:prod` ok. Graphify atualizado após o commit (955 nós); Repomix ausente (mapeamento por leitura direta). Spec 26 **não publicada**: o plano de produção abaixo parte do que está publicado hoje (Hosting v0.5.0, regras pré-Spec 26, `syncClaimsFromUsuario` em `us-central1`/`nodejs20`, triggers da Spec 25).
+
+### 17.2 Mapa de acessos (confirmado no código)
+- **Firestore pelo cliente:** leitura do próprio `usuarios/{uid}` (`repositorioAutenticacao.obterDocumentoUsuario`, sem listener); único update permitido em `usuarios` = `primeiro_acesso` true→false; `usuarios/{uid}/fcm_ids/{fid}` (create/update/delete próprios); `setores` (leitura do vínculo); `arquivos` e `solicitacoes` (+ `auditoria`). Não há `onSnapshot` em nenhum lugar: o cliente **não detecta** mudança no próprio documento (confirma §2.8).
+- **Storage:** só pelo SDK (`getBytes`, `uploadBytes`, `deleteObject` em `infraestrutura_arquivos/firebase.js`). **Não há `getDownloadURL` nem URL com token**: nenhum caminho entrega objeto fora das Rules (§2.5 atendido).
+- **Functions:** `syncClaimsFromUsuario` (callable, `us-central1`) é a única chamada pelo cliente (`sincronizarClaimsUsuario`, **sem nenhum chamador na UI**; uso operacional manual). Triggers da Spec 25 em `southamerica-east1` leem `usuarios/*/fcm_ids` via Admin SDK.
+- **Callable atual (confirmado):** autoriza por `token.caps` (`biblioteca_gerenciar_setor` ou `_global`), sincroniza **qualquer UID**, sem escopo, sem auditoria, sem barreira. É o caminho paralelo que §3.1 manda fechar.
+- **Índice existente de `usuarios`:** `ids_setor` (array) + `ativo` + `capabilities.solicitacoes_agir_setor` (Spec 25).
+
+### 17.3 Testes de viabilidade (emuladores, firebase-tools 13.29.1)
+1. **Storage Rules lendo o Firestore: viável no emulador.** `firestore.get(.../usuarios/$(uid))` com comparação `request.auth.token.auth_time` x campo do documento: sessão nova permitida; sessão antiga negada; após subir a barreira, a sessão que era válida passa a ser negada (3/3). Em produção exige conceder o papel do agente de serviço do Storage para Rules acessarem o Firestore (IAM): **não será ativado sem autorização** (stop condition 4).
+2. **Token de ID tem `auth_time`** e o refresh silencioso **preserva** `auth_time` (portanto `iat` não serve de barreira; `auth_time` serve, e só muda em novo login).
+3. **Callable no emulador de Functions: não executa no setup atual, mas é testável com contorno.** Causa (diagnosticada): `firebase-tools` 13.29.1 chama `functions.config()` ao carregar cada função e `firebase-functions` 7.4.0 lança erro nessa chamada; o worker morre e a requisição fica sem resposta. O carregamento das funções (inclusive triggers em `southamerica-east1`) funciona. Com um contorno **fora do repositório** (cópia de `node_modules` com `lib/v1/config.js` devolvendo `{}`), a `syncClaimsFromUsuario` real responde (404 sem documento; 200 com documento, claims gravadas) e a primeira chamada leva cerca de 1 s. Alternativa não testada: `firebase-tools` mais novo (alteração de dependência: exige aprovação). Detalhes e limites em §17.6.
+
+### 17.4 Contrato de dados adotado (enxuto; tudo gravado só pelo servidor)
+**a) `usuarios/{uid}` — dois campos novos.**
+
+| Campo | Tipo | Função |
+|---|---|---|
+| `sessao_valida_desde` | inteiro (segundos Unix) | Barreira: o token só vale se `auth_time > sessao_valida_desde`. `0` em contas novas e no bootstrap. |
+| `operacao_pendente` | string ou `null` | `id_operacao` em curso sobre o usuário; bloqueia novas operações. |
+
+A precondição de edição usa o `data_atualizacao` existente (exposto ao cliente como `versao`, texto `segundos.nanos`); só o servidor o altera nas operações administrativas, e a conclusão do primeiro acesso pelo próprio usuário não o altera.
+
+Barreira: ao ativar, `T = teto(agora em segundos)`; comparação estrita `auth_time > T`. Documento sem o campo é **negado** pelas Rules, por isso o bootstrap grava `0` em todos os usuários **antes** de publicar as Rules.
+
+**b) `governanca/usuarios`** (documento único): `{ total_gestores_ativos, atualizado_em }`. Gestor = `ativo == true` e `capabilities.usuarios_gerenciar == true`. Toda operação que altera `ativo` ou essa capability lê governança, alvo e executor e grava os três na mesma transação; o total nunca fica abaixo de 1 e ninguém remove a própria gestão nem se desativa. A reconciliação relata divergência, nunca corrige sozinha.
+
+**c) `usuarios_operacoes/{id_operacao}`**: `tipo` (`criar|editar|status`), `executor_uid`, `alvo_uid` (nulo até existir), `email_normalizado` (só em `criar`), `hash_payload`, `estado` (`intencao`, `auth_criada` só em `criar`, `documento_ok`, `concluida`, `falhou`, `incerta`), `tentativas`, `criado_em`, `atualizado_em`. `id_operacao` (UUID do cliente) é a chave de idempotência: mesmo id com `hash_payload` diferente retorna `conflito-idempotencia`. Edições só de cadastro (nome, celular, comum, cargo) são uma transação única e não geram operação.
+
+**d) `usuarios/{uid}/auditoria/{idEvento}`** (append-only): `id_operacao`, `acao`, `executor_uid`, `alvo_uid`, `antes`, `depois` (só campos alterados, sem segredos), `registrado_em`, `versao_esquema`. Sem acesso do cliente nesta entrega.
+
+**e) Índice:** `usuarios` — `ids_setor` (array-contains) + `nome_completo` (ASC). Ordenação por `nome_completo` como gravado, com o id do documento como desempate.
+
+**Protocolo de operação sensível** (e-mail, setores, capabilities, ativar/desativar): (1) transação: valida executor, escopo antigo e novo, versão, ausência de pendência e proteções, grava a operação, sobe a barreira e marca `operacao_pendente`; (2) transação: aplica o documento, ajusta a governança, grava a auditoria e marca `documento_ok`; (3) sincroniza o Authentication a partir do documento (e-mail, `disabled`, claims, revogação de refresh tokens); (4) verifica Auth e documento; (5) transação final limpa `operacao_pendente` e marca `concluida`. O documento é a fonte de verdade, por isso a retomada só precisa da operação e do documento. Em `criar`, a conta nasce desabilitada (estado `auth_criada`) e só é habilitada após a verificação. Retomada: `documento_ok` continua do passo 3; `intencao` em editar/status limpa a pendência (a transação 2 é atômica, nada foi aplicado); qualquer outro estado exige intervenção manual.
+
+### 17.5 Endpoints adotados (callables v2, `southamerica-east1`)
+Todas exigem autenticação; o servidor valida o token com checagem de revogação (`verifyIdToken(token, true)`), `auth_time > sessao_valida_desde`, e o documento atual do executor (`ativo`, capability, setores); nunca autoriza só por `token.caps`. Erros: `HttpsError` com `details.codigo` (`sessao-invalida`, `sem-permissao`, `escopo-negado`, `validacao`, `email-em-uso`, `conflito-versao`, `conflito-idempotencia`, `ultimo-gestor`, `auto-protecao`, `operacao-pendente`, `resultado-incerto`, `requer-intervencao-manual`, `governanca-nao-inicializada`).
+
+| Endpoint | Capability | Entrada | Saída |
+|---|---|---|---|
+| `usuariosListar` | `usuarios_ver` ou `usuarios_gerenciar` | `{ limite ≤ 50 (25), cursor? }` | `{ itens: [{ id_usuario, nome_completo, cargo, ativo, pode_detalhar }], proximo_cursor? }` |
+| `usuariosSetoresElegiveis` | `usuarios_gerenciar` | — | `[{ id_setor, nome }]` |
+| `usuariosDetalhar` | `usuarios_gerenciar` | `{ id_usuario }` | cadastro permitido + `versao` + `operacao_pendente` |
+| `usuariosCriar` | `usuarios_gerenciar` | `{ id_operacao, nome_completo, email, celular, comum_congregacao, cargo, ids_setor, capabilities }` | `{ id_usuario, estado }` |
+| `usuariosEditar` | `usuarios_gerenciar` | `{ id_operacao, id_usuario, versao, alteracoes }` | `{ versao, estado }` |
+| `usuariosAlterarStatus` | `usuarios_gerenciar` | `{ id_operacao, id_usuario, versao, ativo }` | `{ versao, estado }` |
+| `usuariosOperacao` | `usuarios_gerenciar` | `{ id_operacao, retomar? }` | `{ estado, tipo, id_usuario }` |
+
+`syncClaimsFromUsuario` (já publicada, `us-central1`, mesmo nome): passa a exigir `usuarios_gerenciar` no documento atual, alvo integralmente no escopo, sessão válida e ausência de `operacao_pendente`, e grava auditoria.
+
+**Regras:** `estaAtivo()` do Firestore passa a incluir a barreira; leitura do próprio `usuarios/{uid}` e o update de primeiro acesso exigem sessão válida; `governanca`, `usuarios_operacoes` e `usuarios/*/auditoria` negam tudo ao cliente; remover o próprio `fcm_ids` segue permitido. No Storage, `ativo()` passa a consultar o Firestore (+1 leitura por requisição).
+
+**Cliente:** `usarSessao` observa só o próprio `usuarios/{uid}`; `permission-denied` ou barreira ≥ `auth_time` do token encerra a sessão e leva ao login com mensagem.
+
+### 17.6 Estratégia de testes e limites do emulador
+**Estratégia.** Núcleo puro com portas injetáveis (padrão de `notificacoes.js` e `criar-usuario.mjs`): política de escopo, validação, máquina de estados, último gestor e barreira são testáveis no host; integração real contra os emuladores de Auth e Firestore chamando o núcleo diretamente; Rules de Firestore e Storage com o emulador; os `onCall` ficam finos. Para exercitar o `onCall` de ponta a ponta há duas opções, ambas pendentes de decisão: (a) o contorno descrito em §17.3 item 3, mantido fora do repositório; (b) subir o `firebase-tools` pinado (hoje 13.29.1), o que é alteração de dependência e exige aprovação.
+
+**Provado no emulador (Lote 0).** `auth_time` presente no ID token e preservado pelo refresh silencioso (o `iat` muda); `request.auth.token.auth_time` disponível na callable; `verifyIdToken(token, true)` com o cabeçalho `Authorization` funciona dentro da callable e retorna `auth/id-token-revoked` após `revokeRefreshTokens` e `auth/user-disabled` após desabilitar; login novo após a revogação é aceito; Storage Rules lendo o Firestore e comparando `auth_time` com a barreira.
+
+**Sem evidência no emulador (registrar como pendência de produção, §11.4, e não marcar como aceito):**
+- a diferença entre `verifyIdToken` com e sem `checkRevoked` (o Admin SDK força a checagem no emulador);
+- a recusa do refresh com refresh token revogado (o emulador devolve `200` e um ID token novo, que `verifyIdToken(true)` recusa);
+- a verificação de assinatura e de App Check (o emulador aceita tokens `alg: none`; um token com `caps` inventadas passou como válido). Consequência de projeto: **toda** autorização server-side vem do documento atual do executor, nunca de `caps` do token, e a callable chama `verifyIdToken(token, true)` explicitamente, pois `request.auth` não recusa token revogado;
+- o IAM do Storage para o Firestore e o custo real de leituras.
+
+### 17.7 Ordem de publicação proposta (não executada) e rollback
+1. Pré-condição: Spec 26 publicada (ou sequência equivalente) e conferência dos 2 documentos de usuário.
+2. Você cadastra `usuarios_gerenciar: true` no primeiro gestor pelo Console (decisão informada).
+3. Índice novo e Functions novas (callables + `syncClaimsFromUsuario` restrita). As Rules antigas continuam: nada fica permissivo.
+4. **Bootstrap** idempotente (comando server-side, não versionado, com dry-run): grava `sessao_valida_desde: 0`, `versao: 1`, `operacao_pendente: null` nos usuários existentes e cria `governanca/usuarios` contando os gestores. Verificar a contagem antes de seguir.
+5. IAM do Storage→Firestore (autorização específica) e publicação das Rules (Firestore + Storage). Hosting por último.
+6. Rollback: reverter Hosting e Rules ao release anterior reabre o acesso por token até a expiração e **não desfaz** contas, claims, barreiras ou operações pendentes; os campos novos são ignorados pelas Rules antigas (compatível). Se o rollback não for seguro, corrigir para a frente, após decisão humana.
+
+### 17.8 Decisões adotadas (2026-12-29)
+Contrato enxuto de §17.4 (sem `versao` próprio, `fases[]` nem `sincronizar`), região `southamerica-east1` para as novas callables com `syncClaimsFromUsuario` mantida em `us-central1`, ordenação por `nome_completo`, bootstrap como comando server-side não versionado, primeiro gestor cadastrado manualmente no Console. Diretriz de código desta entrega: sem comentários no código novo; nomes autoexplicativos e formatação limpa.
+
+---
+
+## 18. Resultado da execução (2026-12-29)
+
+**Estado de referência.** Branch `feature/v0.9.0`, base em `660d7c2`. Alterações no working tree, sem commit. Contrato final: §17.4 e §17.5 (versão enxuta, aprovada). Diretriz do responsável: código novo sem comentários, nomes autoexplicativos, formatação limpa.
+
+**Implementado**
+- **Núcleo puro (`functions/usuarios/`):** escopo, barreira, validação, gestores, versão, diferença, cursor, estados de operação e planejamento do bootstrap.
+- **Casos de uso:** `consultas.js` (lista paginada, detalhe, setores elegíveis), `criar.js`, `editar.js` (cadastro simples e operação sensível), `operacaoSensivel.js` (pipeline único: intenção, aplicação, sincronização do Authentication, verificação, conclusão, retomada), `operacao.js`, `sincronizarClaims.js`, `auditoria.js`, `executor.js`.
+- **Endpoints:** sete callables em `southamerica-east1` (`functions/usuarios/endpoints.js`) e `syncClaimsFromUsuario` restrita (`us-central1`, mesmo nome).
+- **Rules:** barreira em `estaAtivo()` (Firestore) e `ativo()` (Storage, com `firestore.get`); negação total em `governanca`, `usuarios_operacoes` e `auditoria`; índice `usuarios` (`ids_setor` + `nome_completo`).
+- **Cliente:** `usarSessao` observa o próprio documento e encerra a sessão obsoleta com mensagem no login.
+- **Operacional (não versionados):** `functions/bootstrap-usuarios.mjs` (simulação por padrão); `functions/criar-usuario.mjs` atualizado (campos novos e contador de gestores). Seed do emulador atualizado (campos novos, governança, um gestor sintético).
+- **Documentação:** `docs/guias/gestao-usuarios-operacao.md` (contrato, runbooks, publicação, rollback e limites).
+
+**Testes (resultados reais, Docker `Dockerfile.rules-test`)**
+- Unitários: 274 testes, 273 ok, 1 ignorado (`.env.prod` ausente), 0 falhas.
+- Regras Firestore e Storage: 218/218 (18 novos de sessão, em `tests/regras/sessao.test.js`).
+- Integração com emuladores de Auth e Firestore (`tests/integracao/usuarios.test.js`): 32/32 (criação, idempotência, e-mail em uso, escopo, setor inativo, falhas injetadas e retomada, edição de cadastro e sensível, e-mail, status, autoproteção, último gestor, concorrência, governança ausente, operação pendente, lista, detalhe, sincronização de claims).
+- Script de criação da Spec 26: 151/151; bootstrap: 6/6 (validações manuais, não versionadas).
+- `npx eslint .` sem erros; `npm run build` e `build:prod` ok.
+
+**Sem evidência até produção (não marcado como aceito)**
+- Diferença entre `verifyIdToken` com e sem `checkRevoked`, recusa do refresh com refresh token revogado e verificação de assinatura do token: o emulador não reproduz.
+- IAM do Storage para o Firestore e custo real de leituras.
+- Os `onCall` não são exercitados de ponta a ponta no emulador de Functions (firebase-tools 13.29.1 com firebase-functions 7). A lógica é testada direto; o wrapper é fino.
+- Regressão manual no navegador (login, logout, primeiro acesso, FCM, setor ativo, mensagem de sessão encerrada).
+- Teste de concorrência é de duas operações simultâneas no emulador, não de carga.
+
+**Riscos e limites.** Senha provisória pública (`senha123`) até o primeiro acesso. Barreira com granularidade de 1 s. Operação `incerta` exige intervenção manual. Divergência do contador por edição manual no Console é relatada, não corrigida. Detalhes: `docs/guias/gestao-usuarios-operacao.md`.
+
+**Status de produção e Spec 28:** pendentes. Nada foi publicado, nenhum IAM foi concedido e nenhum dado real foi alterado.

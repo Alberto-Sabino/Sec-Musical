@@ -9,6 +9,14 @@ Não registrar intenção como se fosse entrega concluída.
 
 ---
 
+### Spec 27 — Fundação segura para gestão de usuários (server-side)
+- Status: **implementada e validada localmente em 2026-12-29 (branch `feature/v0.9.0`, sem commit)**; sem interface (Spec 28). **Publicação, bootstrap, IAM do Storage→Firestore, validação em produção e regressão no navegador pendentes** — `docs/specs/spec-27-modulo-gestao-usuarios-parte-um.md` §18 e `docs/guias/gestao-usuarios-operacao.md`
+- Feito: sete callables `usuarios*` (`southamerica-east1`) e `syncClaimsFromUsuario` restrita a `usuarios_gerenciar`/escopo; barreira de sessão (`usuarios.sessao_valida_desde` + `auth_time`) nas Rules do Firestore e do Storage; `governanca/usuarios` (último gestor), `usuarios_operacoes` (idempotência e estados) e auditoria append-only; detecção de sessão obsoleta no cliente
+- Contrato novo: campos `sessao_valida_desde` e `operacao_pendente` em `usuarios`; coleções `governanca` e `usuarios_operacoes`; subcoleção `usuarios/{uid}/auditoria`; índice `usuarios` (`ids_setor` + `nome_completo`). Documentos sem `sessao_valida_desde` são negados pelas Rules: o bootstrap precisa rodar antes
+- Validação: test:unit 274 (273 ok, 1 ignorado), regras via Docker 218/218, integração com emuladores 32/32, script de criação 151/151, bootstrap 6/6, eslint e builds ok
+- Sem evidência até produção: diferença `checkRevoked`, recusa do refresh revogado, assinatura do token, IAM e custo; `onCall` sem teste ponta a ponta no emulador de Functions
+- Pendências: publicar na ordem de `gestao-usuarios-operacao.md`; conceder o papel IAM (autorização específica); cadastrar o primeiro gestor no Console; remapear os 2 usuários de produção pelo módulo (Spec 28)
+
 ### Spec 26 — Presets de capabilities, setor ativo, somente leitura e script de criação de usuários
 - Status: **implementada e validada localmente em 2026-12-29 (branch `feature/v0.8.0`, working tree sem commit)**; a primeira implementação (2026-11-24) foi perdida sem commit e refeita do zero a partir da spec. **Publicação, execução do script em produção, regressão manual no navegador e aceite funcional (§9.2) pendentes** — `docs/specs/spec-26-presets-capabilities.md` §11
 - Feito: `src/enums/presets.js` (cinco presets = matriz §3, cópias independentes, mapa personalizado validado); setor ativo por vínculo (`setorAtivo.js`, `usarSessao.js`, seletor da home com mais de um setor); fila/detalhe somente leitura (controles de gestão só com `solicitacoes_agir_setor`); guards de rota de Solicitações por capability; seed com contas sintéticas dos presets; `functions/criar-usuario.mjs` (não versionado, uso manual no Cloud Shell)

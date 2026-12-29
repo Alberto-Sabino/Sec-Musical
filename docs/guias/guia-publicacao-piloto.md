@@ -272,7 +272,9 @@ Escopo publicado: **Hosting** (setor ativo por vínculo, somente leitura na fila
 de rota de Solicitações) e **regras do Firestore** (subcoleção `auditoria` de
 solicitações passa a exigir `solicitacoes_agir_setor` de quem não é o solicitante).
 Storage, índices e Functions **não mudam**. Nada foi publicado; exige autorização
-específica.
+específica. Publique a partir do commit da Spec 26 (`660d7c2`), **não** do estado posterior
+da branch: as Rules atuais incluem a barreira de sessão da Spec 27 e negam usuários sem
+`sessao_valida_desde` (ver `docs/guias/gestao-usuarios-operacao.md`).
 
 1. Conferir o commit/tag e o diff de `firestore.rules`; criar ponto de restauração
    (tag do release anterior).

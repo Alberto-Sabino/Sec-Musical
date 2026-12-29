@@ -24,7 +24,9 @@ cria contas sintéticas dos cinco presets e uma combinação personalizada (Spec
 o mapa vem de `src/enums/presets.js` e **nenhum campo de preset é gravado**.
 `cargo`: rótulo de exibição (ex.: "Secretário Musical", "Encarregado Local"); não
 autoriza. `capabilities`: mapa booleano que define a autorização (Spec 22/23).
-`ids_setor`: array. `primeiro_acesso` (opcional, Spec 20): `true` para usuários
+`ids_setor`: array. `sessao_valida_desde` (inteiro, `0` por padrão) e `operacao_pendente`
+(`null` por padrão) são campos de segurança da Spec 27: sem o primeiro, as Rules negam o acesso.
+`primeiro_acesso` (opcional, Spec 20): `true` para usuários
 novos com senha padrão (força a troca no primeiro login); ausência = `false`.
 ```json
 {

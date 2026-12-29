@@ -10,6 +10,7 @@ import {
   assertFails,
 } from '@firebase/rules-unit-testing'
 import { ref as storageRef, uploadBytes, deleteObject, getBytes } from 'firebase/storage'
+import { contextoAutenticado, semearUsuariosParaStorage } from './contexto.js'
 
 const PROJETO = 'sec-musical-mvp'
 const MB = 1024 * 1024
@@ -47,11 +48,23 @@ let testEnv
 before(async () => {
   testEnv = await initializeTestEnvironment({
     projectId: PROJETO,
+    firestore: {
+      rules: readFileSync('firestore.rules', 'utf8'),
+      host: '127.0.0.1',
+      port: 8080,
+    },
     storage: {
       rules: readFileSync('storage.rules', 'utf8'),
       host: '127.0.0.1',
       port: 9199,
     },
+  })
+  await semearUsuariosParaStorage(testEnv, {
+    [UID_COMUM]: true,
+    [UID_ADMIN]: true,
+    [UID_ADMIN_GLOBAL]: true,
+    [UID_SOLICITANTE]: true,
+    [UID_INATIVO]: false,
   })
 })
 
@@ -60,38 +73,31 @@ after(async () => {
 })
 
 // Contextos com custom claims (segundo argumento = tokenOptions).
+function contextoStorage(uid, claims) {
+  return contextoAutenticado(testEnv, uid, claims).storage()
+}
 function ctxComum() {
-  return testEnv
-    .authenticatedContext(UID_COMUM, { ativo: true, ids_setor: [SETOR_A], caps: CAPS_ENCARREGADO })
-    .storage()
+  return contextoStorage(UID_COMUM, { ativo: true, ids_setor: [SETOR_A], caps: CAPS_ENCARREGADO })
 }
 function ctxAdmin() {
-  return testEnv
-    .authenticatedContext(UID_ADMIN, { ativo: true, ids_setor: [SETOR_A], caps: CAPS_ADMIN_SETOR })
-    .storage()
+  return contextoStorage(UID_ADMIN, { ativo: true, ids_setor: [SETOR_A], caps: CAPS_ADMIN_SETOR })
 }
 function ctxAdminGlobal() {
-  return testEnv
-    .authenticatedContext(UID_ADMIN_GLOBAL, {
-      ativo: true,
-      ids_setor: [SETOR_A],
-      caps: CAPS_ADMIN_GLOBAL,
-    })
-    .storage()
+  return contextoStorage(UID_ADMIN_GLOBAL, {
+    ativo: true,
+    ids_setor: [SETOR_A],
+    caps: CAPS_ADMIN_GLOBAL,
+  })
 }
 function ctxSolicitante() {
-  return testEnv
-    .authenticatedContext(UID_SOLICITANTE, {
-      ativo: true,
-      ids_setor: [SETOR_A],
-      caps: CAPS_ENCARREGADO,
-    })
-    .storage()
+  return contextoStorage(UID_SOLICITANTE, {
+    ativo: true,
+    ids_setor: [SETOR_A],
+    caps: CAPS_ENCARREGADO,
+  })
 }
 function ctxInativo() {
-  return testEnv
-    .authenticatedContext(UID_INATIVO, { ativo: false, ids_setor: [SETOR_A], caps: CAPS_ADMIN_SETOR })
-    .storage()
+  return contextoStorage(UID_INATIVO, { ativo: false, ids_setor: [SETOR_A], caps: CAPS_ADMIN_SETOR })
 }
 function anonimo() {
   return testEnv.unauthenticatedContext().storage()

@@ -4,13 +4,14 @@
 //  - notificarSolicitacaoCriada e notificarSolicitacaoAtualizada (triggers de solicitacoes):
 //    enviam push FCM por FID (Spec 25).
 import { initializeApp } from 'firebase-admin/app'
-import { getAuth } from 'firebase-admin/auth'
 import { getFirestore } from 'firebase-admin/firestore'
 import { getMessaging } from 'firebase-admin/messaging'
-import { onCall, HttpsError } from 'firebase-functions/v2/https'
+import { onCall } from 'firebase-functions/v2/https'
 import { onDocumentCreated, onDocumentUpdated } from 'firebase-functions/v2/firestore'
 import { logger } from 'firebase-functions'
-import { CAP, ErroClaims, extrairClaims } from './claims.js'
+import { CAP } from './claims.js'
+import { criarHandler } from './usuarios/endpoints.js'
+import { sincronizarClaimsDoUsuario } from './usuarios/sincronizarClaims.js'
 import {
   calcularIdadeEventoMs,
   classificarEvento,
@@ -23,63 +24,22 @@ import { criarAdaptadores } from './notificacoesAdaptadores.js'
 
 initializeApp()
 
-// Capabilities que caracterizam um administrador (setor ou global). Enquanto não
-// existe UI de gestão de usuários (capability usuarios_gerenciar), a callable é
-// autorizada por estas capabilities, presentes nos perfis admin atuais.
-const CAPS_ADMIN = [CAP.BIBLIOTECA_GERENCIAR_SETOR, CAP.BIBLIOTECA_GERENCIAR_GLOBAL]
+export const syncClaimsFromUsuario = onCall(
+  criarHandler({
+    capabilitiesAceitas: [CAP.USUARIOS_GERENCIAR],
+    caso: sincronizarClaimsDoUsuario,
+  }),
+)
 
-function ehAdminPorCaps(token) {
-  const caps = Array.isArray(token?.caps) ? token.caps : []
-  return token?.ativo === true && CAPS_ADMIN.some((cap) => caps.includes(cap))
-}
-
-// Autorização: admin ativo (por capability) sincroniza qualquer uid.
-export const syncClaimsFromUsuario = onCall(async (request) => {
-  const auth = request.auth
-  if (!auth) {
-    throw new HttpsError('unauthenticated', 'É necessário estar autenticado.')
-  }
-  if (!ehAdminPorCaps(auth.token)) {
-    throw new HttpsError(
-      'permission-denied',
-      'Apenas administradores ativos podem sincronizar claims.',
-    )
-  }
-
-  const uid = request.data?.uid
-  if (typeof uid !== 'string' || uid.length === 0) {
-    throw new HttpsError('invalid-argument', 'Parâmetro "uid" é obrigatório.')
-  }
-
-  const snap = await getFirestore().collection('usuarios').doc(uid).get()
-  if (!snap.exists) {
-    throw new HttpsError('not-found', 'Documento de usuário não encontrado.')
-  }
-
-  // ErroClaims (puro) → HttpsError, preservando code e mensagem.
-  let claims
-  try {
-    claims = extrairClaims(snap.data())
-  } catch (e) {
-    if (e instanceof ErroClaims) {
-      throw new HttpsError(e.code, e.message)
-    }
-    throw e
-  }
-
-  await getAuth().setCustomUserClaims(uid, claims)
-
-  // Observabilidade (Spec 17 §7.5): sem e-mails/senhas/tokens.
-  logger.info('syncClaimsFromUsuario', {
-    uid_alvo: uid,
-    uid_executor: auth.uid,
-    ativo: claims.ativo,
-    qtd_setores: claims.ids_setor.length,
-    qtd_caps: claims.caps.length,
-  })
-
-  return { ok: true }
-})
+export {
+  usuariosAlterarStatus,
+  usuariosCriar,
+  usuariosDetalhar,
+  usuariosEditar,
+  usuariosListar,
+  usuariosOperacao,
+  usuariosSetoresElegiveis,
+} from './usuarios/endpoints.js'
 
 // ---------------------------------------------------------------------------
 // Notificações FCM (Spec 25): triggers de `solicitacoes` que enviam push aos FIDs de

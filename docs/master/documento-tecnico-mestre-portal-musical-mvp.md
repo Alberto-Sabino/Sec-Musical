@@ -203,6 +203,13 @@ Campos principais:
 > claim `caps` (lista de strings derivada do mesmo mapa) + `ids_setor` + `ativo`.
 > Não há mais `nivel_acesso`/`admin_global` (removidos no hard cut da Spec 23).
 
+> **Gestão de usuários (Spec 27):** o documento ganha `sessao_valida_desde` (barreira de
+> sessão; token só vale com `auth_time` maior) e `operacao_pendente`. Coleções só do
+> servidor: `governanca/usuarios` (total de gestores ativos), `usuarios_operacoes`
+> (idempotência e estados) e `usuarios/{uid}/auditoria`. As operações administrativas são
+> callables `usuarios*` em `southamerica-east1`; `syncClaimsFromUsuario` exige
+> `usuarios_gerenciar`. Ver `docs/guias/gestao-usuarios-operacao.md`.
+
 > **Presets (Spec 26):** `src/enums/presets.js` define cinco combinações iniciais
 > (`master`, `admin`, `subadmin`, `user`, `readonly`). Aplicar um preset copia o mapa
 > para o usuário; nome, origem ou versão do preset **não são persistidos** e nunca

@@ -14,7 +14,7 @@ import {
   updatePassword,
   EmailAuthProvider,
 } from 'firebase/auth'
-import { doc, getDoc, updateDoc } from 'firebase/firestore'
+import { doc, getDoc, updateDoc, onSnapshot } from 'firebase/firestore'
 import { httpsCallable } from 'firebase/functions'
 import { auth, db, functions } from '@/servicos/firebase'
 
@@ -126,4 +126,18 @@ export async function obterDocumentoUsuario(idUsuario) {
 export function marcarPrimeiroAcessoConcluido(idUsuario) {
   const referencia = doc(db, 'usuarios', idUsuario)
   return updateDoc(referencia, { primeiro_acesso: false })
+}
+
+export function observarDocumentoUsuario(idUsuario, aoReceberDados, aoFalhar) {
+  const referencia = doc(db, 'usuarios', idUsuario)
+  return onSnapshot(
+    referencia,
+    (snap) => aoReceberDados(snap.exists() ? { id_usuario: snap.id, ...snap.data() } : null),
+    aoFalhar,
+  )
+}
+
+export async function obterAuthTime(usuario) {
+  const resultado = await getIdTokenResult(usuario)
+  return Number(resultado.claims.auth_time)
 }

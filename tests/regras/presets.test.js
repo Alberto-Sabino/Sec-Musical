@@ -21,6 +21,7 @@ import {
   serverTimestamp,
 } from 'firebase/firestore'
 import { PRESET, capabilitiesDoPreset } from '../../src/enums/presets.js'
+import { contextoAutenticado } from './contexto.js'
 
 const PROJETO = 'sec-musical-mvp'
 const A = 'setorA'
@@ -93,6 +94,7 @@ beforeEach(async () => {
     const db = ctx.firestore()
     for (const [uid, u] of Object.entries(USUARIOS)) {
       await setDoc(doc(db, 'usuarios', uid), {
+        sessao_valida_desde: 0,
         ativo: u.ativo !== false,
         ids_setor: u.setores,
         nome_completo: `Nome ${uid}`,
@@ -133,7 +135,7 @@ beforeEach(async () => {
   })
 })
 
-const db = (uid) => testEnv.authenticatedContext(uid).firestore()
+const db = (uid) => contextoAutenticado(testEnv, uid).firestore()
 const auditoria = (uid, extra = {}) => ({
   acao: 'comentada',
   id_usuario: uid,

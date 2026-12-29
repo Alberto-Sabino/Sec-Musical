@@ -46,6 +46,11 @@ const motivos = {
   sem_documento: 'Sua conta não possui contexto operacional válido.',
   inativo: 'Sua conta está inativa. Procure o administrador.',
   sem_setor: 'Sua conta não possui setor associado.',
+  sessao_encerrada: 'Sua sessão foi encerrada por uma alteração no seu acesso. Entre novamente.',
+}
+
+if (estado.erroContexto === 'sessao_encerrada') {
+  mensagemErro.value = motivos.sessao_encerrada
 }
 
 async function enviar() {

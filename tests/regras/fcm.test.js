@@ -17,6 +17,7 @@ import {
   collection,
   serverTimestamp,
 } from 'firebase/firestore'
+import { contextoAutenticado } from './contexto.js'
 
 const PROJETO = 'sec-musical-mvp'
 const UID_A = 'user_a'
@@ -51,6 +52,7 @@ beforeEach(async () => {
       [UID_INATIVO, false],
     ]) {
       await setDoc(doc(db, 'usuarios', uid), {
+        sessao_valida_desde: 0,
         ativo,
         ids_setor: ['setorA'],
         nome_completo: uid,
@@ -61,7 +63,7 @@ beforeEach(async () => {
 })
 
 function dbDe(uid) {
-  return testEnv.authenticatedContext(uid).firestore()
+  return contextoAutenticado(testEnv, uid).firestore()
 }
 
 function refFid(db, uid, fid = FID) {

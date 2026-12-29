@@ -27,8 +27,16 @@ service firebase.storage {
       return request.auth != null;
     }
 
+    function documentoUsuario() {
+      return firestore.get(/databases/(default)/documents/usuarios/$(request.auth.uid)).data;
+    }
+
     function ativo() {
-      return autenticado() && request.auth.token.ativo == true;
+      return autenticado()
+        && request.auth.token.ativo == true
+        && documentoUsuario().ativo == true
+        && ('sessao_valida_desde' in documentoUsuario())
+        && request.auth.token.auth_time > documentoUsuario().sessao_valida_desde;
     }
 
     function caps() {

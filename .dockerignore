@@ -1,5 +1,7 @@
 node_modules
 functions/node_modules
+functions/criar-usuario*.mjs
+functions/bootstrap-usuarios.mjs
 dist
 .git
 docs
