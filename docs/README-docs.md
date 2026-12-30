@@ -83,6 +83,7 @@ evoluções.
 | 26 | Presets de capabilities (`master`, `admin`, `subadmin`, `user`, `readonly`), setor ativo por vínculo, experiência somente leitura e script operacional de criação de usuários — implementada e validada localmente; publicação e aceite funcional pendentes |
 | 27 | Fundação segura para gestão de usuários (server-side, auditoria, barreira de sessão) — implementada e validada localmente; sem interface; publicação e validação em produção pendentes |
 | 28 | Interface do módulo de gestão de usuários (lista ordenável, detalhes, edição, criação, ativar/desativar) — implementada e validada localmente, sem validação no navegador; publicação pendente |
+| 29 | Otimização de performance e economia de cotas do Firestore (listas, cache, busca) — rascunho para refinamento; nenhuma ação decidida |
 
 ## guias/
 
@@ -105,7 +106,7 @@ Runbooks e referências operacionais:
 ---
 
 > As Specs 09 (Sprint 1) e 10 (Sprint 2) descrevem os lotes de execução e estão
-> concluídas; novas evoluções entram como specs próprias (padrão das Specs 11 a 28).
+> concluídas; novas evoluções entram como specs próprias (padrão das Specs 11 a 29).
 
 ---
 
