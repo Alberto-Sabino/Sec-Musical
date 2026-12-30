@@ -3,10 +3,8 @@
     <CabecalhoPagina :voltar="true" titulo="Alteração de senha" subtitulo="Defina sua nova senha" />
 
     <BaseCard>
-      <!-- Verificando o link -->
       <EstadoCarregando v-if="verificando" texto="Validando o link..." />
 
-      <!-- Link inválido/expirado -->
       <div v-else-if="!codigoValido" class="redefinir">
         <MensagemFeedback tipo="erro">
           {{ mensagemErro }}
@@ -16,7 +14,6 @@
         </BaseBotao>
       </div>
 
-      <!-- Formulário de nova senha -->
       <form v-else-if="!concluido" class="redefinir" @submit.prevent="enviar">
         <p v-if="emailAlvo" class="redefinir__email">
           Redefinindo a senha de <strong>{{ emailAlvo }}</strong>
@@ -44,7 +41,6 @@
         <BaseBotao type="submit" bloco :carregando="enviando"> Alterar senha </BaseBotao>
       </form>
 
-      <!-- Concluído -->
       <div v-else class="redefinir">
         <MensagemFeedback tipo="sucesso">
           Senha redefinida com sucesso. Use a nova senha para entrar.
@@ -73,7 +69,6 @@ import {
 const route = useRoute()
 const router = useRouter()
 
-// O Firebase Auth envia o código na query como `oobCode`.
 const oobCode = ref(typeof route.query.oobCode === 'string' ? route.query.oobCode : '')
 
 const verificando = ref(true)

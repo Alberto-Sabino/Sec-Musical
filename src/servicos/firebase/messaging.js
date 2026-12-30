@@ -3,7 +3,7 @@
 // `firebase/messaging` é importado sob demanda para não pesar o bundle inicial nem quebrar
 // browsers sem suporte.
 import { app } from './index'
-import { vapidKeyFcm } from './config'
+import { vapidKeyFcm, usarEmuladores } from './config'
 
 let moduloPromise = null
 let sdkPromise = null
@@ -42,7 +42,7 @@ function temApisDoBrowser() {
 export function criarPortasMensageria() {
   return {
     async suportado() {
-      if (!temApisDoBrowser()) {
+      if (usarEmuladores || !temApisDoBrowser()) {
         return false
       }
       const m = await carregarModulo()

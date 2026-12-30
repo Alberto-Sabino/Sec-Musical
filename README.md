@@ -68,7 +68,7 @@ técnico do domínio. Consultá-las ao mexer no tema correspondente:
 
 As Specs 09 (Sprint 1) e 10 (Sprint 2) descrevem os lotes de execução e estão
 **concluídas**. Novas evoluções entram como specs próprias (padrão das Specs 11
-a 25).
+a 28).
 
 ---
 
@@ -77,8 +77,10 @@ a 25).
 O projeto roda em dois modos, controlados por `VITE_APP_MODE` (`emulador` |
 `producao`), sem reescrever telas ou casos de uso:
 
-- `emulador` (desenvolvimento): Auth/Firestore/Storage nos emuladores locais;
-  a infra de arquivos usa o SDK real apontando para o **Storage emulator**.
+- `emulador` (desenvolvimento, padrão): Auth/Firestore/Storage/Functions nos emuladores
+  locais (Docker); a infra de arquivos usa o SDK real apontando para o **Storage
+  emulator**. Não exige nenhuma chave do Firebase (`.env` só com `VITE_APP_MODE`) e
+  nunca acessa produção.
 - `producao`: sem emuladores; aponta para o **Cloud Storage real** e as
   **Cloud Functions** em produção (Billing/Blaze ativo).
 
@@ -137,13 +139,13 @@ Antes de alterar código, o Kiro deve:
 
 - **Descobrir antes de executar**: para saber como algo roda (build, testes, emuladores, ambiente), consultar primeiro este README, os `docs/steering/` e as `docs/specs/` (especialmente `docs/guias/setup-local.md`). Nunca começar tentando executar código ou instalar dependências para "descobrir".
 - **Não instalar dependências de sistema** (ex.: Java/JRE) no host. O ambiente já está provisionado.
-- **Emuladores Firebase**: rodam no **Docker do usuário** e normalmente já estão em execução. Não iniciar/instalar emuladores no host.
-- **Testes de regras (Firestore)**: executam em container isolado, conforme `docs/guias/setup-local.md`:
+- **Emuladores Firebase**: rodam no **Docker do usuário** (`docker compose up -d emuladores`) e normalmente já estão em execução. Não iniciar/instalar emuladores no host. Mudou `functions/`? Reconstruir a imagem: `docker compose up -d --build emuladores`.
+- **Testes de regras e de integração (Firestore, Storage, Auth)**: executam em container isolado, conforme `docs/guias/setup-local.md`:
   ```bash
   docker build -f Dockerfile.rules-test -t portal-musical-rules-test .
   docker run --rm portal-musical-rules-test
   ```
-  Não usar `npm run test:rules` diretamente no host (depende de Java local, que não deve ser instalado).
+  Não usar `npm run test:rules` nem `npm run test:integracao` diretamente no host (depende de Java local, que não deve ser instalado).
 
 ### Em caso de incerteza
 

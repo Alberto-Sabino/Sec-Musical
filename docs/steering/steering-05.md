@@ -64,7 +64,8 @@ Pedir confirmação antes de:
 - aderência ao steering e às specs;
 - pouca abstração desnecessária;
 - tratamento adequado de erro nos fluxos críticos;
-- testes ou evidências de validação quando aplicável.
+- testes ou evidências de validação quando aplicável;
+- novo cenário de regressão manual registrado em `docs/regressao/`.
 
 ## Anti-padrões a evitar
 - inventar helpers genéricos sem uso real;

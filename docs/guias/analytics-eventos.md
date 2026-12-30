@@ -41,7 +41,8 @@ Os demais eventos carregam parâmetros específicos, descritos na seção 4.
 
 Convém registrar como **custom dimensions** no GA4 os parâmetros usados em
 relatórios: `tela`, `origem`, `destino`, `alvo`, `acao`, `tipo`, `status`,
-`filtro`, `valor`, `formulario`, `motivo`, `operacao`.
+`filtro`, `valor`, `formulario`, `motivo`, `operacao`, `campo`, `direcao`,
+`preset`, `alteracao`, `codigo`.
 
 ---
 
@@ -67,7 +68,8 @@ Peculiaridades:
   redefinir_senha, alterar_senha, perfil, inicio, biblioteca,
   biblioteca_lista_tipo, biblioteca_busca, biblioteca_novo_arquivo,
   biblioteca_editar_arquivo, minhas_solicitacoes, nova_solicitacao,
-  detalhe_solicitacao, editar_solicitacao, fila_solicitacoes, fila_detalhe).
+  detalhe_solicitacao, editar_solicitacao, fila_solicitacoes, fila_detalhe,
+  usuarios, usuario_novo, usuario_editar).
 
 ---
 
@@ -77,7 +79,7 @@ Peculiaridades:
 
 | Evento | Onde | Parâmetros | Observação |
 |--------|------|------------|------------|
-| `navegacao_menu` | `BarraInferior` | `alvo` = `inicio` \| `biblioteca` \| `solicitacoes` | Clique na barra inferior. |
+| `navegacao_menu` | `BarraInferior` | `alvo` = `inicio` \| `biblioteca` \| `solicitacoes` \| `usuarios` | Clique na barra inferior. |
 | `navegacao_voltar` | `CabecalhoPagina` | `origem` = nome da rota atual | Botão “← Voltar”. |
 
 ### 4.2 Home
@@ -87,6 +89,9 @@ Peculiaridades:
 | `inicio_abrir_perfil` | `PaginaInicial` | — |
 | `inicio_abrir_biblioteca` | `PaginaInicial` | — |
 | `inicio_abrir_solicitacoes` | `PaginaInicial` | — |
+| `inicio_abrir_fila` | `PaginaInicial` (quem vê a fila e as próprias) | — |
+| `inicio_abrir_minhas_solicitacoes` | `PaginaInicial` (quem vê a fila e as próprias) | — |
+| `inicio_abrir_usuarios` | `PaginaInicial` | — |
 
 Distinção proposital: abrir Biblioteca/Solicitações **pela home** (cards) é
 evento diferente de abrir **pela barra** (`navegacao_menu`). Assim é possível
@@ -130,6 +135,7 @@ marca a **intenção** de baixar; falha real de download emite também
 | `solicitacoes_salvar_comentario` | `PaginaFilaDetalhe` (admin) | — |
 | `solicitacoes_concluir` | `PaginaFilaDetalhe` (admin) | `tipo` |
 | `solicitacoes_baixar_anexo` | `PaginaSolicitacaoDetalhe` | `tipo` |
+| `solicitacoes_alternar_visao` | `PaginaFilaSolicitacoes`, `PaginaMinhasSolicitacoes` (ícone ao lado do título, só para quem vê a fila e as próprias) | `destino` = `fila` \| `proprias` |
 
 Peculiaridades:
 
@@ -149,6 +155,37 @@ Peculiaridades:
 `valor` recebe o status alternado, o tipo escolhido, ou `todos` quando o tipo é
 limpo.
 
+### 4.7 Usuários
+
+Nenhum evento do módulo leva nome, e-mail, celular, setores, ids de usuário ou
+de operação, nem o texto pesquisado.
+
+| Evento | Onde | Parâmetros |
+|--------|------|------------|
+| `usuarios_novo` | `PaginaUsuarios` | — |
+| `usuarios_editar` | `PaginaUsuarios` (ícone de editar da tabela) | — |
+| `usuarios_ordenar` | `PaginaUsuarios` | `campo` = `nome_completo` \| `cargo` \| `ativo`; `direcao` = `asc` \| `desc` |
+| `usuarios_buscar` | `PaginaUsuarios` (busca com texto) | `campo` = `nome_completo` \| `cargo` |
+| `usuarios_paginar` | `PaginaUsuarios` | `direcao` = `anterior` \| `proxima` |
+| `usuarios_aplicar_preset` | `PaginaUsuarioForm` (criação) | `preset` = `master` \| `admin` \| `subadmin` \| `user` \| `readonly` |
+| `usuarios_ver_setores` | `ResumoUsuario` ("ver outros X setores") | — |
+| `usuarios_abrir_confirmacao` | `PaginaUsuarioForm` | `acao` = `criar` \| `salvar` \| `desativar` \| `reativar` |
+| `usuarios_criar` | `PaginaUsuarioForm` (sucesso confirmado pelo servidor) | `preset` = chip selecionada (`personalizado` ou id do preset) |
+| `usuarios_salvar_edicao` | `PaginaUsuarioForm` (sucesso) | `alteracao` = `cadastro` (nome, celular, comum, cargo) \| `acesso` (e-mail ou permissões; exige novo login) |
+| `usuarios_alterar_situacao` | `PaginaUsuarioForm` (sucesso) | `acao` = `desativar` \| `reativar` |
+| `usuarios_acompanhar_operacao` | `PaginaUsuarioForm` (resultado incerto) | `acao` = `consultar` \| `concluir` |
+
+Peculiaridades:
+
+- `usuarios_buscar` dispara a cada busca efetiva com texto. Como a busca é
+  automática (400 ms após a última tecla), uma pesquisa digitada pode gerar mais
+  de um evento; use contagem de usuários, não de eventos, para medir adoção.
+- `usuarios_abrir_confirmacao` marca a **abertura** da confirmação;
+  `usuarios_criar`, `usuarios_salvar_edicao` e `usuarios_alterar_situacao` marcam
+  o **sucesso confirmado pelo servidor** (inclusive quando concluído depois por
+  "Consultar estado" ou "Tentar concluir"). A diferença mede desistência e falha.
+- As confirmações de troca de preset e de recarregar dados não geram evento.
+
 ---
 
 ## 5. Erros (`ERROS`)
@@ -159,11 +196,16 @@ Consolidação de todos os erros de submit de formulário.
 
 | Parâmetro | Valores |
 |-----------|---------|
-| `formulario` | `biblioteca_novo_arquivo`, `biblioteca_editar_arquivo`, `solicitacao_nova`, `solicitacao_editar`, `solicitacao_concluir`, `alterar_senha`, `login` |
+| `formulario` | `biblioteca_novo_arquivo`, `biblioteca_editar_arquivo`, `solicitacao_nova`, `solicitacao_editar`, `solicitacao_concluir`, `alterar_senha`, `login`, `usuario_novo`, `usuario_editar` |
 | `motivo` | `validacao`, `integracao`, `credenciais`, ou o motivo de contexto do login (`sem_documento`, `inativo`, `sem_setor`) |
+| `codigo` | Só em `usuario_novo`/`usuario_editar` com `motivo = integracao`: código estável do servidor (`email-em-uso`, `conflito-versao`, `operacao-pendente`, `sem-permissao`, `escopo-negado`, `ultimo-gestor`, `auto-protecao`, `sessao-invalida`, ...) ou a categoria (`incerto`) quando não há código. |
 
 Onde: `PaginaArquivoForm`, `PaginaSolicitacaoForm`, `PaginaFilaDetalhe`
-(fluxo concluir), `PaginaLogin`, `PaginaAlterarSenha`.
+(fluxo concluir), `PaginaLogin`, `PaginaAlterarSenha`, `PaginaUsuarioForm`.
+
+No módulo Usuários, `validacao` dispara quando o gestor tenta criar ou salvar
+com erro em algum campo (a validação em tempo real não dispara evento);
+`integracao` dispara quando o servidor recusa ou não confirma a criação/edição.
 
 `motivo` separa erro de **validação local** (o usuário não preencheu certo) de
 erro de **integração** (a operação falhou no backend) — distinção essencial para
@@ -182,10 +224,13 @@ exceções de runtime não tratadas.
 
 | Parâmetro | Valores |
 |-----------|---------|
-| `operacao` | `download_biblioteca`, `download_anexo_solicitacao`, `salvar_comentario`, `anexar_final` |
+| `operacao` | `download_biblioteca`, `download_anexo_solicitacao`, `salvar_comentario`, `anexar_final`, `listar_usuarios`, `carregar_usuario`, `carregar_setores_usuario`, `alterar_situacao_usuario` |
+| `codigo` | Só nas operações de usuários: código estável do servidor ou a categoria do erro. |
 
-Onde: `DetalheArquivo`, `PaginaSolicitacaoDetalhe`, `PaginaFilaDetalhe`. Marca
-falhas em operações de Storage/Firestore disparadas pela UI.
+Onde: `DetalheArquivo`, `PaginaSolicitacaoDetalhe`, `PaginaFilaDetalhe`,
+`usarListaUsuarios` (lista e busca), `PaginaUsuarioForm` (carregar usuário ou
+setores, desativar/reativar). Marca falhas em operações de Storage/Firestore/
+Functions disparadas pela UI.
 
 ---
 
@@ -224,6 +269,16 @@ tratadas e concluídas?”. As quedas entre etapas mostram onde o fluxo trava.
 
 Mede quantas visualizações de arquivo viram download efetivo. Segmentar por
 `tipo` mostra quais categorias de material são mais baixadas.
+
+### 6.3.1 Funil de gestão de usuários
+
+- Criação: `usuarios_novo` → `usuarios_abrir_confirmacao` (`acao = criar`) →
+  `usuarios_criar`. Quedas entre a confirmação e o sucesso, cruzadas com
+  `erro_formulario` (`formulario = usuario_novo`) por `motivo`/`codigo`, mostram
+  se o atrito é de preenchimento ou de servidor (ex.: `email-em-uso`).
+- Edição: `usuarios_editar` → `usuarios_abrir_confirmacao` (`acao = salvar`) →
+  `usuarios_salvar_edicao`, segmentado por `alteracao`.
+- Adoção de presets: `usuarios_criar` por `preset`.
 
 ### 6.4 Marcar eventos-chave (key events / conversões)
 

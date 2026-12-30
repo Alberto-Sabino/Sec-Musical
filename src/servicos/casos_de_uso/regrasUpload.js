@@ -58,10 +58,10 @@ export function limiteSolicitacoesBytes() {
 }
 
 // Extensões aceitas por módulo (para atributo accept e validação).
-export function extensoesBiblioteca() {
+function extensoesBiblioteca() {
   return BIBLIOTECA.formatos.map((f) => f.extensao)
 }
-export function extensoesSolicitacoes() {
+function extensoesSolicitacoes() {
   return SOLICITACOES.formatos.map((f) => f.extensao)
 }
 

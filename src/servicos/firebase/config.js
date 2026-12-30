@@ -1,8 +1,28 @@
-// Configuração do Firebase e o "modo" do app, lidos das variáveis de ambiente.
-// As chaves vêm do .env (ver .env.example). O modo (emulador vs produção) é
-// derivado de uma única variável, VITE_APP_MODE, para o resto do código não
-// precisar checar ambiente em vários lugares.
-export const firebaseConfig = {
+export const MODOS_APP = {
+  EMULADOR: 'emulador',
+  PRODUCAO: 'producao',
+}
+
+const VALOR_EMULADOR_LOCAL = 'emulador-local'
+const PROJETO_EMULADOR = 'sec-musical-mvp'
+const BUCKET_EMULADOR = `${PROJETO_EMULADOR}.firebasestorage.app`
+
+export const MODO_APP =
+  import.meta.env.VITE_APP_MODE === MODOS_APP.PRODUCAO ? MODOS_APP.PRODUCAO : MODOS_APP.EMULADOR
+
+export const usarEmuladores = MODO_APP === MODOS_APP.EMULADOR
+
+const configuracaoEmulador = {
+  apiKey: VALOR_EMULADOR_LOCAL,
+  authDomain: VALOR_EMULADOR_LOCAL,
+  projectId: PROJETO_EMULADOR,
+  storageBucket: BUCKET_EMULADOR,
+  messagingSenderId: VALOR_EMULADOR_LOCAL,
+  appId: VALOR_EMULADOR_LOCAL,
+  measurementId: VALOR_EMULADOR_LOCAL,
+}
+
+const configuracaoProducao = {
   apiKey: import.meta.env.VITE_FIREBASE_API_KEY,
   authDomain: import.meta.env.VITE_FIREBASE_AUTH_DOMAIN,
   projectId: import.meta.env.VITE_FIREBASE_PROJECT_ID,
@@ -12,29 +32,8 @@ export const firebaseConfig = {
   measurementId: import.meta.env.VITE_FIREBASE_MEASUREMENT_ID,
 }
 
-// Chave pública VAPID do FCM Web (Console do Firebase > Cloud Messaging > Web Push
-// certificates). Opcional: sem ela, o SDK usa a chave padrão do FCM. É pública.
-export const vapidKeyFcm = import.meta.env.VITE_FIREBASE_VAPID_KEY || undefined
+export const firebaseConfig = usarEmuladores ? configuracaoEmulador : configuracaoProducao
 
-// Modo único da aplicação (fonte única de verdade do ambiente).
-// Deriva o comportamento das camadas a partir de UMA variável.
-//
-// Valores válidos de VITE_APP_MODE:
-//   "emulador" — emuladores locais ligados (Auth/Firestore/Storage); infra de
-//                arquivos real (SDK) apontando para o Storage emulator. Modo de
-//                desenvolvimento.
-//   "producao" — sem emuladores; Cloud Storage real de produção (Billing ativo).
-//
-// Observação: o desenvolvimento e o login dependem dos emuladores, portanto
-// os emuladores estão sempre ligados em desenvolvimento (modo "emulador").
-export const MODOS_APP = {
-  EMULADOR: 'emulador',
-  PRODUCAO: 'producao',
-}
-
-const modoBruto = import.meta.env.VITE_APP_MODE
-// Default de desenvolvimento: "emulador" (emuladores sempre ligados localmente).
-export const MODO_APP = modoBruto === MODOS_APP.PRODUCAO ? MODOS_APP.PRODUCAO : MODOS_APP.EMULADOR
-
-// Comportamentos derivados (fonte única; camadas não leem env diretamente).
-export const usarEmuladores = MODO_APP === MODOS_APP.EMULADOR
+export const vapidKeyFcm = usarEmuladores
+  ? undefined
+  : import.meta.env.VITE_FIREBASE_VAPID_KEY || undefined

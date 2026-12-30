@@ -2,10 +2,7 @@
 // node:test puro. Rodar: npm run test:unit
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import {
-  ACAO_AUDITORIA,
-  rotuloAcaoAuditoria,
-} from '../../src/enums/acoesAuditoria.js'
+import { ACAO_AUDITORIA, rotuloAcaoAuditoria } from '../../src/enums/acoesAuditoria.js'
 
 test('ANEXO_VISUALIZADO tem o valor canônico esperado', () => {
   assert.equal(ACAO_AUDITORIA.ANEXO_VISUALIZADO, 'anexo_visualizado')

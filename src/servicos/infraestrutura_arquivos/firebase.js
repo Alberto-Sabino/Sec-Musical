@@ -3,10 +3,7 @@
 // Storage emulator (ver src/servicos/firebase/index.js); em produção aponta
 // para o Cloud Storage real (Billing/Blaze ativo).
 //
-// Única implementação da infra de arquivos, mantendo o contrato oficial de
-// `id_nuvem` (upload/download/remoção reais em ambos os modos).
-//
-// Contrato da interface (única implementação da infra de arquivos):
+// Contrato oficial de `id_nuvem` (upload/download/remoção reais em ambos os modos):
 //   baixarArquivo(idNuvem: string): Promise<{ nome: string, blob: Blob }>
 //   enviarArquivo(idNuvem: string, arquivo: File): Promise<{ id_nuvem: string }>
 //   removerArquivo(idNuvem: string): Promise<{ removido: boolean }>

@@ -10,6 +10,7 @@ export const MODULO = {
   INICIO: 'inicio',
   BIBLIOTECA: 'biblioteca',
   SOLICITACOES: 'solicitacoes',
+  USUARIOS: 'usuarios',
 }
 
 // Mapa obrigatório de rota -> módulo ativo (Specs 13 e 14).
@@ -27,6 +28,9 @@ const ROTA_PARA_MODULO = {
   'solicitacao-editar': MODULO.SOLICITACOES,
   'fila-solicitacoes': MODULO.SOLICITACOES,
   'fila-detalhe': MODULO.SOLICITACOES,
+  usuarios: MODULO.USUARIOS,
+  'usuario-novo': MODULO.USUARIOS,
+  'usuario-editar': MODULO.USUARIOS,
 }
 
 // Rotas que são a tela inicial de um módulo (onde "← Voltar" não aparece).
@@ -35,6 +39,7 @@ const ROTAS_INICIAIS_DE_MODULO = new Set([
   'biblioteca',
   'minhas-solicitacoes',
   'fila-solicitacoes',
+  'usuarios',
 ])
 
 export function moduloDaRota(nomeRota) {
@@ -56,5 +61,34 @@ export function destinoDoModulo(modulo, podeVerFila) {
     return { name: podeVerFila ? 'fila-solicitacoes' : 'minhas-solicitacoes' }
   }
 
+  if (modulo === MODULO.USUARIOS) {
+    return { name: 'usuarios' }
+  }
+
   return { name: 'inicio' }
+}
+
+// Atalhos de Solicitações na home. Com as duas capabilities (fila e próprias)
+// há dois atalhos; com uma só, o atalho único atual; sem nenhuma, nenhum.
+export function atalhosDeSolicitacoes({ podeVerFila, podeVerProprias }) {
+  if (podeVerFila && podeVerProprias) {
+    return ['fila-solicitacoes', 'minhas-solicitacoes']
+  }
+  if (podeVerFila) {
+    return ['fila-solicitacoes']
+  }
+  if (podeVerProprias) {
+    return ['minhas-solicitacoes']
+  }
+  return []
+}
+
+export function modulosDaBarra({ podeAcessarUsuarios }) {
+  const modulos = [MODULO.INICIO, MODULO.BIBLIOTECA, MODULO.SOLICITACOES]
+
+  if (podeAcessarUsuarios) {
+    modulos.push(MODULO.USUARIOS)
+  }
+
+  return modulos
 }

@@ -82,7 +82,7 @@ evoluções.
 | 25 | FCM Web (notificações) por FID + envio server-side por Cloud Functions — implementada e validada localmente; publicação e smoke test pendentes |
 | 26 | Presets de capabilities (`master`, `admin`, `subadmin`, `user`, `readonly`), setor ativo por vínculo, experiência somente leitura e script operacional de criação de usuários — implementada e validada localmente; publicação e aceite funcional pendentes |
 | 27 | Fundação segura para gestão de usuários (server-side, auditoria, barreira de sessão) — implementada e validada localmente; sem interface; publicação e validação em produção pendentes |
-| 28 | Interface do módulo de gestão de usuários — proposta; não implementada (depende da 27) |
+| 28 | Interface do módulo de gestão de usuários (lista ordenável, detalhes, edição, criação, ativar/desativar) — implementada e validada localmente, sem validação no navegador; publicação pendente |
 
 ## guias/
 

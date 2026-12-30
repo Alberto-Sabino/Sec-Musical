@@ -7,6 +7,7 @@ import {
   moduloDaRota,
   ehRotaInicialDeModulo,
   destinoDoModulo,
+  atalhosDeSolicitacoes,
 } from '../../src/composables/usarNavegacaoModulos.js'
 
 test('moduloDaRota mapeia subfluxos ao módulo correto', () => {
@@ -58,4 +59,29 @@ test('destinoDoModulo para Biblioteca e Início independe do perfil', () => {
   assert.deepEqual(destinoDoModulo(MODULO.BIBLIOTECA, true), { name: 'biblioteca' })
   assert.deepEqual(destinoDoModulo(MODULO.INICIO, false), { name: 'inicio' })
   assert.deepEqual(destinoDoModulo(MODULO.INICIO, true), { name: 'inicio' })
+})
+
+test('atalhosDeSolicitacoes: duas caps geram dois atalhos; uma só, um; nenhuma, zero', () => {
+  assert.deepEqual(atalhosDeSolicitacoes({ podeVerFila: true, podeVerProprias: true }), [
+    'fila-solicitacoes',
+    'minhas-solicitacoes',
+  ])
+  assert.deepEqual(atalhosDeSolicitacoes({ podeVerFila: true, podeVerProprias: false }), [
+    'fila-solicitacoes',
+  ])
+  assert.deepEqual(atalhosDeSolicitacoes({ podeVerFila: false, podeVerProprias: true }), [
+    'minhas-solicitacoes',
+  ])
+  assert.deepEqual(atalhosDeSolicitacoes({ podeVerFila: false, podeVerProprias: false }), [])
+})
+
+test('rotas de usuário mapeiam para Usuários sem serem rotas iniciais', () => {
+  assert.equal(moduloDaRota('usuario-novo'), MODULO.USUARIOS)
+  assert.equal(moduloDaRota('usuario-editar'), MODULO.USUARIOS)
+  assert.equal(ehRotaInicialDeModulo('usuario-novo'), false)
+  assert.equal(ehRotaInicialDeModulo('usuario-editar'), false)
+})
+
+test('destinoDoModulo continua priorizando a fila em Solicitações', () => {
+  assert.deepEqual(destinoDoModulo(MODULO.SOLICITACOES, true), { name: 'fila-solicitacoes' })
 })

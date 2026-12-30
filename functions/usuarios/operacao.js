@@ -1,5 +1,5 @@
 import { CODIGO, ErroUsuarios } from './erros.js'
-import { alvoDentroDoEscopo } from './escopo.js'
+import { compartilhaSetor } from './escopo.js'
 import { ESTADO_OPERACAO, TIPO_OPERACAO } from './operacoes.js'
 import { abandonarOperacao, concluirOperacao } from './operacaoSensivel.js'
 import { referenciaOperacao, referenciaUsuario } from './referencias.js'
@@ -20,7 +20,7 @@ async function carregarOperacaoAutorizada({ db, executor }, idOperacao) {
     ? (await referenciaUsuario(db, operacao.alvo_uid).get()).data()
     : null
 
-  if (!alvo || !alvoDentroDoEscopo(executor.setores, alvo.ids_setor)) {
+  if (!alvo || !compartilhaSetor(executor.setores, alvo.ids_setor)) {
     throw new ErroUsuarios(CODIGO.ESCOPO_NEGADO)
   }
 

@@ -22,10 +22,12 @@ Usar como referência principal:
 - `setores`
 - `arquivos`
 - `solicitacoes`
+- `governanca` e `usuarios_operacoes` (só servidor, Spec 27)
 
 ## Subcoleções oficiais
 - `arquivos/{id_arquivo}/auditoria`
 - `solicitacoes/{id_solicitacao}/auditoria`
+- `usuarios/{id_usuario}/auditoria` (só servidor, Spec 27)
 - `usuarios/{id_usuario}/fcm_ids` (Spec 25): documento por instalação, ID = FID, único campo `data_atualizacao`
 
 ## Campos estruturais que não podem ser inventados sem aprovação
@@ -40,6 +42,8 @@ Usar como referência principal:
 - `ids_setor`
 - `capabilities`
 - `primeiro_acesso`
+- `sessao_valida_desde` (Spec 27)
+- `operacao_pendente` (Spec 27)
 - `data_criacao`
 - `data_atualizacao`
 
@@ -122,13 +126,14 @@ Cinco combinações iniciais nomeadas (`master`, `admin`, `subadmin`, `user`, `r
 - `capabilities` efetivas (`usuarios/{uid}.capabilities`): definem o acesso configurável;
 - `ids_setor`: delimita o escopo setorial. `master` não é bypass e opera apenas os setores vinculados.
 - `admin` inclui `biblioteca_gerenciar_global`; `subadmin` não. Alterar a definição de um preset não modifica usuários existentes.
-- Combinações personalizadas são ajustadas manualmente no Firestore + sincronização de claims (`docs/guias/claims-e-sincronizacao.md` §7). `usuarios_ver`/`usuarios_gerenciar` estão reservadas e não implementam gestão de usuários (A2).
+- Combinações personalizadas são ajustadas manualmente no Firestore + sincronização de claims (`docs/guias/claims-e-sincronizacao.md` §7). `usuarios_ver` (lista) e `usuarios_gerenciar` (lista, detalhe, criação, edição, situação) dão acesso ao módulo `/usuarios` (Specs 27 e 28), sempre limitado aos setores em comum com o executor.
 
 ## Sessão e gestão de usuários (Spec 27)
 - `usuarios/{uid}.sessao_valida_desde` (segundos Unix) é a barreira de sessão: Firestore e Storage só aceitam token com `auth_time` estritamente maior. Documento sem o campo nega o acesso.
 - `usuarios/{uid}.operacao_pendente` (`id_operacao` ou `null`) bloqueia novas operações sobre o usuário.
 - `governanca/usuarios`, `usuarios_operacoes` e `usuarios/{uid}/auditoria` só são acessados por Cloud Functions (Admin SDK); o cliente nunca lê nem escreve.
-- Operações administrativas (criar, editar, ativar/desativar) existem apenas como callables `usuarios*`, que autorizam pelo **documento atual** do executor, nunca por `caps` do token. Detalhes: `docs/guias/gestao-usuarios-operacao.md`.
+- Operações administrativas (criar, editar, ativar/desativar) existem apenas como callables `usuarios*`, que autorizam pelo **documento atual** do executor, nunca por `caps` do token.
+- Callables `usuarios*` e `syncClaimsFromUsuario` rodam com escopo decidido em `functions/usuarios/escopo.js` (ao menos um setor em comum; na criação, setores do alvo dentro dos do executor); `ids_setor` não é editável em usuário existente. Detalhes: `docs/guias/gestao-usuarios-operacao.md`.
 
 ## Contrato oficial de `id_nuvem` ### Biblioteca - `biblioteca/{id_setor}/nivel_1/{id_arquivo}.pdf|.xlsx|.docx`
 - `biblioteca/{id_setor}/nivel_2/{id_arquivo}.pdf|.xlsx|.docx`
@@ -185,4 +190,4 @@ respeitando o mesmo contrato de dados e o formato oficial de `id_nuvem`.
 - não mover responsabilidade de segurança para o frontend.
 
 ## Resultado esperado
-Toda implementação deve manter isolamento por perfil e setor, consistência de dados e segurança real desde a infraestrutura.
+Toda implementação deve manter isolamento por perfil e setor, consistência de dados e segurança real desde a infraestrutura.

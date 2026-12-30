@@ -35,7 +35,7 @@ export const ROTULOS_TIPO = {
   novo_colaborador: 'Novo colaborador',
 }
 
-export const TITULOS_EVENTO = {
+const TITULOS_EVENTO = {
   [EVENTO.CRIADA]: 'Nova solicitação',
   [EVENTO.ASSUMIDA]: 'Solicitação em andamento',
   [EVENTO.CONCLUIDA]: 'Solicitação concluída',
@@ -56,7 +56,7 @@ export const LIMITES = {
 export const CODIGO_FID_NAO_REGISTRADO = 'messaging/installation-id-not-registered'
 
 // Repetir não adianta. Qualquer código fora desta lista é tratado como transitório.
-export const CODIGOS_PERMANENTES = [
+const CODIGOS_PERMANENTES = [
   'messaging/invalid-argument',
   'messaging/invalid-payload',
   'messaging/invalid-data-payload-key',
@@ -69,10 +69,6 @@ export const CODIGOS_PERMANENTES = [
 
 const PADRAO_CODIGO_SEGURO = /^[a-z0-9-]+\/[a-z0-9-]+$/
 
-// ---------------------------------------------------------------------------
-// Códigos de erro
-// ---------------------------------------------------------------------------
-
 // Só o formato `servico/codigo` vai para o log; qualquer outro texto pode conter dados.
 export function sanitizarCodigoErro(codigo) {
   return typeof codigo === 'string' && PADRAO_CODIGO_SEGURO.test(codigo) ? codigo : 'desconhecido'
@@ -84,10 +80,6 @@ export function classificarCodigoErro(codigo) {
   }
   return CODIGOS_PERMANENTES.includes(codigo) ? 'permanente' : 'transitorio'
 }
-
-// ---------------------------------------------------------------------------
-// Eventos de domínio
-// ---------------------------------------------------------------------------
 
 // Decide se uma gravação em `solicitacoes` é um evento notificável (matriz da Spec 25 §6).
 // tipo: 'criacao' | 'atualizacao'. Qualquer outra mudança retorna null.
@@ -127,10 +119,6 @@ export function calcularIdadeEventoMs(tempoIso, agoraMs) {
 export function eventoExpirado(idadeMs) {
   return idadeMs > LIMITES.IDADE_MAXIMA_EVENTO_MS
 }
-
-// ---------------------------------------------------------------------------
-// Conteúdo da mensagem
-// ---------------------------------------------------------------------------
 
 function limitarTexto(valor, maximo = LIMITES.TAMANHO_MAXIMO_TEXTO) {
   return typeof valor === 'string' ? valor.trim().slice(0, maximo) : ''
@@ -173,10 +161,6 @@ export function montarMensagemFid(fid, dados) {
     webpush: { headers: { TTL: '86400', Urgency: 'high' } },
   }
 }
-
-// ---------------------------------------------------------------------------
-// Utilitários de execução
-// ---------------------------------------------------------------------------
 
 function dividirEmLotes(lista, tamanho) {
   const lotes = []
@@ -243,10 +227,6 @@ function criarEncerramento(entrada, deps, contagem) {
     return { resultado, repetir, motivo, ...contagem }
   }
 }
-
-// ---------------------------------------------------------------------------
-// Etapas do processamento
-// ---------------------------------------------------------------------------
 
 // Retorna { uids } ou { falha: motivo }. Falha de leitura é transitória.
 async function resolverDestinatarios(entrada, deps, contagem) {
@@ -315,7 +295,7 @@ async function enviarEmLotes(mensagens, deps) {
   const resultados = []
   for (const lote of dividirEmLotes(mensagens, LIMITES.TAMANHO_LOTE_ENVIO)) {
     const respostas = await deps.enviarLote(lote)
-    lote.forEach((_, indice) => {
+    lote.forEach((_mensagem, indice) => {
       resultados.push(respostas[indice] || { ok: false, codigo: 'messaging/internal-error' })
     })
   }
@@ -391,10 +371,6 @@ async function enviarComTentativasExtras({ fids, dados, donosPorFid, deps, conta
 
   return { pendentes, falhasPermanentes }
 }
-
-// ---------------------------------------------------------------------------
-// Processamento de um evento
-// ---------------------------------------------------------------------------
 
 // Resolve destinatários, lê os FIDs, envia, remove FIDs inválidos e registra um log
 // agregado. Nunca escreve em `solicitacoes`.

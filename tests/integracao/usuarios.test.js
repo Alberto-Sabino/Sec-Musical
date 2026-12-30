@@ -369,35 +369,137 @@ test('editar e-mail: preserva o UID, desverifica o e-mail e recusa e-mail em uso
   assert.equal((await lerUsuario(uid)).email, 'novo@exemplo.test')
 })
 
-test('editar setores: o novo vínculo precisa estar no escopo do gestor', async () => {
+test('editar: setores não podem ser alterados, nem por um conjunto dentro do escopo', async () => {
   const uid = await criarUsuarioDeTeste({ email: 'setores@exemplo.test', setores: ['a'] })
-  const erro = await capturarErro(
-    editarUsuario(contexto(), {
-      id_usuario: uid,
-      versao: await versaoDe(uid),
-      id_operacao: novoIdOperacao(),
-      alteracoes: { ids_setor: ['a', 'c'] },
-    }),
-  )
 
-  assert.equal(codigoDe(erro), CODIGO.ESCOPO_NEGADO)
+  for (const ids_setor of [['a', 'b'], ['a', 'c'], ['b']]) {
+    const erro = await capturarErro(
+      editarUsuario(contexto(), {
+        id_usuario: uid,
+        versao: await versaoDe(uid),
+        id_operacao: novoIdOperacao(),
+        alteracoes: { ids_setor },
+      }),
+    )
+
+    assert.equal(codigoDe(erro), CODIGO.VALIDACAO)
+  }
+
   assert.equal((await lerUsuario(uid)).operacao_pendente, null)
   assert.deepEqual((await lerUsuario(uid)).ids_setor, ['a'])
 })
 
-test('editar: alvo parcialmente fora do escopo não pode ser alterado nem corrigido', async () => {
+test('editar: usuário com setor extra fora do escopo é editado e mantém os setores', async () => {
   const uid = await criarUsuarioDeTeste({ email: 'parcial@exemplo.test', setores: ['a', 'c'] })
-  const erro = await capturarErro(
+
+  await editarUsuario(contexto(), {
+    id_usuario: uid,
+    versao: await versaoDe(uid),
+    alteracoes: { cargo: 'Novo cargo' },
+  })
+  await editarUsuario(contexto(), {
+    id_usuario: uid,
+    versao: await versaoDe(uid),
+    id_operacao: novoIdOperacao(),
+    alteracoes: { capabilities: capabilitiesCom([CAP.BIBLIOTECA_LER_PUBLICOS]) },
+  })
+  await alterarStatusDoUsuario(contexto(), {
+    id_usuario: uid,
+    versao: await versaoDe(uid),
+    id_operacao: novoIdOperacao(),
+    ativo: false,
+  })
+
+  const usuario = await lerUsuario(uid)
+
+  assert.equal(usuario.cargo, 'Novo cargo')
+  assert.equal(usuario.ativo, false)
+  assert.deepEqual(usuario.ids_setor, ['a', 'c'])
+  assert.deepEqual((await auth.getUser(uid)).customClaims.ids_setor, ['a', 'c'])
+})
+
+test('editar: usuário sem nenhum setor em comum com o gestor é negado', async () => {
+  const uid = await criarUsuarioDeTeste({ email: 'fora@exemplo.test', setores: ['c'] })
+  const entrada = { id_usuario: uid, versao: await versaoDe(uid) }
+
+  const cadastroSimples = await capturarErro(
+    editarUsuario(contexto(), { ...entrada, alteracoes: { cargo: 'x' } }),
+  )
+  const sensivel = await capturarErro(
     editarUsuario(contexto(), {
-      id_usuario: uid,
-      versao: await versaoDe(uid),
+      ...entrada,
       id_operacao: novoIdOperacao(),
-      alteracoes: { ids_setor: ['a'] },
+      alteracoes: { email: 'novo@exemplo.test' },
+    }),
+  )
+  const status = await capturarErro(
+    alterarStatusDoUsuario(contexto(), {
+      ...entrada,
+      id_operacao: novoIdOperacao(),
+      ativo: false,
     }),
   )
 
-  assert.equal(codigoDe(erro), CODIGO.ESCOPO_NEGADO)
-  assert.deepEqual((await lerUsuario(uid)).ids_setor, ['a', 'c'])
+  for (const erro of [cadastroSimples, sensivel, status]) {
+    assert.equal(codigoDe(erro), CODIGO.ESCOPO_NEGADO)
+  }
+  assert.equal((await lerUsuario(uid)).cargo, 'Cargo')
+})
+
+test('dois gestores com escopos parcialmente sobrepostos gerenciam o usuário compartilhado e só ele', async () => {
+  await semearSetores(['d'])
+  await criarUsuarioDeTeste({
+    email: 'gestorc@exemplo.test',
+    setores: ['c', 'd'],
+    capabilities: CAPABILITIES_DE_GESTOR,
+  })
+  const gestorC = await executorDe('gestorc@exemplo.test', GESTAO)
+  const compartilhado = await criarUsuarioDeTeste({
+    email: 'compartilhado@exemplo.test',
+    nome: 'Compartilhado',
+    setores: ['b', 'c'],
+  })
+  const soDoGestorC = await criarUsuarioDeTeste({
+    email: 'sodogestorc@exemplo.test',
+    nome: 'So do C',
+    setores: ['d'],
+  })
+
+  const nomesDaGestora = (await listarUsuarios(contexto(), {})).itens.map((i) => i.nome_completo)
+  const nomesDoGestorC = (await listarUsuarios(contextoDe(gestorC), {})).itens.map(
+    (i) => i.nome_completo,
+  )
+
+  assert.ok(nomesDaGestora.includes('Compartilhado'))
+  assert.ok(!nomesDaGestora.includes('So do C'))
+  assert.ok(nomesDoGestorC.includes('Compartilhado'))
+  assert.ok(nomesDoGestorC.includes('So do C'))
+
+  await editarUsuario(contexto(), {
+    id_usuario: compartilhado,
+    versao: await versaoDe(compartilhado),
+    alteracoes: { cargo: 'Pela gestora' },
+  })
+  await editarUsuario(contextoDe(gestorC), {
+    id_usuario: compartilhado,
+    versao: await versaoDe(compartilhado),
+    alteracoes: { cargo: 'Pelo gestor C' },
+  })
+
+  assert.equal((await lerUsuario(compartilhado)).cargo, 'Pelo gestor C')
+  assert.deepEqual((await lerUsuario(compartilhado)).ids_setor, ['b', 'c'])
+  assert.equal(
+    codigoDe(
+      await capturarErro(
+        editarUsuario(contexto(), {
+          id_usuario: soDoGestorC,
+          versao: await versaoDe(soDoGestorC),
+          alteracoes: { cargo: 'x' },
+        }),
+      ),
+    ),
+    CODIGO.ESCOPO_NEGADO,
+  )
 })
 
 test('status: desativar bloqueia conta e sessão, e reativar libera', async () => {
@@ -562,7 +664,7 @@ test('operação pendente bloqueia novas operações sobre o mesmo usuário', as
       id_usuario: uid,
       versao: novaVersao,
       id_operacao: novoIdOperacao(),
-      alteracoes: { ids_setor: ['a', 'b'] },
+      alteracoes: { capabilities: capabilitiesCom([CAP.BIBLIOTECA_LER_PRIVADOS]) },
     }),
   )
   const cadastroSimples = await capturarErro(
@@ -610,18 +712,95 @@ test('listar: interseção de setores, sem repetição, paginada e sem dados sen
   assert.equal(new Set(todos.map((item) => item.id_usuario)).size, todos.length)
   assert.ok(!nomes.includes('Davi'))
   assert.ok(nomes.includes('Caio'))
-  assert.equal(todos.find((item) => item.nome_completo === 'Caio').pode_detalhar, false)
-  assert.equal(todos.find((item) => item.nome_completo === 'Bia').pode_detalhar, true)
-  assert.deepEqual(Object.keys(todos[0]).sort(), [
-    'ativo',
-    'cargo',
-    'id_usuario',
-    'nome_completo',
-    'pode_detalhar',
-  ])
+  assert.deepEqual(Object.keys(todos[0]).sort(), ['ativo', 'cargo', 'id_usuario', 'nome_completo'])
 })
 
-test('listar com usuarios_ver apenas: nenhuma linha oferece detalhe', async () => {
+test('listar: ordena por cargo e por situação nas duas direções, com paginação estável', async () => {
+  await criarUsuarioDeTeste({
+    email: 'o1@exemplo.test',
+    nome: 'Um',
+    setores: ['a'],
+    cargo: 'Zelador',
+  })
+  await criarUsuarioDeTeste({
+    email: 'o2@exemplo.test',
+    nome: 'Dois',
+    setores: ['a'],
+    cargo: 'Anciao',
+  })
+  await criarUsuarioDeTeste({
+    email: 'o3@exemplo.test',
+    nome: 'Tres',
+    setores: ['a'],
+    cargo: 'Diacono',
+    ativo: false,
+  })
+
+  const coletar = async (ordenacao) => {
+    const itens = []
+    let cursor
+
+    do {
+      const pagina = await listarUsuarios(contexto(), { limite: 2, cursor, ...ordenacao })
+      itens.push(...pagina.itens)
+      cursor = pagina.proximo_cursor
+    } while (cursor)
+
+    return itens
+  }
+
+  const porCargoAsc = await coletar({ ordenar_por: 'cargo', direcao: 'asc' })
+  const porCargoDesc = await coletar({ ordenar_por: 'cargo', direcao: 'desc' })
+  const porSituacao = await coletar({ ordenar_por: 'ativo', direcao: 'asc' })
+  const porNomeDesc = await coletar({ ordenar_por: 'nome_completo', direcao: 'desc' })
+
+  const cargos = porCargoAsc.map((item) => item.cargo)
+
+  assert.deepEqual(cargos, [...cargos].sort())
+  assert.deepEqual(
+    porCargoDesc.map((item) => item.cargo),
+    [...cargos].reverse(),
+  )
+  assert.equal(porSituacao[0].ativo, false)
+  assert.equal(porSituacao.at(-1).ativo, true)
+  assert.equal(new Set(porCargoAsc.map((item) => item.id_usuario)).size, porCargoAsc.length)
+  assert.deepEqual(
+    porNomeDesc.map((item) => item.nome_completo),
+    [...porNomeDesc.map((item) => item.nome_completo)].sort().reverse(),
+  )
+})
+
+test('listar: cursor de outra ordenação e ordenação inválida são recusados', async () => {
+  await criarUsuarioDeTeste({ email: 'p1@exemplo.test', nome: 'P1', setores: ['a'] })
+  await criarUsuarioDeTeste({ email: 'p2@exemplo.test', nome: 'P2', setores: ['a'] })
+
+  const pagina = await listarUsuarios(contexto(), {
+    limite: 1,
+    ordenar_por: 'cargo',
+    direcao: 'asc',
+  })
+  const outraOrdenacao = await capturarErro(
+    listarUsuarios(contexto(), {
+      cursor: pagina.proximo_cursor,
+      ordenar_por: 'nome_completo',
+      direcao: 'asc',
+    }),
+  )
+  const outraDirecao = await capturarErro(
+    listarUsuarios(contexto(), {
+      cursor: pagina.proximo_cursor,
+      ordenar_por: 'cargo',
+      direcao: 'desc',
+    }),
+  )
+  const invalida = await capturarErro(listarUsuarios(contexto(), { ordenar_por: 'email' }))
+
+  assert.equal(codigoDe(outraOrdenacao), CODIGO.VALIDACAO)
+  assert.equal(codigoDe(outraDirecao), CODIGO.VALIDACAO)
+  assert.equal(codigoDe(invalida), CODIGO.VALIDACAO)
+})
+
+test('listar com usuarios_ver apenas: lista resumida sem detalhe nem gestão', async () => {
   await criarUsuarioDeTeste({
     email: 'leitor@exemplo.test',
     setores: ['a'],
@@ -631,7 +810,7 @@ test('listar com usuarios_ver apenas: nenhuma linha oferece detalhe', async () =
   const resposta = await listarUsuarios(contextoDe(leitor), {})
 
   assert.ok(resposta.itens.length > 0)
-  assert.ok(resposta.itens.every((item) => item.pode_detalhar === false))
+  assert.ok(resposta.itens.every((item) => Object.keys(item).length === 4))
   assert.equal(
     codigoDe(
       await capturarErro(
@@ -658,17 +837,151 @@ test('listar: cursor inválido e limite inválido são recusados', async () => {
   )
 })
 
-test('detalhar: usuário dentro do escopo retorna cadastro e versão; parcial e inexistente são negados', async () => {
+test('listar: total sem busca conta todo o escopo do executor', async () => {
+  await criarUsuarioDeTeste({ email: 't1@exemplo.test', setores: ['a'] })
+  await criarUsuarioDeTeste({ email: 't2@exemplo.test', setores: ['c'] })
+
+  const resposta = await listarUsuarios(contexto(), { limite: 1 })
+
+  // gestora + gestor2 + t1; t2 está fora do escopo
+  assert.equal(resposta.total, 3)
+  assert.equal(resposta.itens.length, 1)
+})
+
+test('listar: busca por nome ignora caixa e acentos e informa o total filtrado', async () => {
+  await criarUsuarioDeTeste({ email: 'j1@exemplo.test', nome: 'José Álvares', setores: ['a'] })
+  await criarUsuarioDeTeste({ email: 'j2@exemplo.test', nome: 'JOSE Prado', setores: ['b'] })
+  await criarUsuarioDeTeste({ email: 'j3@exemplo.test', nome: 'Maria', setores: ['a'] })
+  await criarUsuarioDeTeste({ email: 'j4@exemplo.test', nome: 'Jose Fora', setores: ['c'] })
+
+  const resposta = await listarUsuarios(contexto(), {
+    busca_campo: 'nome_completo',
+    busca_texto: '  jOsÉ ',
+  })
+
+  assert.deepEqual(resposta.itens.map((i) => i.nome_completo).sort(), [
+    'JOSE Prado',
+    'José Álvares',
+  ])
+  assert.equal(resposta.total, 2)
+  assert.equal(resposta.proximo_cursor, null)
+})
+
+test('listar: busca por cargo filtra apenas o campo escolhido', async () => {
+  await criarUsuarioDeTeste({
+    email: 'c1@exemplo.test',
+    nome: 'Organista',
+    cargo: 'Músico',
+    setores: ['a'],
+  })
+  await criarUsuarioDeTeste({
+    email: 'c2@exemplo.test',
+    nome: 'Músico Nome',
+    cargo: 'Ancião',
+    setores: ['a'],
+  })
+
+  const resposta = await listarUsuarios(contexto(), { busca_campo: 'cargo', busca_texto: 'MUSICO' })
+
+  assert.deepEqual(
+    resposta.itens.map((i) => i.nome_completo),
+    ['Organista'],
+  )
+  assert.equal(resposta.total, 1)
+})
+
+test('listar: texto vazio ou só espaços equivale a sem filtro', async () => {
+  const resposta = await listarUsuarios(contexto(), { busca_campo: 'cargo', busca_texto: '   ' })
+
+  assert.equal(resposta.total, 2)
+  assert.equal(resposta.itens.length, 2)
+})
+
+test('listar: paginação com busca percorre todos os resultados sem repetição', async () => {
+  for (const [i, nome] of [
+    'Bruno 1',
+    'Bruno 2',
+    'Bruno 3',
+    'Carla',
+    'Bruno 4',
+    'Bruno 5',
+  ].entries()) {
+    await criarUsuarioDeTeste({ email: `p${i}@exemplo.test`, nome, setores: ['a'] })
+  }
+
+  for (const direcao of ['asc', 'desc']) {
+    const nomes = []
+    let cursor
+    let totais = []
+
+    do {
+      const pagina = await listarUsuarios(contexto(), {
+        limite: 2,
+        cursor,
+        direcao,
+        busca_campo: 'nome_completo',
+        busca_texto: 'bruno',
+      })
+      nomes.push(...pagina.itens.map((i) => i.nome_completo))
+      totais.push(pagina.total)
+      cursor = pagina.proximo_cursor ?? undefined
+    } while (cursor)
+
+    assert.equal(nomes.length, 5)
+    assert.equal(new Set(nomes).size, 5)
+    assert.deepEqual(
+      nomes,
+      [...nomes].sort((a, b) => (direcao === 'asc' ? a.localeCompare(b) : b.localeCompare(a))),
+    )
+    assert.deepEqual([...new Set(totais)], [5])
+  }
+})
+
+test('listar: busca inválida, texto longo e cursor inexistente na busca são recusados', async () => {
+  const validacao = async (entrada) =>
+    codigoDe(await capturarErro(listarUsuarios(contexto(), entrada)))
+
+  assert.equal(await validacao({ busca_campo: 'email', busca_texto: 'a' }), CODIGO.VALIDACAO)
+  assert.equal(await validacao({ busca_campo: 'cargo' }), CODIGO.VALIDACAO)
+  assert.equal(await validacao({ busca_texto: 'a' }), CODIGO.VALIDACAO)
+  assert.equal(await validacao({ busca_campo: 'cargo', busca_texto: 5 }), CODIGO.VALIDACAO)
+  assert.equal(
+    await validacao({ busca_campo: 'cargo', busca_texto: 'x'.repeat(81) }),
+    CODIGO.VALIDACAO,
+  )
+
+  const pagina = await listarUsuarios(contexto(), { limite: 1 })
+  const cursorDeOutroConjunto = pagina.proximo_cursor
+  const decodificado = JSON.parse(Buffer.from(cursorDeOutroConjunto, 'base64url').toString())
+  decodificado[3] = 'id-inexistente'
+  assert.equal(
+    await validacao({
+      cursor: Buffer.from(JSON.stringify(decodificado)).toString('base64url'),
+      busca_campo: 'cargo',
+      busca_texto: 'cargo',
+    }),
+    CODIGO.VALIDACAO,
+  )
+})
+
+test('detalhar: setor em comum retorna cadastro, versão e todos os setores nomeados; sem setor em comum e inexistente são negados', async () => {
   const dentro = await criarUsuarioDeTeste({ email: 'dentro@exemplo.test', setores: ['a'] })
   const parcial = await criarUsuarioDeTeste({ email: 'parc@exemplo.test', setores: ['a', 'c'] })
+  const fora = await criarUsuarioDeTeste({ email: 'fora@exemplo.test', setores: ['c'] })
 
   const detalhe = await detalharUsuario(contexto(), { id_usuario: dentro })
 
   assert.equal(detalhe.email, 'dentro@exemplo.test')
   assert.equal(detalhe.versao, await versaoDe(dentro))
   assert.ok(!('sessao_valida_desde' in detalhe))
+  assert.ok(!('ids_setor' in detalhe))
+  assert.deepEqual(detalhe.setores, [{ id_setor: 'a', nome: 'Setor a' }])
+  assert.deepEqual((await detalharUsuario(contexto(), { id_usuario: parcial })).setores, [
+    { id_setor: 'a', nome: 'Setor a' },
+    { id_setor: 'c', nome: 'Setor c' },
+  ])
   assert.equal(
-    codigoDe(await capturarErro(detalharUsuario(contexto(), { id_usuario: parcial }))),
+    codigoDe(await capturarErro(detalharUsuario(contexto(), { id_usuario: fora }))),
     CODIGO.ESCOPO_NEGADO,
   )
   assert.equal(
@@ -736,13 +1049,14 @@ test('executor: não autoriza por claims do token, só pelo documento atual', as
   )
 })
 
-test('sincronizar claims: exige escopo integral e ausência de pendência', async () => {
+test('sincronizar claims: exige setor em comum e ausência de pendência', async () => {
   const dentro = await criarUsuarioDeTeste({
     email: 'sync@exemplo.test',
     setores: ['a'],
     capabilities: capabilitiesCom([CAP.BIBLIOTECA_LER_PUBLICOS]),
   })
   const fora = await criarUsuarioDeTeste({ email: 'syncfora@exemplo.test', setores: ['c'] })
+  const parcial = await criarUsuarioDeTeste({ email: 'syncparc@exemplo.test', setores: ['a', 'c'] })
   await auth.setCustomUserClaims(dentro, { ativo: true, ids_setor: ['a'], caps: [] })
 
   const resposta = await sincronizarClaimsDoUsuario(contexto(), { uid: dentro })
@@ -753,6 +1067,7 @@ test('sincronizar claims: exige escopo integral e ausência de pendência', asyn
     codigoDe(await capturarErro(sincronizarClaimsDoUsuario(contexto(), { uid: fora }))),
     CODIGO.ESCOPO_NEGADO,
   )
+  assert.deepEqual(await sincronizarClaimsDoUsuario(contexto(), { uid: parcial }), { ok: true })
 
   await db.collection('usuarios').doc(dentro).update({ operacao_pendente: novoIdOperacao() })
 

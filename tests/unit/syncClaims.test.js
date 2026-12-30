@@ -47,9 +47,7 @@ test('ids_setor com item inválido (não-string ou vazio) lança invalid-argumen
 })
 
 test('claims finais contêm apenas ativo, ids_setor e caps', () => {
-  const claims = extrairClaims(
-    docBase({ capabilities: { [CAP.BIBLIOTECA_LER_PUBLICOS]: true } }),
-  )
+  const claims = extrairClaims(docBase({ capabilities: { [CAP.BIBLIOTECA_LER_PUBLICOS]: true } }))
   assert.deepEqual(Object.keys(claims).sort(), ['ativo', 'caps', 'ids_setor'])
   assert.equal(claims.ativo, true)
   assert.deepEqual(claims.ids_setor, ['cachoeira'])
@@ -80,9 +78,10 @@ test('capability desconhecida não entra em caps (filtra pelo enum)', () => {
 })
 
 test('capabilitiesParaLista ignora entradas não-true', () => {
-  assert.deepEqual(capabilitiesParaLista({ [CAP.USUARIOS_VER]: 1, [CAP.USUARIOS_GERENCIAR]: true }), [
-    CAP.USUARIOS_GERENCIAR,
-  ])
+  assert.deepEqual(
+    capabilitiesParaLista({ [CAP.USUARIOS_VER]: 1, [CAP.USUARIOS_GERENCIAR]: true }),
+    [CAP.USUARIOS_GERENCIAR],
+  )
   assert.deepEqual(capabilitiesParaLista(null), [])
   assert.deepEqual(capabilitiesParaLista(undefined), [])
 })

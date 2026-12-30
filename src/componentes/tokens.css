@@ -59,6 +59,8 @@
 
   /* Sombra */
   --sombra-card: 0 1px 3px rgba(28, 36, 48, 0.08);
+  /* Elemento flutuante sobre o conteúdo (botão flutuante de criar). */
+  --sombra-flutuante: 0 2px 6px rgba(28, 36, 48, 0.2);
 
   /* Motion (Spec 19) — animar apenas opacity/transform.
      Durações pequenas e consistentes; mesmo easing variando só a duração. */

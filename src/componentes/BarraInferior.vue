@@ -30,23 +30,37 @@ import { useRoute, useRouter } from 'vue-router'
 import IconeInicio from '@/componentes/icones/IconeInicio.vue'
 import IconeBiblioteca from '@/componentes/icones/IconeBiblioteca.vue'
 import IconeSolicitacoes from '@/componentes/icones/IconeSolicitacoes.vue'
+import IconeUsuarios from '@/componentes/icones/IconeUsuarios.vue'
 import { usarSessao } from '@/composables/usarSessao'
-import { MODULO, moduloDaRota, destinoDoModulo } from '@/composables/usarNavegacaoModulos'
+import {
+  MODULO,
+  moduloDaRota,
+  destinoDoModulo,
+  modulosDaBarra,
+} from '@/composables/usarNavegacaoModulos'
 import { dispararEvento } from '@/servicos/firebase/analytics'
 import { ACOES } from '@/enums/eventosAnalytics'
 
 const route = useRoute()
 const router = useRouter()
-const { podeVerSolicitacoesSetor } = usarSessao()
+const { podeVerSolicitacoesSetor, podeAcessarUsuarios } = usarSessao()
 
-const itens = [
-  { modulo: MODULO.INICIO, rotulo: 'Início', icone: IconeInicio },
-  { modulo: MODULO.BIBLIOTECA, rotulo: 'Biblioteca', icone: IconeBiblioteca },
-  { modulo: MODULO.SOLICITACOES, rotulo: 'Solicitações', icone: IconeSolicitacoes },
-]
+const ITENS_POR_MODULO = {
+  [MODULO.INICIO]: { rotulo: 'Início', icone: IconeInicio },
+  [MODULO.BIBLIOTECA]: { rotulo: 'Biblioteca', icone: IconeBiblioteca },
+  [MODULO.SOLICITACOES]: { rotulo: 'Solicitações', icone: IconeSolicitacoes },
+  [MODULO.USUARIOS]: { rotulo: 'Usuários', icone: IconeUsuarios },
+}
+
+const itens = computed(() =>
+  modulosDaBarra({ podeAcessarUsuarios: podeAcessarUsuarios.value }).map((modulo) => ({
+    modulo,
+    ...ITENS_POR_MODULO[modulo],
+  })),
+)
 
 const moduloAtivo = computed(() => moduloDaRota(route.name))
-const indiceAtivo = computed(() => itens.findIndex((i) => i.modulo === moduloAtivo.value))
+const indiceAtivo = computed(() => itens.value.findIndex((i) => i.modulo === moduloAtivo.value))
 
 function navegar(modulo) {
   dispararEvento(ACOES.NAVEGACAO_MENU, { alvo: modulo })
@@ -98,6 +112,7 @@ function navegar(modulo) {
   align-items: center;
   justify-content: center;
   gap: 2px;
+  min-width: 0;
   padding: var(--espaco-sm) var(--espaco-xs);
   color: var(--cor-texto-suave);
   transition: color 0.2s ease;
@@ -120,6 +135,10 @@ function navegar(modulo) {
   height: 22px;
 }
 .barra__rotulo {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
   font-size: var(--fonte-tamanho-sm);
   font-weight: 500;
 }

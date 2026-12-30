@@ -5,19 +5,14 @@ import { calcularBarreira } from './barreira.js'
 import { calcularDiferenca } from './diferenca.js'
 import { CODIGO, ErroUsuarios } from './erros.js'
 import { lerExecutorNaTransacao } from './executor.js'
-import { alvoDentroDoEscopo, novosSetoresDentroDoEscopo } from './escopo.js'
+import { compartilhaSetor } from './escopo.js'
 import {
   calcularNovoTotalDeGestores,
   garantirAutoProtecao,
   variacaoDeGestores,
 } from './gestores.js'
 import { ESTADO_OPERACAO, LIMITE_TENTATIVAS, calcularHashDoPayload } from './operacoes.js'
-import {
-  referenciaGovernanca,
-  referenciaOperacao,
-  referenciaSetor,
-  referenciaUsuario,
-} from './referencias.js'
+import { referenciaGovernanca, referenciaOperacao, referenciaUsuario } from './referencias.js'
 import { versaoDoDocumento } from './versao.js'
 
 const CAPABILITIES_DE_GESTAO = [CAP.USUARIOS_GERENCIAR]
@@ -41,7 +36,7 @@ export function exigirSetoresAtivos(snapshotsDeSetores) {
 }
 
 function exigirAlvoDisponivel({ executor, alvo, versao }) {
-  if (!alvoDentroDoEscopo(executor.setores, alvo.ids_setor)) {
+  if (!compartilhaSetor(executor.setores, alvo.ids_setor)) {
     throw new ErroUsuarios(CODIGO.ESCOPO_NEGADO)
   }
 
@@ -51,12 +46,6 @@ function exigirAlvoDisponivel({ executor, alvo, versao }) {
 
   if (versaoDoDocumento(alvo) !== versao) {
     throw new ErroUsuarios(CODIGO.CONFLITO_VERSAO)
-  }
-}
-
-function validarMudancasNoEscopo({ executor, mudancas }) {
-  if (mudancas.ids_setor && !novosSetoresDentroDoEscopo(executor.setores, mudancas.ids_setor)) {
-    throw new ErroUsuarios(CODIGO.ESCOPO_NEGADO)
   }
 }
 
@@ -74,20 +63,13 @@ async function iniciarOperacao({ db, agora, executor, parametros }) {
   const { idOperacao, tipo, idUsuario, versao, mudancas, hashPayload } = parametros
 
   return db.runTransaction(async (transacao) => {
-    const referenciasDeSetores = (mudancas.ids_setor ?? []).map((id) => referenciaSetor(db, id))
-    const [
-      snapshotExecutor,
-      snapshotAlvo,
-      snapshotOperacao,
-      snapshotGovernanca,
-      ...snapshotsDeSetores
-    ] = await transacao.getAll(
-      referenciaUsuario(db, executor.idExecutor),
-      referenciaUsuario(db, idUsuario),
-      referenciaOperacao(db, idOperacao),
-      referenciaGovernanca(db),
-      ...referenciasDeSetores,
-    )
+    const [snapshotExecutor, snapshotAlvo, snapshotOperacao, snapshotGovernanca] =
+      await transacao.getAll(
+        referenciaUsuario(db, executor.idExecutor),
+        referenciaUsuario(db, idUsuario),
+        referenciaOperacao(db, idOperacao),
+        referenciaGovernanca(db),
+      )
 
     lerExecutorNaTransacao({
       ...executor,
@@ -115,8 +97,6 @@ async function iniciarOperacao({ db, agora, executor, parametros }) {
     const governanca = lerGovernanca(snapshotGovernanca)
 
     exigirAlvoDisponivel({ executor, alvo, versao })
-    validarMudancasNoEscopo({ executor, mudancas })
-    exigirSetoresAtivos(snapshotsDeSetores)
     calcularTotalAposMudanca({
       governanca,
       idExecutor: executor.idExecutor,

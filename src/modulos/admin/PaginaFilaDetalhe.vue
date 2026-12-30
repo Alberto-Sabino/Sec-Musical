@@ -7,7 +7,6 @@
     <MensagemFeedback v-else-if="erro" tipo="erro">{{ erro }}</MensagemFeedback>
 
     <template v-else-if="solicitacao">
-      <!-- 1. Identificação da solicitação -->
       <BaseCard>
         <div class="topo">
           <component :is="iconeTipoSolicitacao(solicitacao.tipo)" class="topo__icone" />
@@ -56,109 +55,104 @@
       </BaseCard>
 
       <template v-if="podeAgirSolicitacoesSetor">
-      <!-- 2. Assumir solicitação pendente -->
-      <BaseCard>
-        <h3 class="secao__titulo">Assumir solicitação</h3>
-        <p class="secao__ajuda">
-          A solicitação ficará sob sua responsabilidade, nenhum outro secretário poderá modificá-la
-          depois disso.
-        </p>
-        <MensagemFeedback v-if="msgAssumir" :tipo="msgAssumir.tipo">{{
-          msgAssumir.texto
-        }}</MensagemFeedback>
-        <div class="secao__acoes acoes-responsivas">
-          <BaseBotao :disabled="!emAberto" :carregando="assumindo" @click="assumir">
-            Assumir solicitação
-          </BaseBotao>
-          <BaseBotao
-            v-if="emAberto || emAndamento"
-            variante="destrutivo"
-            @click="pedirCancelamento"
-          >
-            Cancelar solicitação
-          </BaseBotao>
-        </div>
-      </BaseCard>
+        <BaseCard>
+          <h3 class="secao__titulo">Assumir solicitação</h3>
+          <p class="secao__ajuda">
+            A solicitação ficará sob sua responsabilidade, nenhum outro secretário poderá
+            modificá-la depois disso.
+          </p>
+          <MensagemFeedback v-if="msgAssumir" :tipo="msgAssumir.tipo">{{
+            msgAssumir.texto
+          }}</MensagemFeedback>
+          <div class="secao__acoes acoes-responsivas">
+            <BaseBotao :disabled="!emAberto" :carregando="assumindo" @click="assumir">
+              Assumir solicitação
+            </BaseBotao>
+            <BaseBotao
+              v-if="emAberto || emAndamento"
+              variante="destrutivo"
+              @click="pedirCancelamento"
+            >
+              Cancelar solicitação
+            </BaseBotao>
+          </div>
+        </BaseCard>
 
-      <!-- 3. Anexar um arquivo -->
-      <BaseCard>
-        <h3 class="secao__titulo">Anexar um arquivo</h3>
-        <UploaderArquivo
-          rotulo="Arquivo de resposta"
-          :texto-padrao="temAnexo ? 'Substituir anexo' : 'Selecionar arquivo'"
-          :accept="acceptAnexo"
-          :hint="hintAnexo"
-          :erro="erroAnexo"
-          :disabled="!podeTratar"
-          @selecionar="aoSelecionarArquivo"
-        />
-        <MensagemFeedback v-if="msgAnexo" :tipo="msgAnexo.tipo">{{
-          msgAnexo.texto
-        }}</MensagemFeedback>
-        <div class="secao__acoes acoes-responsivas">
-          <BaseBotao
-            v-if="temAnexo"
-            variante="secundario"
-            :disabled="!podeTratar || !arquivoSelecionado || !!erroAnexo"
-            :carregando="anexando"
-            @click="anexar"
-          >
-            Substituir anexo
-          </BaseBotao>
-          <BaseBotao
-            v-else
-            :disabled="!podeTratar || !arquivoSelecionado || !!erroAnexo"
-            :carregando="anexando"
-            @click="anexar"
-          >
-            Anexar arquivo
-          </BaseBotao>
-        </div>
-      </BaseCard>
-
-      <!-- 4. Adicionar um comentário -->
-      <BaseCard>
-        <h3 class="secao__titulo">Adicionar um comentário</h3>
-        <BaseTextarea
-          v-model="comentario"
-          placeholder="Resposta visível ao solicitante quando a solicitação for concluída"
-          :rows="4"
-          :disabled="!podeTratar"
-        />
-        <MensagemFeedback v-if="msgComentario" :tipo="msgComentario.tipo">{{
-          msgComentario.texto
-        }}</MensagemFeedback>
-        <div class="secao__acoes acoes-responsivas">
-          <BaseBotao
-            :variante="temComentario ? 'secundario' : 'primario'"
+        <BaseCard>
+          <h3 class="secao__titulo">Anexar um arquivo</h3>
+          <UploaderArquivo
+            rotulo="Arquivo de resposta"
+            :texto-padrao="temAnexo ? 'Substituir anexo' : 'Selecionar arquivo'"
+            :accept="acceptAnexo"
+            :hint="hintAnexo"
+            :erro="erroAnexo"
             :disabled="!podeTratar"
-            :carregando="salvandoComentario"
-            @click="salvarComentario"
-          >
-            Salvar comentário
-          </BaseBotao>
-        </div>
-      </BaseCard>
+            @selecionar="aoSelecionarArquivo"
+          />
+          <MensagemFeedback v-if="msgAnexo" :tipo="msgAnexo.tipo">{{
+            msgAnexo.texto
+          }}</MensagemFeedback>
+          <div class="secao__acoes acoes-responsivas">
+            <BaseBotao
+              v-if="temAnexo"
+              variante="secundario"
+              :disabled="!podeTratar || !arquivoSelecionado || !!erroAnexo"
+              :carregando="anexando"
+              @click="anexar"
+            >
+              Substituir anexo
+            </BaseBotao>
+            <BaseBotao
+              v-else
+              :disabled="!podeTratar || !arquivoSelecionado || !!erroAnexo"
+              :carregando="anexando"
+              @click="anexar"
+            >
+              Anexar arquivo
+            </BaseBotao>
+          </div>
+        </BaseCard>
 
-      <!-- 5. Concluir -->
-      <BaseCard>
-        <h3 class="secao__titulo">Concluir</h3>
-        <p class="secao__ajuda">
-          Antes de concluir, confira se a solicitação foi realmente resolvida tendo os comentários e
-          anexos necessários.
-        </p>
-        <MensagemFeedback v-if="msgConcluir" :tipo="msgConcluir.tipo">{{
-          msgConcluir.texto
-        }}</MensagemFeedback>
-        <div class="secao__acoes acoes-responsivas">
-          <BaseBotao :disabled="!emAndamento" :carregando="concluindo" @click="concluir">
-            Concluir solicitação
-          </BaseBotao>
-        </div>
-      </BaseCard>
+        <BaseCard>
+          <h3 class="secao__titulo">Adicionar um comentário</h3>
+          <BaseTextarea
+            v-model="comentario"
+            placeholder="Resposta visível ao solicitante quando a solicitação for concluída"
+            :rows="4"
+            :disabled="!podeTratar"
+          />
+          <MensagemFeedback v-if="msgComentario" :tipo="msgComentario.tipo">{{
+            msgComentario.texto
+          }}</MensagemFeedback>
+          <div class="secao__acoes acoes-responsivas">
+            <BaseBotao
+              :variante="temComentario ? 'secundario' : 'primario'"
+              :disabled="!podeTratar"
+              :carregando="salvandoComentario"
+              @click="salvarComentario"
+            >
+              Salvar comentário
+            </BaseBotao>
+          </div>
+        </BaseCard>
+
+        <BaseCard>
+          <h3 class="secao__titulo">Concluir</h3>
+          <p class="secao__ajuda">
+            Antes de concluir, confira se a solicitação foi realmente resolvida tendo os comentários
+            e anexos necessários.
+          </p>
+          <MensagemFeedback v-if="msgConcluir" :tipo="msgConcluir.tipo">{{
+            msgConcluir.texto
+          }}</MensagemFeedback>
+          <div class="secao__acoes acoes-responsivas">
+            <BaseBotao :disabled="!emAndamento" :carregando="concluindo" @click="concluir">
+              Concluir solicitação
+            </BaseBotao>
+          </div>
+        </BaseCard>
       </template>
 
-      <!-- 6. Histórico -->
       <BaseCard>
         <h3 class="secao__titulo">Histórico</h3>
         <EstadoVazio v-if="historico.length === 0" titulo="Sem histórico" />
@@ -247,7 +241,6 @@ const concluindo = ref(false)
 const cancelando = ref(false)
 const confirmarCancelamento = ref(false)
 
-// Mensagens por seção (cada card exibe o próprio feedback).
 const msgAssumir = ref(null) // { texto, tipo }
 const msgAnexo = ref(null)
 const msgComentario = ref(null)
@@ -408,7 +401,9 @@ async function concluir() {
     msgConcluir.value = fb('Solicitação concluída.', 'sucesso')
     await carregar()
   } catch (e) {
-    dispararEvento(ERROS.ERRO_FORMULARIO, { formulario: PARAMS_ERRO_FORMULARIO.SOLICITACAO_CONCLUIR })
+    dispararEvento(ERROS.ERRO_FORMULARIO, {
+      formulario: PARAMS_ERRO_FORMULARIO.SOLICITACAO_CONCLUIR,
+    })
     msgConcluir.value = fb(e?.message || 'Não foi possível concluir.', 'erro')
   } finally {
     concluindo.value = false

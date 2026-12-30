@@ -1,7 +1,7 @@
 import { extrairClaims } from '../claims.js'
 import { ACAO_AUDITORIA_USUARIO, registrarEvento } from './auditoria.js'
 import { CODIGO, ErroUsuarios } from './erros.js'
-import { alvoDentroDoEscopo } from './escopo.js'
+import { compartilhaSetor } from './escopo.js'
 import { referenciaUsuario } from './referencias.js'
 import { validarIdUsuario } from './validacao.js'
 
@@ -9,7 +9,7 @@ export async function sincronizarClaimsDoUsuario({ db, auth, executor }, entrada
   const idUsuario = validarIdUsuario(entrada?.uid)
   const snapshot = await referenciaUsuario(db, idUsuario).get()
 
-  if (!snapshot.exists || !alvoDentroDoEscopo(executor.setores, snapshot.data().ids_setor)) {
+  if (!snapshot.exists || !compartilhaSetor(executor.setores, snapshot.data().ids_setor)) {
     throw new ErroUsuarios(CODIGO.ESCOPO_NEGADO)
   }
 

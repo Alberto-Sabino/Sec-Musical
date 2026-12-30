@@ -61,7 +61,7 @@ export function rotuloTipoArquivo(tipo) {
 // opcional por tipo. `podeVerPrivados` libera os arquivos privados (capability
 // biblioteca_ler_privados). Os globais entram automaticamente — a união é feita
 // no repositório (Spec 18).
-export async function listarBiblioteca({ podeVerPrivados, idSetor, tipo }) {
+async function listarBiblioteca({ podeVerPrivados, idSetor, tipo }) {
   return listarArquivos({ idSetor, podeVerPrivados: podeVerPrivados === true, tipo: tipo || null })
 }
 
@@ -75,7 +75,7 @@ function normalizar(texto) {
 }
 
 // Ordena arquivos alfabeticamente por título (case-insensitive, estável).
-export function ordenarPorTitulo(arquivos) {
+function ordenarPorTitulo(arquivos) {
   return [...arquivos].sort((a, b) =>
     normalizar(a.titulo).localeCompare(normalizar(b.titulo), 'pt-BR'),
   )

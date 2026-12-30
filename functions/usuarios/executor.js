@@ -3,7 +3,7 @@ import { CODIGO, ErroUsuarios } from './erros.js'
 
 export const COLECAO_USUARIOS = 'usuarios'
 
-export function validarExecutor({ documento, authTime, capabilitiesAceitas }) {
+function validarExecutor({ documento, authTime, capabilitiesAceitas }) {
   if (!documento || documento.ativo !== true) {
     throw new ErroUsuarios(CODIGO.SESSAO_INVALIDA)
   }
@@ -28,7 +28,7 @@ export function validarExecutor({ documento, authTime, capabilitiesAceitas }) {
   }
 }
 
-export async function verificarToken(auth, token) {
+async function verificarToken(auth, token) {
   if (typeof token !== 'string' || token.length === 0) {
     throw new ErroUsuarios(CODIGO.SESSAO_INVALIDA)
   }

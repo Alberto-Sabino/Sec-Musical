@@ -5,25 +5,26 @@
 import { createRouter, createWebHistory } from 'vue-router'
 import { registrarGuards } from './guards'
 import { TELAS } from '../enums/eventosAnalytics'
+import { CAP } from '../enums/capabilities'
 
 const routes = [
   {
     path: '/login',
     name: 'login',
     component: () => import('@/modulos/autenticacao/PaginaLogin.vue'),
-    meta: { tela: TELAS.LOGIN }
+    meta: { tela: TELAS.LOGIN },
   },
   {
     path: '/esqueci-senha',
     name: 'esqueci-senha',
     component: () => import('@/modulos/autenticacao/PaginaEsqueciSenha.vue'),
-    meta: { tela: TELAS.ESQUECI_SENHA }
+    meta: { tela: TELAS.ESQUECI_SENHA },
   },
   {
     path: '/redefinir-senha',
     name: 'redefinir-senha',
     component: () => import('@/modulos/autenticacao/PaginaRedefinirSenha.vue'),
-    meta: { tela: TELAS.REDEFINIR_SENHA }
+    meta: { tela: TELAS.REDEFINIR_SENHA },
   },
   {
     path: '/alterar-senha',
@@ -139,6 +140,36 @@ const routes = [
       requerAuth: true,
       requerCapability: 'solicitacoes_ver_setor',
       tela: TELAS.FILA_DETALHE,
+    },
+  },
+  {
+    path: '/usuarios/novo',
+    name: 'usuario-novo',
+    component: () => import('@/modulos/usuarios/PaginaUsuarioForm.vue'),
+    meta: {
+      requerAuth: true,
+      requerCapability: CAP.USUARIOS_GERENCIAR,
+      tela: TELAS.USUARIO_NOVO,
+    },
+  },
+  {
+    path: '/usuarios/:id/editar',
+    name: 'usuario-editar',
+    component: () => import('@/modulos/usuarios/PaginaUsuarioForm.vue'),
+    meta: {
+      requerAuth: true,
+      requerCapability: CAP.USUARIOS_GERENCIAR,
+      tela: TELAS.USUARIO_EDITAR,
+    },
+  },
+  {
+    path: '/usuarios',
+    name: 'usuarios',
+    component: () => import('@/modulos/usuarios/PaginaUsuarios.vue'),
+    meta: {
+      requerAuth: true,
+      requerAlgumaCapability: [CAP.USUARIOS_VER, CAP.USUARIOS_GERENCIAR],
+      tela: TELAS.USUARIOS,
     },
   },
 ]

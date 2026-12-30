@@ -26,7 +26,7 @@ feito com o mínimo de dependências de propósito.
 
 ```bash
 npm install
-cp .env.example .env.local        # preencher as chaves
+cp .env.example .env.local        # só define o modo emulador; nenhuma chave é necessária
 docker compose up -d emuladores   # sobe Auth/Firestore/Storage/Functions
 npm run seed:emulador             # setores + usuários (com claims)
 npm run seed:clonar-arquivos      # opcional: clona arquivos entre setores
@@ -42,7 +42,7 @@ npm run lint         # eslint --fix (altera arquivos; use `npx eslint .` só par
 npm run format       # prettier
 ```
 
-Testes de regras (Firestore + Storage) rodam em container isolado:
+Testes de regras (Firestore + Storage) e de integração (Auth + Firestore) rodam em container isolado:
 
 ```bash
 docker build -f Dockerfile.rules-test -t portal-musical-rules-test .
@@ -56,11 +56,15 @@ src/
   app/            # shell (App.vue), home (PaginaInicial.vue), bootstrap
   componentes/    # componentes reutilizáveis (Base*, modais, barra, ícones/)
   composables/    # estado/lógica reutilizável (usar*)
-  modulos/        # telas por domínio: autenticacao, biblioteca, solicitacoes, admin
+  modulos/        # telas por domínio: autenticacao, biblioteca, solicitacoes, admin, usuarios
+  enums/          # fontes únicas: capabilities, presets, claims, ações de auditoria
   router/         # rotas e guards
   servicos/       # camadas de dados e integração (ver abaixo)
 public/           # arquivos estáticos servidos na raiz (robots.txt, firebase-messaging-sw.js)
-functions/        # Cloud Functions (pacote isolado; não importa de src/)
+functions/        # Cloud Functions (pacote isolado; não importa de src/); usuarios/ = gestão de usuários
+scripts/          # seed do emulador e utilitários
+tests/            # unit, regras e integracao
+docs/regressao/   # cenários de regressão manual, um arquivo por módulo
 ```
 
 ## A regra mais importante: camadas
@@ -115,10 +119,21 @@ Antes de criar uma constante ou repetir um valor, veja se já não existe:
   `biblioteca/{id_setor}/nivel_1|nivel_2/{id_arquivo}.{extensao}`
   (`nivel_2` quando `arquivo_privado === true`).
 
-## Código novo da gestão de usuários (Spec 27)
+## Padrões de código
 
-- `functions/usuarios/`: núcleo puro (escopo, barreira, validação, gestores) separado dos casos de uso que falam com o Admin SDK. Sem comentários no código novo: nomes autoexplicativos e funções curtas.
+- **Autoexplicativo**: nomes claros, funções curtas, bem indentado. Comentário só para o porquê não óbvio; nada que repita o que o código já diz.
+- **Sem overengineering (YAGNI)**: nada de abstração, opção ou camada sem uso real hoje.
+- **Escopo e autorização no servidor** ficam em um único ponto: `functions/usuarios/escopo.js`. A UI nunca é a barreira; esconder botão não protege nada.
+- **Estados de tela**: toda tela com dados trata carregando, erro e vazio. Quando a sessão termina, a tela sai da rota (login); nunca fica em branco.
+- **Callables no cliente** levam timeout explícito (`TEMPO_LIMITE_MS` em `repositorioUsuarios.js`).
+- **Modo emulador nunca toca produção**: nenhuma chave real em desenvolvimento (valores fixos `emulador-local`) e nenhum gtag, FCM ou Analytics fora de `VITE_APP_MODE=producao`.
+- **Regressão manual**: novo cenário vai para `docs/regressao/` (arquivo do módulo, identificador estável, resultado).
+
+## Gestão de usuários (Specs 27 e 28)
+
+- `functions/usuarios/`: núcleo puro (escopo, barreira, validação, gestores) separado dos casos de uso que falam com o Admin SDK.
 - Autorização das callables: só pelo documento atual do executor; nunca por `caps` do token.
+- Escopo: alvo com ao menos um setor em comum com o executor; `ids_setor` de usuário existente não é editável.
 - Testes: `tests/unit` (núcleo puro), `tests/regras` (Rules) e `tests/integracao` (Auth e Firestore reais nos emuladores). Tudo roda no Docker:
 
 ```bash
@@ -179,14 +194,20 @@ Coisas que você vai encontrar e é bom seguir para manter a consistência:
   com `package-lock.json` e `.env.prod`. Ao criar um novo evento notificável, atualize
   a matriz da Spec 25, `classificarEvento` e os testes; nunca grave em `solicitacoes` a
   partir do trigger.
-- **Bucket**: o seeder e o app têm que usar o mesmo bucket
-  (`VITE_FIREBASE_STORAGE_BUCKET`). Se divergirem, o arquivo é gravado num bucket
-  que o app não consulta e você vê 404 no download/remoção.
+- **Bucket**: em modo emulador o app usa o bucket fixo
+  `sec-musical-mvp.firebasestorage.app`, o mesmo do `seed:clonar-arquivos`. Se
+  divergirem, o arquivo vai para um bucket que o app não consulta (404 no
+  download/remoção).
+- **Mudou `functions/`? Reconstrua a imagem dos emuladores**
+  (`docker compose up -d --build emuladores`): as functions são copiadas para a imagem
+  (`Dockerfile.emuladores`); só regras e índices são montados por volume. A imagem usa
+  `firebase-tools` 16.0.1 e JRE 25; a de testes (`Dockerfile.rules-test`) usa o
+  `firebase-tools` do `package.json`.
 - **Emulador é persistente**: os dados ficam num volume Docker (exporta ao
   derrubar, importa ao subir). Para começar limpo, remova o volume — ver
   `docs/guias/setup-local.md`.
 - **Publicação.** Storage e a callable de claims já estão em produção; as funções de
-  notificação ainda não. Estado: `docs/decisoes/status-execucao.md`. Roteiro:
+  notificação e as callables `usuarios*` ainda não. Estado: `docs/decisoes/status-execucao.md`. Roteiro:
   `docs/guias/guia-publicacao-v2.md`.
 
 ## Como evoluir (autorização e novos recursos)
@@ -195,6 +216,7 @@ A autorização é 100% baseada em **capabilities** (Spec 22/23). Isso torna a m
 parte da evolução declarativa. Regras práticas:
 
 ### Adicionar uma nova capability (permissão)
+
 Capability é a unidade de autorização. Para introduzir uma:
 
 1. Declare a chave em `enums/capabilities.js` (`CAP`) — fonte única; sem magic
@@ -218,26 +240,29 @@ Capability é a unidade de autorização. Para introduzir uma:
 > protege.
 
 ### Mudar o que um perfil pode fazer
+
 Não crie "papéis" no código. Ajuste o mapa `capabilities` do usuário (no seed e no
 documento). O perfil (`cargo`) é só rótulo de exibição e **não autoriza nada**.
 
 ### Visibilidade de arquivo
+
 Use `arquivo_privado` (boolean). `false` = público (`biblioteca_ler_publicos`,
 caminho `nivel_1`); `true` = privado (`biblioteca_ler_privados`, caminho `nivel_2`).
 Não reintroduza `nivel_acesso`.
 
 ### Onde cada mudança "dói"
+
 - **Baixo esforço**: nova tela/listagem (padrão tela → caso de uso → repositório);
   nova capability puramente de UI.
 - **Médio / cuidado**: mudar a matriz de capabilities (ela vive em 3 formas —
   `src/enums` JS, `functions/claims.js` JS e as regras CEL — por limite do
   Firebase; alinhe as três). Qualquer mudança de contrato de dados ou de regra de
   segurança exige atualizar **rules + testes + docs na mesma entrega**.
-- **Fora do escopo atual**: gestão de usuários por UI (as capabilities
-  `usuarios_ver`/`usuarios_gerenciar` já estão reservadas no enum); hierarquia
+- **Fora do escopo atual**: edição de setores de usuário existente; hierarquia
   Administração/Regional e novos perfis (Ancião/Regional).
 
 ### Antes de adicionar dependência
+
 Pense duas vezes. O projeto é propositalmente enxuto (sem lib de UI, estado ou
 ícones). Dependência nova relevante é decisão que pede confirmação (ver README).
 
@@ -245,11 +270,14 @@ Pense duas vezes. O projeto é propositalmente enxuto (sem lib de UI, estado ou
 
 - `npm run build` passando, `lint` e `format` aplicados.
 - Se mexeu em regra/dado, os testes de regras passando.
+- Se mexeu em `functions/`, a imagem dos emuladores reconstruída e os testes de integração passando.
+- Se criou um cenário de regressão manual, registrado em `docs/regressao/`.
 - Textos de interface: curtos e claros (mobile-first). Marcações
   `// TODO: revisar mensagem` sinalizam copy provisória — sinta-se livre para
   fechar o texto e remover a marcação.
 
 ## Histórico de versões:
+
 - Master: manter o código em produção - iniciou somente com as funcionalidades base mas sem aprimoramento de UI.
 - feature/v0.1.0: CTA, UX, aprimoramento visual (ícones, navigation, reset/update de senha) + rules, indexes e hosting.
 - feature/v0.2.0: Google Analytics, eventos de negócio.

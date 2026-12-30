@@ -33,6 +33,11 @@ Uma aplicação web mobile-first com dois módulos principais:
 Se uma pessoa acumular papel de Encarregado e Secretário na prática, no sistema ela deve existir apenas como Admin.
 
 ## Escopo incluído no MVP
+### Gestão de usuários (Specs 27 e 28)
+- módulo `/usuarios`, restrito por capability (`usuarios_ver` lista; `usuarios_gerenciar` cria, edita e ativa/desativa);
+- escopo por setor em comum com o gestor; setores de usuário existente não são editáveis pela interface;
+- toda operação passa por Cloud Functions (callables `usuarios*`).
+
 ### Biblioteca
 - listar documentos permitidos;
 - filtrar por tipo;
@@ -56,7 +61,7 @@ Não implementar no MVP:
 - múltiplos anexos por solicitação;
 - comentários internos separados dos públicos;
 - workflow avançado de aprovação;
-- gestão completa de usuários por interface;
+- gestão de usuários além do módulo `/usuarios` (por exemplo, edição de setores de usuário existente, hierarquia Regional/Administração);
 - notificações complexas obrigatórias;
 - backend tradicional sem necessidade real;
 - analytics sofisticado sem validação de uso.
@@ -79,4 +84,4 @@ Ao gerar solução:
 - manter foco em operação real no celular.
 
 ## Resultado esperado
-Toda entrega deve fortalecer o objetivo central do MVP: substituir comunicação dispersa por um fluxo simples, oficial, seguro e rastreável.
+Toda entrega deve fortalecer o objetivo central do MVP: substituir comunicação dispersa por um fluxo simples, oficial, seguro e rastreável.

@@ -1,8 +1,19 @@
 <template>
   <ContainerPagina>
-    <CabecalhoPagina titulo="Minhas solicitações">
-      <template v-if="podeCriarSolicitacao" #acoes>
-        <BaseBotao @click="irParaNova">Nova solicitação</BaseBotao>
+    <CabecalhoPagina titulo="Minhas solicitações" :subtitulo="`Setor ativo: ${nomeSetorAtivo}`">
+      <template v-if="temAmbasCapacidades || podeCriarSolicitacao" #acoes>
+        <BotaoAlternarVisao
+          v-if="temAmbasCapacidades"
+          rotulo="Ir para Fila de solicitações"
+          :para="{ name: 'fila-solicitacoes' }"
+          @alternar="dispararEvento(ACOES.SOLICITACOES_ALTERNAR_VISAO, { destino: 'fila' })"
+        />
+        <BotaoCriar
+          v-if="podeCriarSolicitacao"
+          rotulo="Nova solicitação"
+          rotulo-curto="Nova"
+          @click="irParaNova"
+        />
       </template>
     </CabecalhoPagina>
 
@@ -22,9 +33,6 @@
       "
     >
       <template #icone><IconeVazio /></template>
-      <template v-if="bruta.length === 0 && podeCriarSolicitacao" #acao>
-        <BaseBotao @click="irParaNova">Nova solicitação</BaseBotao>
-      </template>
     </EstadoVazio>
 
     <template v-else>
@@ -61,12 +69,13 @@
 </template>
 
 <script setup>
-import { ref, onMounted } from 'vue'
+import { ref, computed, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import ContainerPagina from '@/componentes/ContainerPagina.vue'
 import CabecalhoPagina from '@/componentes/CabecalhoPagina.vue'
 import BaseCard from '@/componentes/BaseCard.vue'
-import BaseBotao from '@/componentes/BaseBotao.vue'
+import BotaoAlternarVisao from '@/componentes/BotaoAlternarVisao.vue'
+import BotaoCriar from '@/componentes/BotaoCriar.vue'
 import BadgeStatus from '@/componentes/BadgeStatus.vue'
 import EstadoCarregando from '@/componentes/EstadoCarregando.vue'
 import EstadoVazio from '@/componentes/EstadoVazio.vue'
@@ -87,7 +96,16 @@ import { dispararEvento } from '@/servicos/firebase/analytics'
 import { ACOES } from '@/enums/eventosAnalytics'
 
 const router = useRouter()
-const { estado, podeCriarSolicitacao } = usarSessao()
+const {
+  estado,
+  nomeSetorAtivo,
+  podeCriarSolicitacao,
+  podeVerSolicitacoesSetor,
+  podeVerSolicitacoesProprias,
+} = usarSessao()
+const temAmbasCapacidades = computed(
+  () => podeVerSolicitacoesSetor.value && podeVerSolicitacoesProprias.value,
+)
 
 const bruta = ref([])
 const carregandoInicial = ref(true)

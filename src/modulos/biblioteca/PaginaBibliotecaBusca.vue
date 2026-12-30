@@ -92,7 +92,6 @@ function ehPrivado(arquivo) {
   return arquivo.arquivo_privado === true
 }
 
-// Indicador visual: arquivo global (Spec 18 — continuação).
 function ehArquivoGlobal(arquivo) {
   return escopoDoArquivo(arquivo) === ESCOPO_ARQUIVO.GLOBAL
 }

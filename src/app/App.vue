@@ -98,6 +98,15 @@ watch(
   { immediate: true },
 )
 
+watch(
+  () => estado.autenticado,
+  (autenticado, anterior) => {
+    if (anterior && !autenticado && route.meta?.requerAuth === true) {
+      router.replace({ name: 'login' })
+    }
+  },
+)
+
 function abrirSolicitacaoPorId(idSolicitacao) {
   return fcm.abrirSolicitacao(idSolicitacao, {
     router,

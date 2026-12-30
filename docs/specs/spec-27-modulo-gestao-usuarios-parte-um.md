@@ -2,6 +2,7 @@
 
 **Projeto:** Secretaria Musical / Portal Musical — Vue + Firebase  
 **Status:** fundação implementada e validada localmente em 29 de dezembro de 2026 (branch `feature/v0.9.0`, sem commit); **publicação, bootstrap, IAM do Storage, validação em produção, regressão no navegador e Spec 28 pendentes**.  
+**Revisão:** 29 de dezembro de 2026, por decisão do responsável: o gestor administra **todo usuário que compartilhe ao menos um setor com ele**, mesmo que o usuário tenha outros setores fora do alcance do gestor. **Os setores de um usuário existente não são editáveis pelo módulo** (alteração manual no Firestore, caso rara). Os setores continuam sendo definidos na criação, e só entre os setores do gestor. O detalhe exibe todos os setores do usuário, com nome. Onde esta spec disser "contenção integral", "escopo integral" ou "alvo parcialmente fora do alcance", vale esta regra.  
 **Data:** 25 de novembro de 2026  
 **Base:** documento mestre, steering 01–05, Specs 13, 16–17, 19–26, contrato vigente de capabilities e decisões de produto desta discussão.  
 **Dependência funcional:** Spec 26 disponível no repositório de execução; sua publicação em produção não é presumida.  
@@ -47,8 +48,8 @@ Esta spec **não entrega a interface de gestão**. Ela define um contrato estáv
 2. `usuarios_ver` permite somente a lista resumida autorizada. Não dá detalhes, edição, criação, ativação/desativação ou consulta de auditoria.
 3. `usuarios_gerenciar` permite a leitura necessária para gerenciar, inclusive a lista resumida, e as operações administrativas definidas nesta spec. Não implica gravar `usuarios_ver = true`.
 4. A lista pode incluir o usuário-alvo se houver **pelo menos um setor em comum** entre seus vínculos e os do executor. A resposta para cada linha contém somente identificador necessário à ação, nome, cargo, situação e uma indicação booleana segura de elegibilidade para detalhes. Não incluir e-mail, celular, capabilities, setores fora do alcance ou dados de auditoria.
-5. Detalhe e alteração exigem que os setores atuais do alvo sejam não vazios e estejam **todos contidos** nos setores atuais do executor. Para criação e mudança de setores, os setores propostos também devem ser não vazios, válidos e estar todos contidos nos do executor. Nenhum setor é atribuído implicitamente. Em edição, os setores antigos **e** os novos devem estar integralmente no alcance; não permitir remover um setor de fora para contornar a proteção.
-6. Caso o alvo compartilhe algum setor mas também possua vínculo fora do alcance, pode aparecer apenas na lista resumida, sem ação de detalhe/gestão. Retornar estado genérico, sem revelar o setor externo. Um executor vinculado a todos os setores do alvo poderá gerenciá-lo. Essa regra deve ser centralizada, documentada e testada em vez de duplicada por operação.
+5. Detalhe e alteração exigem que o alvo **compartilhe ao menos um setor** com o executor (mesma regra da lista). Para criação, os setores propostos devem ser não vazios, válidos, ativos e estar todos contidos nos do executor. Nenhum setor é atribuído implicitamente. **Os setores de um usuário existente não são alteráveis pelo módulo:** `usuariosEditar` recusa `ids_setor` com `validacao`.
+6. Um alvo que tenha também vínculos fora do alcance do executor continua gerenciável. O detalhe devolve todos os setores do alvo, com nome (`setores: [{ id_setor, nome }]`), e a lista não expõe setores. A regra fica centralizada em `functions/usuarios/escopo.js` (`compartilhaSetor`) e é usada por lista, detalhe, edição, status, operação e sincronização de claims.
 7. Uma conta com `usuarios_gerenciar` pode atribuir qualquer capability oficial, incluindo `usuarios_gerenciar` e `biblioteca_gerenciar_global`, mesmo que isso tenha efeitos globais. Não exigir posse da capability concedida, nem introduzir hierarquia oculta. A Spec 28 deverá avisar e pedir confirmação reforçada para permissões de impacto administrativo/global e para outras ações relevantes.
 8. O executor não pode desativar a si mesmo nem remover sua própria `usuarios_gerenciar` pelo módulo. Preservar pelo menos um gestor ativo no sistema. A proteção deve ser transacional e sobreviver à concorrência; não criar uma regra por nome de preset.
 9. Exclusão é lógica: `ativo = false`; conservar UID, documento, auditorias e vínculos históricos. Reativar explicitamente é permitido a gestor autorizado, após reconciliação segura. Nenhum código exclui a conta, documento ou subcoleções como efeito dessas ações.
@@ -112,7 +113,7 @@ Usar `usuarios/{uid}/auditoria/{idEvento}` para eventos administrativos append-o
 
 Nunca incluir senha inicial, senha de qualquer usuário, hashes de senha, tokens, credenciais, FIDs, chaves, payload bruto ou dados não necessários. Minimizar logs; dados pessoais necessários pertencem à auditoria protegida, não aos logs gerais. Estabelecer retenção e backup como decisões operacionais, sem inventar descarte automático.
 
-Cliente não cria, altera ou remove auditoria. Leitura por `usuarios_ver` é negada; leitura administrativa futura exige `usuarios_gerenciar` e escopo integral atual, ou um procedimento operacional explicitamente autorizado. Ninguém ganha auditoria global por cargo.
+Cliente não cria, altera ou remove auditoria. Leitura por `usuarios_ver` é negada; leitura administrativa futura exige `usuarios_gerenciar` e setor em comum atual, ou um procedimento operacional explicitamente autorizado. Ninguém ganha auditoria global por cargo.
 
 ### 4.3 Compromisso de auditoria e estado operacional
 
@@ -153,7 +154,7 @@ Propor mecanismo transacional serializado e verificável — por exemplo, docume
 
 ### 6.1 Criar usuário
 
-1. Exigir executor ativo, sessão atual e `usuarios_gerenciar`; validar dados, lista de setores integralmente autorizada e mapa de capabilities.
+1. Exigir executor ativo, sessão atual e `usuarios_gerenciar`; validar dados, lista de setores contida nos do executor (só na criação) e mapa de capabilities.
 2. Consultar e-mail no Authentication; qualquer erro diferente de usuário inexistente bloqueia. Se e-mail já existir, recusar sem editar, associar, substituir claims ou apagar a conta. `email-already-exists` na corrida também é recusa sem mutação da conta concorrente.
 3. Persistir intenção auditável antes de efeito externo. Criar conta **desabilitada**, com senha fixa server-side, e-mail não verificado e UID exclusivo. Não usar cliente nem receber senha por rede.
 4. Criar o documento pelo UID com precondição de inexistência; `ativo`/estado operacional e primeiro acesso coerentes, campos validados e cópia independente do mapa. Persistir auditoria e controle de último gestor conforme o protocolo aprovado.
@@ -223,7 +224,7 @@ Planejar antes de publicação como lidar com documentos/claims antigos e primei
 Esta seção define integração futura; não é autorização para construir UI agora.
 
 - Exibir o módulo na home e barra inferior se `usuarios_ver || usuarios_gerenciar`.
-- Tabela: nome, cargo, situação e coluna de ação. Quem tem só `usuarios_ver` não recebe detalhe nem botão; o gestor vê ação apenas se o alvo estiver integralmente no seu escopo. Para alvo parcialmente fora do alcance, usar texto/mensagem neutra e acessível; não revelar setores externos.
+- Tabela: nome, cargo, situação e coluna de ação. Quem tem só `usuarios_ver` não recebe detalhe nem botão; o gestor vê a ação em toda linha da lista, pois a lista só traz usuários com setor em comum.
 - Modal de detalhes para gestor: informações permitidas exceto senha; edição dos campos autorizados; ação de desativar/reativar com confirmação; preservar UID e auditoria.
 - Criação: campos obrigatórios; sem campo de senha; todos os switches desligados, chip `Personalizado` selecionada. Chips de presets copiam a matriz; qualquer alteração posterior passa a `Personalizado`, sem inferência na edição e sem persistência do nome do preset.
 - Capabilities: painel espaçoso, agrupado e legível, switches com rótulos claros e estado acessível; avisos e confirmação para ações e capacidades de impacto global/administrativo. Não confiar na UI para autorização.
@@ -263,8 +264,8 @@ Para cada lote: listar arquivos, registrar objetivo, implementar apenas o escopo
 ### 11.1 Política, validação e enum
 
 - `usuarios_ver`, `usuarios_gerenciar`, ambas, nenhuma, desativado, sessão revogada, capability ausente/malformada e executor inexistente.
-- Interseção vs subconjunto integral: alvo A, A+B, B, arrays vazios/malformados, executor A e A+B; listagem mínima sem dados de B; detalhes negados para A+B por executor A.
-- Criação/edição com setor novo fora do alcance; alvo parcialmente fora do alcance não pode ser corrigido removendo B; usuário sem setor; duplicações; setor inexistente/inativo; revalidação concorrente.
+- Escopo por interseção: alvo A, A+B, B, arrays vazios/malformados, executor A e A+B; listagem mínima sem dados de B; detalhe, edição e status de A+B permitidos a executor A, e negados a quem não compartilha setor.
+- Criação com setor novo fora do alcance; edição com `ids_setor` recusada; usuário sem setor; duplicações; setor inexistente/inativo; revalidação concorrente.
 - Mapa completo, todos `false`, chaves desconhecidas, tipo inválido, paridade frontend/Functions e cópias de preset sem persistência ou inferência.
 - Auto-desativação e auto-remoção, último gestor, dois gestores simultaneamente tentando desativar/remover um ao outro, criação/reativação concorrente e bootstrap/reconciliação do controle. Simular conflitos repetidos de transação.
 
@@ -299,7 +300,7 @@ Para cada lote: listar arquivos, registrar objetivo, implementar apenas o escopo
 ### 12.1 Fundação local
 
 - [x] Baseline, diferenças e arquivos impactados registrados; Spec 26 presente e contrato conferido no código real.
-- [x] Lista resumida por interseção e detalhes/gestão por subconjunto integral aplicados no servidor, com dados mínimos e sem vazamento de setores externos.
+- [x] Escopo por interseção de setores aplicado no servidor para lista, detalhe e gestão, com dados mínimos; setores imutáveis na edição (revisão de 29/12/2026).
 - [x] `usuarios_ver` não acessa detalhes, auditoria ou escrita; `usuarios_gerenciar` tem as leituras necessárias e pode executar apenas operações do escopo.
 - [x] Criação faz conta desabilitada, valida campos/setores/capabilities, recusa e-mail existente, audita, sincroniza claims, verifica e habilita com falha fechada; senha não sai do servidor e primeiro acesso é obrigatório.
 - [x] Edição de e-mail atualiza Auth/Firestore com mesmo UID, não verifica endereço automaticamente, evita duplicatas e trata divergências com operação recuperável.
@@ -434,15 +435,15 @@ Todas exigem autenticação; o servidor valida o token com checagem de revogaç�
 
 | Endpoint | Capability | Entrada | Saída |
 |---|---|---|---|
-| `usuariosListar` | `usuarios_ver` ou `usuarios_gerenciar` | `{ limite ≤ 50 (25), cursor? }` | `{ itens: [{ id_usuario, nome_completo, cargo, ativo, pode_detalhar }], proximo_cursor? }` |
+| `usuariosListar` | `usuarios_ver` ou `usuarios_gerenciar` | `{ limite ≤ 50 (25), cursor?, ordenar_por? (nome_completo\|cargo\|ativo), direcao? (asc\|desc), busca_campo? (nome_completo\|cargo), busca_texto? (≤ 80) }` (ordenação: extensão da Spec 28, 2026-12-29; busca: 2026-12-30, §17.9; padrão nome_completo asc; o cursor só vale para a ordenação que o gerou) | `{ itens: [{ id_usuario, nome_completo, cargo, ativo }], proximo_cursor?, total }` |
 | `usuariosSetoresElegiveis` | `usuarios_gerenciar` | — | `[{ id_setor, nome }]` |
-| `usuariosDetalhar` | `usuarios_gerenciar` | `{ id_usuario }` | cadastro permitido + `versao` + `operacao_pendente` |
+| `usuariosDetalhar` | `usuarios_gerenciar` | `{ id_usuario }` | cadastro permitido + `setores: [{ id_setor, nome }]` (todos os do alvo) + `versao` + `operacao_pendente` |
 | `usuariosCriar` | `usuarios_gerenciar` | `{ id_operacao, nome_completo, email, celular, comum_congregacao, cargo, ids_setor, capabilities }` | `{ id_usuario, estado }` |
 | `usuariosEditar` | `usuarios_gerenciar` | `{ id_operacao, id_usuario, versao, alteracoes }` | `{ versao, estado }` |
 | `usuariosAlterarStatus` | `usuarios_gerenciar` | `{ id_operacao, id_usuario, versao, ativo }` | `{ versao, estado }` |
 | `usuariosOperacao` | `usuarios_gerenciar` | `{ id_operacao, retomar? }` | `{ estado, tipo, id_usuario }` |
 
-`syncClaimsFromUsuario` (já publicada, `us-central1`, mesmo nome): passa a exigir `usuarios_gerenciar` no documento atual, alvo integralmente no escopo, sessão válida e ausência de `operacao_pendente`, e grava auditoria.
+`syncClaimsFromUsuario` (já publicada, `us-central1`, mesmo nome): passa a exigir `usuarios_gerenciar` no documento atual, alvo com setor em comum, sessão válida e ausência de `operacao_pendente`, e grava auditoria.
 
 **Regras:** `estaAtivo()` do Firestore passa a incluir a barreira; leitura do próprio `usuarios/{uid}` e o update de primeiro acesso exigem sessão válida; `governanca`, `usuarios_operacoes` e `usuarios/*/auditoria` negam tudo ao cliente; remover o próprio `fcm_ids` segue permitido. No Storage, `ativo()` passa a consultar o Firestore (+1 leitura por requisição).
 
@@ -470,6 +471,30 @@ Todas exigem autenticação; o servidor valida o token com checagem de revogaç�
 ### 17.8 Decisões adotadas (2026-12-29)
 Contrato enxuto de §17.4 (sem `versao` próprio, `fases[]` nem `sincronizar`), região `southamerica-east1` para as novas callables com `syncClaimsFromUsuario` mantida em `us-central1`, ordenação por `nome_completo`, bootstrap como comando server-side não versionado, primeiro gestor cadastrado manualmente no Console. Diretriz de código desta entrega: sem comentários no código novo; nomes autoexplicativos e formatação limpa.
 
+
+### 17.9 Busca e total em `usuariosListar` (2026-12-30, decisão do responsável)
+Contrato normativo; compatível com chamadas antigas (sem os campos novos o comportamento é o anterior, mais `total`).
+
+**Entrada.**
+- `busca_campo` (`nome_completo` | `cargo`) e `busca_texto` (string) vêm juntos ou nenhum. Só um dos dois, campo fora da lista, tipo errado ou texto com mais de 80 caracteres: `validacao`.
+- Texto vazio ou só espaços equivale a sem busca.
+- O texto é aparado e normalizado: NFD, remoção das marcas combinantes (`\p{M}`) e minúsculas. O valor do campo do documento recebe a mesma normalização. A correspondência é "contém" (`includes`), sem diferenciar maiúsculas, minúsculas nem acentos.
+
+**Sem busca.**
+- Caminho paginado de sempre: `where(ids_setor array-contains-any setores do executor)`, `orderBy(campo, direcao)`, `orderBy(__name__, direcao)`, `limit(limite + 1)`, `startAfter(valor, id)` com o cursor.
+- `total` = agregação `count()` sobre a consulta de escopo (só o `where`, sem ordenação, limite ou cursor).
+
+**Com busca.**
+- O Firestore não tem "contém"; a filtragem é no servidor, em memória, sobre **todo** o escopo autorizado (nunca só sobre a página).
+- Ler o escopo já ordenado (mesmos `orderBy`) com teto de **1000** documentos (`limit(1001)`); acima disso, `validacao` com a mensagem "busca abrange usuários demais; use a listagem sem busca". O teto evita leitura ilimitada; se o volume real se aproximar dele, abrir decisão sobre campo de busca indexado.
+- Filtrar, aplicar o cursor e paginar com `limite`. O cursor tem o mesmo formato (`[campo, direcao, valor, id]`) e a mesma checagem de ordenação. O `id` do cursor é procurado na lista ordenada completa (não filtrada); a página começa no primeiro item filtrado depois dele. Id não encontrado: `validacao` "cursor inválido".
+- `proximo_cursor` aponta para o último item da página quando há mais itens filtrados; `total` = quantidade de itens filtrados.
+
+**Índices.** Nenhum novo: a busca usa as mesmas ordenações da listagem, já cobertas pelos seis índices compostos `ids_setor` (array-contains) + `nome_completo`/`cargo`/`ativo` (ASC e DESC). A agregação `count()` usa só o `where` de array.
+
+**Código.** `functions/usuarios/busca.js` (validação, normalização, teto e `atendeBusca`); `functions/usuarios/consultas.js` (`listarUsuarios`). O cliente (`repositorioUsuarios.listarUsuarios`) só envia `busca_campo`/`busca_texto` quando o texto aparado não é vazio.
+
+**Ambiente local.** A imagem dos emuladores copia `functions/` no build (`Dockerfile.emuladores`); mudança em Functions exige `docker compose up -d --build emuladores` para valer no emulador.
 ---
 
 ## 18. Resultado da execução (2026-12-29)
@@ -501,4 +526,8 @@ Contrato enxuto de §17.4 (sem `versao` próprio, `fases[]` nem `sincronizar`), 
 
 **Riscos e limites.** Senha provisória pública (`senha123`) até o primeiro acesso. Barreira com granularidade de 1 s. Operação `incerta` exige intervenção manual. Divergência do contador por edição manual no Console é relatada, não corrigida. Detalhes: `docs/guias/gestao-usuarios-operacao.md`.
 
+**Extensão posterior (Spec 28).** `usuariosListar` passou a aceitar `ordenar_por` (`nome_completo`, `cargo`, `ativo`) e `direcao` (`asc`, `desc`), sempre no servidor, com desempate pelo id e cursor vinculado à ordenação. Seis índices compostos (`ids_setor` + coluna, ASC e DESC). Documentos sem o campo ordenado (por exemplo, um usuário legado sem `cargo`) **não aparecem** quando se ordena por essa coluna: o Firestore exclui documentos sem o campo de um `orderBy`. Antes de publicar, conferir que os usuários reais têm `nome_completo`, `cargo` e `ativo`. Testes: 34 de integração e 24 unitários dos módulos puros no momento da extensão.
+
 **Status de produção e Spec 28:** pendentes. Nada foi publicado, nenhum IAM foi concedido e nenhum dado real foi alterado.
+
+**Extensão de 2026-12-30 (Spec 28 §19).** `usuariosListar` ganhou busca por nome ou cargo e `total` (§17.9). Sem índice novo. Testes de integração novos escritos e ainda não executados (falta de Java no host).

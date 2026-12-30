@@ -11,7 +11,7 @@ import { dispararEvento } from '@/servicos/firebase/analytics'
 import { EVENTO_ACESSO_TELA } from '@/enums/eventosAnalytics'
 import { parametrosEventoTela } from '@/servicos/casos_de_uso/analyticsNavegacao'
 import { avaliarPrimeiroAcesso } from './primeiroAcesso'
-import { temCapability } from '@/enums/capabilities'
+import { rotaPermitida } from './autorizacaoDeRota'
 
 const { estado, iniciarObservadorSessao } = usarSessao()
 
@@ -50,7 +50,6 @@ export function registrarGuards(router) {
     await aguardarInicializacao()
 
     const requerAuth = para.meta?.requerAuth === true
-    const requerCapability = para.meta?.requerCapability || null
 
     // Rota de login: se já autenticado com contexto válido, redireciona ao início.
     if (para.name === 'login') {
@@ -70,7 +69,7 @@ export function registrarGuards(router) {
       }
     }
 
-    if (requerCapability && !temCapability(estado.contexto?.capabilities, requerCapability)) {
+    if (!rotaPermitida(estado.contexto?.capabilities, para.meta)) {
       // Sem a capability exigida pela rota: volta ao início (Spec 22).
       return { name: 'inicio' }
     }

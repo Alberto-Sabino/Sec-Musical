@@ -1,7 +1,9 @@
 # Spec 28 — Interface e conclusão do módulo de gestão de usuários
 
 **Projeto:** Secretaria Musical / Portal Musical — Vue + Firebase  
-**Status:** proposta para revisão; não implementada nem publicada.  
+**Status:** implementada e validada localmente em 29 de dezembro de 2026 (branch `feature/v0.9.0`, sem commit), **sem validação no navegador**; regressão manual, publicação e aceite em produção pendentes.  
+**Revisão:** 29 de dezembro de 2026, por decisão do responsável: o gestor administra **todo usuário que compartilhe ao menos um setor com ele**, mesmo que o usuário tenha outros setores fora do alcance do gestor. **Os setores de um usuário existente não são editáveis pelo módulo** (alteração manual no Firestore, caso rara). Os setores continuam sendo definidos na criação, e só entre os setores do gestor. O detalhe exibe todos os setores do usuário, com nome. Onde esta spec disser "contenção integral", "escopo integral" ou "alvo parcialmente fora do alcance", vale esta regra.  
+**Revisão de layout e regras (30 de dezembro de 2026):** a §19 é normativa e prevalece sobre as §§1, 4–8 e 10 onde divergir. Em especial: criação e edição são **páginas**, não modal; a lista tem busca server-side por nome ou cargo e total; a ação da lista é **editar**; setores na criação usam autocomplete múltiplo; validação em tempo real com máscara de celular.  
 **Data:** 25 de novembro de 2026  
 **Base:** documento técnico mestre; steering 01–05; Specs 13, 16, 19, 20, 22–27; decisões aprovadas para o backlog A2.  
 **Dependência obrigatória:** Spec 27 implementada e validada no ambiente de execução, com contratos, testes e eventuais limitações conhecidos. Sua existência como documento não comprova implementação.  
@@ -26,9 +28,9 @@ A spec cobre implementação de interface, integração real com a fundação, t
 1. Mostrar o card **Usuários** na home e o item **Usuários** na barra inferior quando houver `usuarios_ver` **ou** `usuarios_gerenciar`. A ausência das duas oculta o módulo e bloqueia a rota.
 2. `usuarios_ver` isolada permite somente a tabela resumida autorizada. Não apresenta nem obtém detalhes, criação, edição, desativação/reativação ou auditoria.
 3. `usuarios_gerenciar` permite a lista e o acesso às operações administrativas autorizadas, mesmo que `usuarios_ver` seja `false`. Não alterar o mapa do usuário para ligar `usuarios_ver` implicitamente.
-4. A lista contém **nome, cargo, situação e coluna de ação**. Quem apenas visualiza não recebe ação de detalhes. Para o gestor, somente linhas elegíveis oferecem ícone de detalhes com rótulo acessível.
-5. Lista: pelo menos um setor em comum. Detalhes/gestão: **todos os setores atuais do alvo** devem estar no alcance do gestor. Em mudança de setores, os vínculos antigos e novos devem estar no alcance, conforme o contrato da Spec 27. Não revelar dados de setores externos.
-6. A indicação de elegibilidade e a resposta resumida vêm da fundação server-side. A interface não calcula elegibilidade a partir de setores ocultos nem trata a indicação como autorização definitiva: o servidor revalida ao abrir e ao salvar.
+4. A lista contém **nome, cargo, situação e coluna de ação**. Quem apenas visualiza não recebe ação de detalhes. Para o gestor, toda linha oferece o ícone de detalhes com rótulo acessível.
+5. Lista, detalhe e gestão: **pelo menos um setor em comum** com o gestor, mesmo que o alvo tenha outros setores. Os setores de um usuário existente **não são editáveis**; só são definidos na criação, entre os setores do gestor.
+6. A resposta resumida vem da fundação server-side e não traz setores. O servidor revalida o escopo ao abrir e ao salvar.
 7. A ação de detalhes abre uma **modal** com todas as informações administrativas permitidas pelo contrato da Spec 27, exceto senha, tokens, segredos e dados internos de segurança. Os campos editáveis ficam na própria modal.
 8. Exclusão é **lógica**: ação rotulada como desativar, com confirmação. Não apagar conta, documento, histórico ou subcoleções. Permitir reativação conforme o contrato da Spec 27.
 9. O gestor não pode desativar a si próprio nem remover sua própria `usuarios_gerenciar`. A operação não pode deixar o sistema sem gestor ativo; o servidor é autoridade inclusive em concorrência.
@@ -38,7 +40,7 @@ A spec cobre implementação de interface, integração real com a fundação, t
 13. Presets `master`, `admin`, `subadmin`, `user` e `readonly` são opções visuais **somente na criação** e copiam uma configuração inicial. Nenhum nome, origem ou vínculo de preset é persistido no usuário ou nas claims. Não inferir preset na edição de usuários existentes.
 14. O cadastro começa com chip **Personalizado** selecionada e todos os switches desligados. Selecionar um preset aplica uma cópia completa da matriz vigente da Spec 26. Após qualquer mudança manual de switch, selecionar visualmente **Personalizado**, mesmo se o mapa voltar a coincidir com um preset; não inferir correspondência automaticamente.
 15. O painel de capabilities é espaçoso, agrupado e confortável para interação, com switches acessíveis e descrições claras. O estado é refletido por texto/acessibilidade além da cor.
-16. Mudanças de capabilities, setores, situação ou e-mail exigem reautenticação do usuário afetado em todos os dispositivos, conforme as garantias da Spec 27. Alterações apenas de nome, celular, comum congregação ou cargo não devem causar logout. A interface informa o efeito sem prometer revogação quando o servidor não a confirmou.
+16. Mudanças de capabilities, situação ou e-mail exigem reautenticação do usuário afetado em todos os dispositivos, conforme as garantias da Spec 27. Alterações apenas de nome, celular, comum congregação ou cargo não devem causar logout. A interface informa o efeito sem prometer revogação quando o servidor não a confirmou.
 17. Toda alteração administrativa deve ser auditada pela fundação da Spec 27. A tabela de eventos de auditoria é futura e **não integra** esta entrega. `usuarios_ver` não pode consultar auditoria; sua eventual exposição futura será apenas para `usuarios_gerenciar` com escopo apropriado.
 18. A alteração de e-mail preserva o UID e a auditoria, é executada pelo servidor entre Authentication e Firestore, mantém o novo endereço não verificado e trata falhas parciais. Recuperação de senha continua sendo do próprio usuário.
 19. Manter cargo apenas como informação e capabilities/setores como base de autorização; não criar hierarquia, permissões novas, bypass por `master` ou acesso global implícito.
@@ -50,7 +52,7 @@ A spec cobre implementação de interface, integração real com a fundação, t
 
 1. Ler `README.md`, índice de docs, documento mestre, steering 01–05, status vivo e as Specs 13, 16, 19, 20, 22–28. Respeitar a precedência documentada no projeto e parar diante de conflito real.
 2. Confirmar implementação real da Spec 27: endpoints, schemas, erros, idempotência, paginação, dados resumidos, elegibilidade, obtenção de setores autorizados, tratamento de operação pendente, revogação de sessão, auditoria, testes e runbook. Verificar resultado e commit, não somente o texto da spec.
-3. Confirmar que as garantias críticas da Spec 27 foram validadas, em especial sessão antiga no Firestore/Storage/Functions, auditoria, escopo integral, alterações concorrentes e último gestor. Se uma delas estiver pendente ou dependente de teste real, não afirmar segurança completa nem considerar o módulo pronto: registrar o gate e seguir somente se a execução desta spec não contornar a pendência.
+3. Confirmar que as garantias críticas da Spec 27 foram validadas, em especial sessão antiga no Firestore/Storage/Functions, auditoria, escopo por setor em comum, alterações concorrentes e último gestor. Se uma delas estiver pendente ou dependente de teste real, não afirmar segurança completa nem considerar o módulo pronto: registrar o gate e seguir somente se a execução desta spec não contornar a pendência.
 4. Registrar commit, branch, `git status`, alterações preexistentes, dependências, versão do Node e ambiente; não sobrescrever trabalho do usuário. Conferir se Spec 26 e fundação da Spec 27 estão disponíveis na base de execução.
 5. Usar Graphify e Repomix disponíveis como mapas, confirmando conclusões no código real. Mapear:
    - `src/app/PaginaInicial.vue`, `src/componentes/BarraInferior.vue` e `src/composables/usarNavegacaoModulos.js`;
@@ -113,9 +115,9 @@ A lógica considera apenas valores booleanos `true` das capabilities efetivas no
 ### 4.3 Setores
 
 - Operar sobre **todos os setores vinculados ao gestor**, não limitar silenciosamente a lista ao setor ativo. Se houver filtro de setor, ele só reduz a visão aos setores autorizados; nunca amplia o escopo. A mudança de setor ativo não concede privilégios nem modifica vínculos.
-- Na criação e edição oferecer apenas setores válidos que o servidor autorize. Não carregar nomes de setores externos nem revelar os que faltam em uma linha parcialmente fora do alcance.
+- Na criação oferecer apenas setores válidos que o servidor autorize. Na edição, exibir os setores do usuário como texto no bloco de informações, sem controle de edição; o detalhe traz o nome de todos eles, inclusive os que o gestor não possui.
 - Se a fundação não fornecer um contrato seguro para lista de setores elegíveis ou lista agregada, parar. Não fazer leitura direta ampla, nem usar dados desatualizados como autoridade.
-- Alvo em A+B por gestor somente de A: aparece na lista resumida se o contrato o autorizar, sem ação de detalhes. Mensagem genérica opcional, por exemplo “Detalhes indisponíveis para sua abrangência”, sem citar B. Para leitor de tela, a ausência/indisponibilidade deve ser compreensível sem depender apenas de cor ou tooltip.
+- Alvo em A+B por gestor somente de A: aparece na lista e pode ser detalhado e gerenciado, exceto os setores, que são somente leitura. Alvo sem nenhum setor em comum não aparece.
 - Se a elegibilidade mudar depois de carregar a lista, confiar no retorno atual do servidor, não mostrar dados antigos e atualizar a lista. Conflito de escopo/versão não pode resultar em alteração parcial não informada.
 
 ---
@@ -153,7 +155,7 @@ A lógica considera apenas valores booleanos `true` das capabilities efetivas no
 
 ### 6.2 Edição e salvamento
 
-- Campos editáveis: nome, e-mail, celular, comum congregação, cargo, setores e capabilities. A situação é alterada por ação explícita de ativar/desativar com confirmação própria, não por gravação acidental de switch.
+- Campos editáveis: nome, e-mail, celular, comum congregação, cargo e capabilities. Os setores aparecem somente para leitura (nome de todos os setores do usuário). A situação é alterada por ação explícita de ativar/desativar com confirmação própria, não por gravação acidental de switch.
 - Reaproveitar inputs com erros inline e validações consistentes com o servidor. Não duplicar validação divergente nem normalizar de modo que altere dados inesperadamente.
 - Exigir nome, e-mail, celular, comum, cargo e pelo menos um setor ao criar. Ao editar cadastro legado com campo antes opcional vazio, apresentar o estado e aplicar o contrato efetivo da Spec 27 sem apagar ou completar dados automaticamente; se não houver política segura documentada, parar para decisão.
 - Salvar somente alterações efetivas, usando versão/precondição e identificador idempotente definidos pela fundação. Se não há mudança, desabilitar salvar ou informar claramente que nada foi alterado.
@@ -267,7 +269,7 @@ Adicionar módulo, card, barra reativa, guard OR, listagem e estados. Integrar p
 
 ### Lote 2 — Detalhes e edição
 
-Implementar modal acessível, leitura autorizada, painel de capabilities, seleção de setores, validação, salvamento, conflito e confirmação. **Saída:** apenas gestores elegíveis acessam e alteram dados, com proteção contra perda e sem inferência de preset.
+Implementar modal acessível, leitura autorizada, painel de capabilities, seleção de setores (só na criação), validação, salvamento, conflito e confirmação. **Saída:** apenas gestores elegíveis acessam e alteram dados, com proteção contra perda e sem inferência de preset.
 
 ### Lote 3 — Criação e status
 
@@ -304,10 +306,10 @@ Em cada lote, registrar objetivo, arquivos, testes/resultados e pendências; nã
 
 ### 13.3 Integração com emuladores e segurança
 
-- Com a Spec 27 real, testar fluxo de criação, leitura e edição, alteração de e-mail mantendo UID e auditoria, atualização de setores/capabilities, desativação, reativação e tratamento de falhas parciais. Usar apenas dados sintéticos e emuladores.
+- Com a Spec 27 real, testar fluxo de criação, leitura e edição, alteração de e-mail mantendo UID e auditoria, atualização de capabilities, desativação, reativação e tratamento de falhas parciais. Usar apenas dados sintéticos e emuladores.
 - Confirmar que usuário somente leitor não consegue obter detalhes por chamada direta e que cliente não altera privilégios/auditoria diretamente. Exercitar as Rules e endpoints, não só componentes.
 - Criar conta com senha provisória server-side; sem colocá-la em componentes, analytics ou logs; validar primeiro acesso no fluxo existente. Preservar o risco documentado da senha conhecida após habilitação.
-- Com duas sessões/dispositivos de teste, alteração de capabilities/setores/e-mail ou desativação bloqueia sessão antiga em Firestore, Storage e Functions conforme garantias demonstradas da Spec 27 e exige novo login; alteração somente cadastral não provoca logout. Não confundir refresh de token com nova autenticação.
+- Com duas sessões/dispositivos de teste, alteração de capabilities/e-mail ou desativação bloqueia sessão antiga em Firestore, Storage e Functions conforme garantias demonstradas da Spec 27 e exige novo login; alteração somente cadastral não provoca logout. Não confundir refresh de token com nova autenticação.
 - Verificar criação/edição/status com auditoria persistida e ausência de senha/tokens. A UI não consulta auditoria como `usuarios_ver` e não implementa histórico visual.
 - Se emuladores não comprovarem integração/revogação/Storage–Firestore, registrar exatamente o que falta e bloquear aceite integral desse requisito; não usar produção sem autorização.
 
@@ -325,20 +327,20 @@ Em cada lote, registrar objetivo, arquivos, testes/resultados e pendências; nã
 
 ### 14.1 Aceite local do módulo
 
-- [ ] Spec 27 implementada na base e suas garantias críticas demonstradas; contrato real, estado e limitações registrados.
-- [ ] Home e barra mostram Usuários para `usuarios_ver` **ou** `usuarios_gerenciar`; sem as duas não mostram nem permitem rota. Primeiro acesso e sessão inválida continuam protegidos.
-- [ ] Lista contém nome, cargo e situação; ação de detalhe aparece apenas para gestor e alvo elegível. Somente `usuarios_ver` não abre detalhes nem cria ou altera.
-- [ ] Escopo de interseção para resumo e contenção integral para detalhe/gestão funciona sem revelar dados de setores externos, inclusive em alterações e concorrência.
-- [ ] Modal acessível apresenta dados permitidos sem senha, permite editar campos aprovados, protege alterações não salvas e revalida acesso/versão no servidor.
-- [ ] Criação tem campos obrigatórios, não coleta senha, começa em Personalizado com todos os switches desligados, aplica cópias dos cinco presets e nunca persiste/inferir origem de preset.
-- [ ] Painel de switches é legível e acessível; avisos/confirmacões cobrem concessões globais/administrativas e operações relevantes.
-- [ ] E-mail editável mantém UID; erros de duplicidade e sincronização parcial são comunicados sem sucesso falso; não há alegação de envio de e-mail.
-- [ ] Desativação é lógica, reativação é explícita, autoproteção e último gestor são aplicados no servidor. Não há exclusão física.
-- [ ] Operações concluídas são auditadas pela Spec 27; tabela de auditoria não foi introduzida e nenhum segredo aparece em UI/log/analytics.
-- [ ] Alterações sensíveis exigem novo login em todos os dispositivos conforme evidência da fundação; alterações apenas cadastrais não causam logout. Falhas parciais e sessão antiga têm comportamento seguro.
-- [ ] Padrões de design, `route-fade`, `fade`, `modal-pop`, movimento reduzido, teclado, foco e mobile validados; barra e módulos antigos não regrediram.
-- [ ] Testes, builds, lint e regressão aplicáveis executados com evidências; limitações sem teste não são apresentadas como sucesso.
-- [ ] Documentação alinhada e produção/Spec posterior tratadas separadamente.
+- [x] Spec 27 implementada na base e suas garantias críticas demonstradas; contrato real, estado e limitações registrados.
+- [x] Home e barra mostram Usuários para `usuarios_ver` **ou** `usuarios_gerenciar`; sem as duas não mostram nem permitem rota. Primeiro acesso e sessão inválida continuam protegidos.
+- [x] Lista contém nome, cargo e situação; ação de detalhe aparece apenas para gestor e alvo elegível. Somente `usuarios_ver` não abre detalhes nem cria ou altera.
+- [x] Escopo por interseção de setores vale para lista, detalhe e gestão, sem revelar dados além do contrato; setores imutáveis na edição, inclusive em alterações e concorrência.
+- [ ] Modal acessível apresenta dados permitidos sem senha, permite editar campos aprovados, protege alterações não salvas e revalida acesso/versão no servidor. *(lógica e servidor testados; foco, teclado e leitor de tela sem validação no navegador)*
+- [x] Criação tem campos obrigatórios, não coleta senha, começa em Personalizado com todos os switches desligados, aplica cópias dos cinco presets e nunca persiste/inferir origem de preset. *(funções puras testadas; renderização SSR confirma ausência de campo de senha; interação no navegador pendente)*
+- [ ] Painel de switches é legível e acessível; avisos/confirmacões cobrem concessões globais/administrativas e operações relevantes. *(estrutura verificada por SSR: 10 switches em 3 grupos; legibilidade e acessibilidade reais sem validação no navegador)*
+- [x] E-mail editável mantém UID; erros de duplicidade e sincronização parcial são comunicados sem sucesso falso; não há alegação de envio de e-mail.
+- [x] Desativação é lógica, reativação é explícita, autoproteção e último gestor são aplicados no servidor. Não há exclusão física.
+- [x] Operações concluídas são auditadas pela Spec 27; tabela de auditoria não foi introduzida e nenhum segredo aparece em UI/log/analytics.
+- [x] Alterações sensíveis exigem novo login em todos os dispositivos conforme evidência da fundação; alterações apenas cadastrais não causam logout. Falhas parciais e sessão antiga têm comportamento seguro.
+- [ ] Padrões de design, `route-fade`, `fade`, `modal-pop`, movimento reduzido, teclado, foco e mobile validados; barra e módulos antigos não regrediram. *(só tokens e classes existentes foram usados; validação visual pendente)*
+- [ ] Testes, builds, lint e regressão aplicáveis executados com evidências; limitações sem teste não são apresentadas como sucesso. *(testes, builds e lint executados, §18; falta a regressão manual)*
+- [x] Documentação alinhada e produção/Spec posterior tratadas separadamente.
 
 ### 14.2 Aceite controlado em produção — separado
 
@@ -352,7 +354,7 @@ Parar, registrar evidência, impacto e pergunta objetiva se:
 
 1. Spec 27 não estiver implementada/validada, seus contratos não existirem ou garantias críticas de autorização, auditoria, sessões, último gestor ou recuperação estiverem incompletas. Não contornar com SDK direto ou confiança em UI.
 2. O contrato seguro de listagem resumida, elegibilidade, setores, idempotência, erro parcial ou versão não for suficiente para executar o fluxo; não inventar campo, endpoint ou resposta.
-3. For necessário expor detalhes ou setores externos a `usuarios_ver` ou a gestor com abrangência parcial; não substituir proteção por esconder botão.
+3. For necessário expor detalhes ou setores a `usuarios_ver`, ou dados de usuário sem setor em comum com o gestor; não substituir proteção por esconder botão.
 4. For necessário gravar preset, inferir papel de usuário existente, atribuir permissões por cargo, mudar matriz de capabilities, criar bypass `master` ou acrescentar hierarquia.
 5. Uma operação de Authentication/Firestore tiver resultado ambíguo e a UI não conseguir representá-lo/encaminhá-lo com segurança, ou a solução exigir retry cego, exclusão de conta ou recuperação automática não autorizada.
 6. For necessário mostrar/coletar senha, registrar segredos ou PII em analytics/logs, criar endpoint não autenticado ou enfraquecer Rules/claims/sessão.
@@ -392,3 +394,229 @@ Parar, registrar evidência, impacto e pergunta objetiva se:
 - `src/router/guards.js`: no snapshot, guarda de capability única; verificar extensão segura para OU.
 - `src/componentes/tokens.css`, `ModalConfirmacao.vue`, `usarModalAcessivel.js` e Spec 19: componentes, foco e motion.
 - Spec 27: contrato e garantias server-side obrigatórios; não presumir nomes de endpoints antes da implementação real.
+
+---
+
+## 18. Resultado da execução (2026-12-29)
+
+**Estado de referência.** Branch `feature/v0.9.0`, base em `c22ad1f` (Spec 27 commitada). Alterações no working tree, sem commit. Diretriz do responsável: código novo sem comentários, nomes autoexplicativos, mínimo necessário.
+
+**Extensão decidida durante a execução.** Ordenação por coluna (Nome, Cargo, Situação), sempre no servidor: `usuariosListar` aceita `ordenar_por` e `direcao`; seis índices compostos; cursor vinculado à ordenação (detalhes no §18 da Spec 27). Documentos sem o campo ordenado não aparecem nessa ordenação.
+
+**Implementado**
+- **Navegação:** rota `/usuarios`; guard com `requerAlgumaCapability` (OU) em `src/router/autorizacaoDeRota.js`, sem alterar `requerCapability`; card na home; barra inferior reativa com 3 ou 4 itens (`modulosDaBarra`); eventos de analytics sem PII.
+- **Lista:** `PaginaUsuarios.vue`, `TabelaUsuarios.vue` (tabela semântica, cabeçalhos com `aria-sort`, ordenação no servidor, linhas empilhadas abaixo de 600px, ação só para gestor), `usarListaUsuarios.js` (paginação por cursor com pilha, proteção contra respostas fora de ordem e limpeza ao trocar de operador).
+- **Modal de usuário:** `ModalUsuario.vue` (detalhes, edição, criação, desativar/reativar) com confirmações, aviso de novo login, aviso reforçado para `usuarios_gerenciar` e `biblioteca_gerenciar_global`, proteção da própria conta, formulário sujo, conflito de versão e tratamento de resultado incerto (consultar estado e tentar concluir com o mesmo id de operação). `CamposUsuario`, `PainelCapabilities` (dez switches em três grupos) e `SeletorSetores` (só na criação; na edição os setores aparecem como texto no bloco de informações); chips de preset só na criação, com `Personalizado` inicial.
+- **Componentes novos (aprovados pela Spec 28 §10.1 e documentados no `MASTER.md`):** `BaseSwitch`, `ChipsSelecao`, `ModalFormulario`, ícones `IconeUsuarios`, `IconeDetalhes`, `IconeOrdenacao`; `ModalConfirmacao` ganhou slot; `usarModalAcessivel` ganhou pilha de modais (um único focus trap e um único Escape ativos). Nenhum token novo.
+- **Dados:** `repositorioUsuarios.js` (callables em `southamerica-east1`, instância `functionsUsuarios`) e `casos_de_uso/usuarios.js` (regras puras: validação, diferença, efeitos, payloads sem preset nem senha, classificação de erros).
+
+**Testes (resultados reais)**
+- `npm run test:unit`: 337 testes, 336 ok, 1 ignorado (`.env.prod` ausente), 0 falhas.
+- Integração com emuladores (inclui ordenação): 34/34. Regras: 218/218 (sem mudança nas Rules).
+- `npx eslint .` sem erros; `npm run build` e `npm run build:prod` ok; Prettier ok nos arquivos novos.
+- Renderização SSR (script descartável, fora do repositório) dos componentes de apresentação: `aria-sort`, botão "Ver detalhes de ...", texto neutro, ausência de botão de detalhe para quem só visualiza, 10 switches em 3 grupos, radiogroup de presets, ausência de campo de senha, erro inline.
+
+**Ajuste de acessibilidade.** O aviso de impacto administrativo usa `--cor-texto` sobre `--cor-alerta-fundo` (e não `--cor-alerta`, que tem contraste 4.22, abaixo de AA; pendência já listada no MASTER §6).
+
+**Validação em edição.** Em edição, só os campos alterados são validados (como o servidor), para não exigir preencher campo legado vazio que ninguém alterou.
+
+**Sem prova (não marcado como aceito)**
+- Qualquer comportamento no navegador: foco, focus trap, Escape em modais aninhadas, rolagem, barra no celular, leitor de tela, `prefers-reduced-motion`, contraste real.
+- Fluxo ponta a ponta com as callables reais (o emulador de Functions não executa as funções neste setup, Spec 27 §17.6).
+- Os componentes `.vue` e o composable `usarModalAcessivel` não têm teste automatizado (sem ambiente de DOM); os testes cobrem a lógica pura.
+
+**Riscos.** Senha provisória `senha123` até o primeiro acesso (nunca exibida). Edição manual no Console fora do protocolo diverge o contador de gestores (relatado pelo bootstrap). Ordenar por coluna omite documentos sem o campo.
+
+**Produção:** pendente (publicação na ordem de `docs/guias/gestao-usuarios-operacao.md`, bootstrap, IAM, regressão manual e remapeamento dos 2 usuários reais pelo módulo). **Spec de senha automática e e-mail de boas-vindas:** posterior.
+
+---
+
+## 19. Revisão de layout e regras (2026-12-30) — normativa
+
+Esta seção registra decisões do responsável tomadas depois da execução da §18. Ela basta, junto com as seções anteriores, para reimplementar o módulo do zero. Onde divergir do texto anterior desta spec, vale esta seção. Tudo usa tokens de `src/componentes/tokens.css` e componentes de `src/componentes/`; nenhuma dependência nova.
+
+### 19.1 Princípio de consistência
+
+Criação e edição de usuário seguem o mesmo padrão de **Novo arquivo**, **Editar arquivo** e **Nova solicitação**: página própria, cabeçalho com a seta ← do `CabecalhoPagina` (aparece sozinha em rota interna de módulo), sem botão "Voltar" e sem modal de formulário. A mesma ação tem a mesma aparência e o mesmo lugar em todos os módulos.
+
+### 19.2 Rotas
+
+| Rota | Nome | Componente | Guard |
+|---|---|---|---|
+| `/usuarios` | `usuarios` | `PaginaUsuarios.vue` | `requerAlgumaCapability: [usuarios_ver, usuarios_gerenciar]` |
+| `/usuarios/novo` | `usuario-novo` | `PaginaUsuarioForm.vue` | `requerCapability: usuarios_gerenciar` |
+| `/usuarios/:id/editar` | `usuario-editar` | `PaginaUsuarioForm.vue` (mesmo componente; modo pela presença de `:id`) | `requerCapability: usuarios_gerenciar` |
+
+- As rotas novas ficam no mapa rota → módulo como `MODULO.USUARIOS` (a barra destaca Usuários) e **não** são rotas iniciais de módulo (por isso a seta ← aparece).
+- Analytics: `TELAS.USUARIO_NOVO = 'usuario_novo'`, `TELAS.USUARIO_EDITAR = 'usuario_editar'`; `PARAMS_ERRO_FORMULARIO` com as mesmas chaves e valores.
+- A rota `/usuarios/novo` é declarada antes de `/usuarios/:id/editar`.
+- O id do usuário vai na URL (é o UID, não é dado pessoal). Nenhum outro dado do cadastro vai para URL, `localStorage` ou analytics.
+
+### 19.3 Página de lista (`/usuarios`)
+
+**Cabeçalho.** Título "Usuários", subtítulo fixo **"Todos os setores que você atua"**. Ação "Novo usuário" (`BaseBotao` primário) só para `usuarios_gerenciar`; navega para `usuario-novo`.
+
+**Ordem dos blocos.**
+1. `EstadoCarregando` ("Carregando usuários...") só até a primeira resposta.
+2. Depois disso, sempre: componente de busca (§19.4), oculto apenas em erro de sessão.
+3. Abaixo da busca, um dos três: `MensagemFeedback` de erro com "Tentar novamente" (exceto erro de sessão); `EstadoVazio` "Nenhum usuário encontrado" com descrição "Nenhum usuário corresponde à pesquisa." quando há busca ativa, ou "Não há usuários na sua abrangência." sem busca; ou a tabela.
+4. A busca nunca some por causa de erro ou lista vazia, para o usuário poder corrigir a pesquisa.
+
+**Tabela** (`TabelaUsuarios.vue`). Colunas Nome | Cargo | Situação | Ações (a última só para gestor).
+- **Situação**: chip "Ativo" (`--cor-sucesso` sobre `--cor-sucesso-fundo`) ou "Inativo" (`--status-cancelada` sobre `--status-cancelada-fundo`), raio 999px, `--fonte-tamanho-sm`, peso 600. Cabeçalho e célula **centralizados** (≥ 600px).
+- **Ações**: cabeçalho e célula **centralizados**. Botão de ícone `IconeEditarUsuario` (ficha com lápis, SVG local fornecido pelo responsável), 20px, alvo mínimo 44×44, cor `--cor-primaria`, hover `--cor-primaria-clara`, `aria-label="Editar {nome}"`. Emite `editar(id)`; a página navega para `usuario-editar`. Não existe mais "Ver detalhes" nem modal de detalhes.
+- Ordenação por coluna e layout empilhado abaixo de 600px seguem a §18.
+
+**Total.** Abaixo da tabela, texto `--fonte-tamanho-sm`, `--cor-texto-suave`, `aria-live="polite"`: **"{x} de {y} usuários"** ("usuário" no singular quando y = 1).
+- `y` = `total` devolvido pelo servidor (§19.5), já considerando a busca.
+- `x` = quantos usuários foram exibidos até o fim da página atual = `(página − 1) × 15 + itens da página`. Página = profundidade da pilha de cursores. 15 itens por página.
+- Se o servidor não devolver `total` (versão antiga), usar a quantidade de itens da página.
+
+**Paginação.** "Anterior" e "Próxima" (`BaseBotao` secundário) **só são renderizadas quando existe a página correspondente** (pilha de cursores com mais de um item; `proximo_cursor` não nulo). Sem nenhuma das duas, o `<nav>` não é renderizado. Com só uma, "Anterior" fica à esquerda e "Próxima" à direita. Desabilitadas enquanto carrega.
+
+### 19.4 Componente de busca (`BuscaUsuarios.vue`)
+
+Um único controle visual, em linha, acima da tabela: **seletor de campo | texto livre | botão lupa**, dividindo a mesma borda (`--cor-borda`, `--raio-md`, `--sombra-card`, fundo `--cor-superficie`; borda `--cor-primaria` em `:focus-within`). `form role="search"` com `aria-label="Pesquisar usuários"`. Altura 48px.
+
+**Seletor de campo** (não usar `<select>` nativo; o menu nativo não aceita estilo):
+- Botão gatilho com o rótulo do campo atual e `IconeSetaBaixo` (chevron, 18px) à direita; largura mínima 7.5rem (6.5rem abaixo de 600px); fundo `--cor-fundo`, peso 600; separado do texto por borda à direita. Hover e aberto: fundo `--cor-primaria-clara`, texto e chevron `--cor-primaria`; o chevron gira 180° (`transform`, `--dur-2`).
+- `aria-haspopup="listbox"`, `aria-expanded`, `aria-controls`, `aria-label="Pesquisar por: {campo}"`.
+- Menu suspenso `role="listbox"` abaixo do gatilho (`--espaco-xs` de distância), largura mínima 15rem, fundo `--cor-superficie`, borda, `--raio-md`, `--sombra-card`, padding `--espaco-xs`, transição `fade-slide-up`.
+- Opções (`role="option"`, `aria-selected`), altura mínima 44px, `--raio-sm`: **Nome** ("Nome completo do usuário") e **Cargo** ("Cargo ou função"), rótulo em peso 600 e descrição em `--fonte-tamanho-sm` `--cor-texto-suave`. Opção ativa por teclado ou mouse: fundo `--cor-fundo`. Selecionada: fundo `--cor-primaria-clara`, texto `--cor-primaria` e ✓ à direita.
+- Teclado: ↓/↑ no gatilho abrem; no menu ↓/↑ circulam, Home/End vão ao extremo, Enter/Espaço escolhem, Escape fecha e devolve o foco ao gatilho, Tab fecha. Clique fora fecha. Ao abrir, o foco vai para a lista com a opção atual ativa (`aria-activedescendant`).
+- Padrão: Nome.
+
+**Texto livre.** `type="search"`, `maxlength=80`, `enterkeyhint="search"`, sem autocomplete, placeholder "Pesquisar por {campo em minúsculas}". **Nunca é desabilitado durante o carregamento** (a busca roda enquanto o usuário digita; desabilitar tiraria o foco).
+
+**Botão lupa.** `IconePesquisa` 20px, `aria-label="Pesquisar"`, `type="submit"`, 48px de largura mínima, inserido com margem `--espaco-xs` dentro da barra. **Estilo secundário** (igual a `BaseBotao` secundário: fundo `--cor-superficie`, ícone `--cor-primaria`, borda `--cor-borda`, hover borda `--cor-primaria`), porque a busca é automática e a lupa não é CTA.
+
+**Comportamento.**
+- Busca automática 400 ms depois da última tecla; Enter ou lupa buscam na hora (cancelando o atraso).
+- Trocar o campo com texto preenchido refaz a busca imediatamente; com texto vazio, só troca o campo.
+- Não reenviar a busca se campo e texto (aparado) forem iguais aos da última enviada.
+- Texto vazio = listagem sem filtro.
+- Toda nova busca volta para a primeira página (pilha de cursores reiniciada) e mantém a ordenação escolhida.
+- Respostas fora de ordem são descartadas (contador de requisição do composable).
+- O composable `usarListaUsuarios` expõe `busca`, `total`, `pagina`, `exibidosAteAgora`, `filtrando` e `buscar({ campo, texto })`; ao trocar de operador, a busca volta ao padrão e o total a 0.
+
+### 19.5 Busca e total no servidor
+
+Contrato em Spec 27 §17.5 (`usuariosListar`). Resumo para a UI:
+- Entrada opcional `busca_campo` (`nome_completo` | `cargo`) e `busca_texto`; o repositório só envia os dois quando o texto aparado não é vazio.
+- Correspondência "contém", sem diferenciar maiúsculas, minúsculas nem acentos.
+- Saída ganha `total`. Paginação por cursor e ordenação inalteradas.
+- A busca nunca é feita só sobre a página carregada no cliente: o servidor filtra todo o escopo autorizado (§5.2 e stop condition 9 continuam valendo).
+
+### 19.6 Página de formulário (`PaginaUsuarioForm.vue`)
+
+**Cabeçalho.** "Novo usuário" ou "Editar usuário"; na edição, subtítulo = nome do usuário. Seta ← padrão.
+
+**Estrutura.** `ContainerPagina` → `CabecalhoPagina` → transição entre estados (`opacity` + `translateY(--motion-y)`, `--dur-2`) → `BaseCard` com o formulário. Estados: carregando ("Carregando usuário..."; na edição já nasce carregando para evitar o flash vazio → preenchido), indisponível (escopo negado: `MensagemFeedback` info "Detalhes indisponíveis para sua abrangência."), erro de carga com "Tentar novamente", formulário.
+
+**Ordem dentro do card.**
+1. (Edição) Resumo do usuário (§19.7).
+2. Textos de apoio: "Você não pode desativar a própria conta." (própria conta) ou "Salve as alterações antes de mudar a situação." (edição com alterações); na criação, "A conta terá acesso provisório e exigirá a troca da senha no primeiro acesso."
+3. Alertas operacionais (operação pendente, falha, resultado incerto com "Consultar estado" e "Tentar concluir", "Recarregar dados" em conflito).
+4. Campos (§19.9) e, na criação, setores (§19.8).
+5. Seção "Permissões": chips de preset (só criação) e painel de capabilities (sem mudança).
+6. `MensagemFeedback` de sucesso.
+7. Ações em `.acoes-responsivas`, no fim do card. Criação: "Criar usuário". Edição: "Desativar usuário" (destrutivo) ou "Reativar usuário" (secundário) e "Salvar alterações" (primário, desabilitado sem alterações). Desativar/reativar ficam desabilitados com alterações pendentes; desativar também na própria conta.
+
+**Conclusão.** Após sucesso confirmado pelo servidor: mostrar a mensagem de sucesso (`MENSAGENS_DE_SUCESSO`), bloquear as ações, deixar de considerar o formulário sujo e voltar para `/usuarios` após 600 ms (mesmo padrão do formulário de arquivo). A lista recarrega ao montar.
+
+**Saída e sessão.** Proteção de formulário sujo pelo guard de rota (`registrarGuardaFormulario`), igual às outras páginas; não há mais confirmação própria de "Descartar alterações". Perda de sessão ou troca de operador: limpar estado e ir para `/usuarios` (o guard leva ao login se for o caso). Mudar o `:id` com a página aberta recarrega. Ao desmontar: cancelar o temporizador e invalidar respostas pendentes.
+
+### 19.7 Resumo do usuário na edição (`ResumoUsuario.vue`)
+
+- **Linha 1, duas colunas (≥ 600px; empilhadas abaixo):** Identificador (UID, quebra em qualquer ponto) | Situação (mesma chip da tabela).
+- **Linha 2:** título "Setores" e os setores **por extenso** (nome, nunca o id) em grade de **no máximo 3 colunas** (≥ 600px; uma coluna abaixo).
+- Se o usuário tiver **mais de 3 setores**, mostrar os 2 primeiros e, na terceira coluna, o botão de texto sublinhado **"ver outros X setores"** (X = total − 2, cor `--cor-primaria`, peso 600). O botão abre uma `ModalFormulario` "Setores do usuário" com todos os setores, um abaixo do outro.
+- Rótulos em `--fonte-tamanho-sm`, peso 600, `--cor-texto-suave`. Setores continuam somente leitura.
+
+### 19.8 Setores na criação (`SeletorSetores.vue`): autocomplete múltiplo
+
+Substitui a lista de checkboxes; precisa continuar limpo com 20+ setores.
+- Label "Setores *". Caixa com aparência de input (min 44px, `--raio-md`, borda `--cor-borda`, `--cor-primaria` em foco/aberta, `--cor-erro` com erro) contendo os **selecionados como chips** e, no fim, o campo de texto de filtro ("Buscar setor" quando não há seleção). A caixa quebra linha e rola a partir de 8.5rem de altura.
+- Chip: fundo `--cor-primaria-clara`, texto e borda `--cor-primaria`, raio 999px, `--fonte-tamanho-sm`, peso 600, texto com reticências; botão "×" (24×24, `aria-label="Remover {setor}"`).
+- Lista suspensa ao focar/digitar, abaixo da caixa (fundo superfície, borda, `--raio-md`, `--sombra-card`, até 14rem com rolagem). Topo da lista: **"Selecionar todos"** e **"Desmarcar todos"** (texto `--cor-primaria`, peso 600; desabilitados quando não há o que fazer). Com filtro ativo, "Selecionar todos" adiciona só os setores filtrados.
+- Opções de 44px com ✓ quando selecionada (`aria-selected`, peso 600); hover ou opção ativa com `--cor-primaria-clara`. Clicar alterna sem fechar a lista. Filtro sem acento e sem diferenciar maiúsculas. Mensagens "Nenhum setor encontrado" / "Nenhum setor disponível".
+- Acessibilidade: input `role="combobox"`, `aria-expanded`, `aria-controls`, `aria-activedescendant`, `aria-autocomplete="list"`, `aria-required`, `aria-invalid` e `aria-describedby` do erro; lista `role="listbox"` `aria-multiselectable="true"`.
+- Teclado: ↓/↑ navegam (abrindo se fechada), Enter alterna a opção ativa, Escape fecha, Backspace com filtro vazio remove o último chip. Clique fora ou foco saindo do componente fecha e limpa o filtro.
+- Emite `tocar` ao fechar ou alterar a seleção (dispara a validação do campo).
+
+### 19.9 Campos obrigatórios, validação em tempo real e máscara
+
+- Todos os campos são obrigatórios: Nome completo, E-mail, Celular, Comum congregação, Cargo e (criação) Setores. A label mostra **"*"** em `--cor-erro`, com `aria-hidden`; o campo recebe `aria-required="true"` e `aria-invalid` quando há erro.
+- **Tempo real:** o erro de um campo aparece a partir do primeiro *blur* dele (ou da primeira alteração de setores) e depois acompanha a digitação, sem esperar o clique em salvar. Ao clicar em "Criar usuário" ou "Salvar alterações", todos os campos passam a mostrar seus erros; com erro, a confirmação não abre.
+- Regras (front): nome 2–120 caracteres; e-mail na máscara simples `^[^\s@]+@[^\s@]+\.[^\s@]+$`; celular com **10 ou 11 dígitos** (DDD + número); comum até 120 e cargo até 80, ambos não vazios; pelo menos um setor. O servidor continua aceitando 8–15 dígitos no celular (Spec 27), por isso a regra do front é mais estrita, não divergente.
+- Na edição, só os campos alterados são validados (como o servidor), para não obrigar a corrigir um campo legado que ninguém alterou.
+- **Máscara do celular** aplicada enquanto digita: só dígitos, no máximo 11; formatos `(DD`, `(DD) N…`, `(DD) NNNN-NNNN` (10 dígitos) e `(DD) NNNNN-NNNN` (11). Placeholder "(11) 91234-5678", `type="tel"`, `inputmode="numeric"`. Na edição, o valor salvo é exibido mascarado quando tem até 11 dígitos. Comparar alterações de celular **só pelos dígitos** (a máscara não conta como alteração). O valor enviado é o texto mascarado; o servidor aceita parênteses, espaço e hífen.
+- `BaseInput` ganhou: `obrigatorio` (asterisco + `aria-required`), `inputmode`, evento `blur`, e reaplica no DOM o valor do modelo depois da máscara (quando a máscara devolve o mesmo valor, o Vue não reescreveria o input).
+
+### 19.10 Confirmação de criação
+
+`ModalConfirmacao` "Criar usuário", mensagem "Confirme os dados do novo usuário.", botão "Criar usuário".
+- **Não exibe permissões nem alertas** (nenhum aviso de gestão de usuários, Biblioteca global ou "nenhuma permissão" nesta confirmação). Isso substitui o item 8 da §7 e o trecho de "confirmação reforçada" da §8 para a criação.
+- Bloco de dados: fundo `--cor-fundo`, borda `--cor-borda`, `--raio-md`, padding `--espaco-md`; lista de definição em grade (1 coluna; 2 colunas a partir de 600px). Cada item: rótulo `--fonte-tamanho-sm` `--cor-texto-suave` e valor em peso 600 `--cor-texto`, com quebra em qualquer ponto.
+- Ordem e largura: Nome completo (linha inteira), E-mail (linha inteira), Celular | Cargo (lado a lado), Comum congregação (linha inteira), Setores (linha inteira; título "Setor" quando é só um) como chips `--cor-primaria-clara` / `--cor-primaria`, raio 999px.
+
+### 19.11 Confirmação de edição
+
+`ModalConfirmacao` "Salvar alterações", mensagem "Confirme as alterações de {nome}.", botão "Salvar". Mesmo bloco visual da §19.10:
+- Um item por campo cadastral **alterado**, na ordem Nome completo, E-mail, Celular, Cargo, Comum congregação, cada um em linha inteira: valor anterior (peso normal, `--cor-texto-suave`, riscado; "—" se vazio) → valor novo (peso 600). Texto oculto "Antes:"/"Depois:" para leitor de tela. Celular exibido com máscara.
+- "Permissões ativadas": chips `--cor-sucesso` sobre `--cor-sucesso-fundo`. "Permissões desativadas": chips `--status-cancelada` sobre `--status-cancelada-fundo`. Só aparecem se houver.
+- Avisos (novo login em todos os dispositivos, novo e-mail sem verificação, concessão de gestão de usuários ou de Biblioteca global): **um único** `MensagemFeedback` tipo alerta com lista; os de impacto administrativo primeiro. Sem negrito e sem vários blocos vermelhos.
+
+### 19.12 Outras confirmações (textos)
+
+- **Desativar usuário** (destrutiva): "{nome} perderá o acesso ao portal: será desconectado e não conseguirá entrar até ser reativado. A conta não é excluída e o histórico é preservado."
+- **Reativar usuário:** "{nome} voltará a ter acesso. A senha não é redefinida e o usuário precisará entrar novamente."
+- **Substituir permissões** (troca de preset com ajuste manual) e **Recarregar dados** (conflito com formulário sujo): sem mudança.
+
+### 19.13 Solicitações com fila e próprias ao mesmo tempo
+
+Correção de navegação fora do módulo Usuários, registrada aqui por ter sido decidida junto.
+- Quem tem `solicitacoes_ver_setor` **e** `solicitacoes_ver_proprias` precisa alcançar as duas telas pela interface.
+- A troca entre as duas telas é o `BotaoAlternarVisao` no slot `acoes` do `CabecalhoPagina` (à direita do título), **só com ícone** (Lucide `chevrons-down-up-offset`, `IconeAlternarVisao`, 22px; um texto curto "Fila"/"Minhas" foi testado e descartado). Visual de ícone, não de botão: `--cor-primaria`, sem borda nem fundo, fundo circular `--cor-primaria-clara` só no hover, alvo de 44×44. Nome acessível e `title`: "Ir para Minhas solicitações" na Fila e "Ir para Fila de solicitações" em Minhas. No desktop fica à esquerda do "Nova solicitação"; no celular fica sozinho no cabeçalho.
+- **Minhas solicitações** tem o subtítulo "Setor ativo: {nome do setor ativo}", como a Fila e a Biblioteca mostram o setor ativo no subtítulo.
+- Em **Minhas solicitações**, "Nova solicitação" (primário, se houver `solicitacoes_criar`) continua no slot de ações, à direita.
+- **CTA principal centralizado no `BotaoCriar`** (decisão de 2026-12-30): cada tela tem um único CTA de criação ("Novo usuário", "Nova solicitação", "Novo arquivo"), declarado no slot `acoes` do `CabecalhoPagina`, e a mesma ação não se repete na tela. O botão "Nova solicitação" do estado vazio de Minhas solicitações foi removido.
+  - A partir de 600px: `BaseBotao` primário com "+" (Lucide `plus`, `IconeMais`, 20px) e o rótulo completo, no cabeçalho.
+  - Abaixo de 600px: **botão flutuante** em pílula, altura 56px, "+" de 24px e rótulo curto (**"Novo"**/**"Nova"**, prop `rotuloCurto`) em `--fonte-tamanho-lg`. `position: fixed` no canto inferior direito, `--espaco-md` da borda e acima da `BarraInferior` (`bottom: 60px + safe-area + --espaco-md`), `z-index` 40 (abaixo da barra, 50, e das modais, 100), sombra `--sombra-flutuante` (token novo, `0 2px 6px rgba(28,36,48,.2)`).
+  - Nome acessível e `title`: sempre o rótulo completo, que contém o texto visível (WCAG 2.5.3).
+  - Enquanto montado, o componente põe `com-botao-flutuante` no `<body>`, que aumenta o `padding-bottom` da página (84px + 56px + `--espaco-md`) para o botão não cobrir o último item; a classe sai ao desmontar.
+- `CabecalhoPagina` alinha título e ações pelo centro vertical.
+- `FiltrosSolicitacoes` (Fila e Minhas): abaixo de 600px, os chips de status ficam numa única linha com rolagem horizontal; a faixa vai até as bordas da tela e o chip cortado indica que há mais opções. Barra de rolagem oculta.
+- `CabecalhoPagina` quebra linha quando título e ações não cabem lado a lado (área do título com base de 10rem): as ações descem para baixo do título em vez de espremer ou cortar o título, com a largura natural. O título nunca é cortado.
+- Analytics: `solicitacoes_alternar_visao` com `destino` = `fila` | `proprias`.
+- Com só uma das capabilities, nenhum desses botões aparece.
+- Na **home**, para quem tem as duas, o card único "Solicitações" vira dois cards no mesmo padrão: "Fila de solicitações" ("Acompanhe e trate solicitações do setor.") e "Minhas solicitações" ("Abra e acompanhe as solicitações que você criou."), com eventos `ACOES.INICIO_ABRIR_FILA` e `ACOES.INICIO_ABRIR_MINHAS_SOLICITACOES`. Com uma só, mantém o card único.
+- A **barra inferior** mantém um único item Solicitações e continua priorizando a fila (`destinoDoModulo`).
+- Função pura `atalhosDeSolicitacoes({ podeVerFila, podeVerProprias })` em `usarNavegacaoModulos.js` devolve as rotas na ordem fila, próprias; testada em `tests/unit/navegacaoModulos.test.js`.
+
+### 19.14 Ícones e design system
+
+- Ícones locais em `src/componentes/icones/`, no padrão de `IconeBase` (SVG 24×24, `stroke="currentColor"`, `aria-hidden`): `IconeEditarUsuario` (fornecido pelo responsável), `IconePesquisa` (lupa), `IconeSetaBaixo` (chevron, Lucide `chevron-down`).
+- `MASTER.md` registra os ícones, as props novas do `BaseInput` e as regras "criação/edição são páginas" e "obrigatórios com * e validação em tempo real".
+- Nenhum token novo. O branco do ícone de botão primário não é mais usado na busca.
+
+### 19.15 Testes desta revisão
+
+- Unitários: `formatarCelular` (máscara e limite de 11 dígitos), regra de 10–11 dígitos, celular mascarado não conta como alteração (`tests/unit/usuariosCasoDeUso.test.js`); `atalhosDeSolicitacoes`, rotas `usuario-novo`/`usuario-editar` no módulo Usuários e prioridade da fila (`tests/unit/navegacaoModulos.test.js`).
+- Integração (`tests/integracao/usuarios.test.js`): total sem busca, busca por nome com acento e caixa diferentes, busca por cargo, texto só com espaços, paginação com busca e total estável, busca inválida, texto longo e cursor inexistente. **Não executados** nesta revisão por falta de Java no host; rodar no container.
+- Pendente no navegador: menu do seletor de busca, autocomplete de setores, validação em tempo real, resumo com "ver outros X setores", confirmações, atalhos de solicitações e telas de 375px. Os cenários de `docs/regressao/usuarios.md` que citam modal de detalhes/criação estão desatualizados.
+
+### 19.16 Analytics do módulo (2026-12-30)
+
+Mesmo padrão do resto do app: `dispararEvento(nome, parametros)` de `src/servicos/firebase/analytics.js`, nomes em `ACOES`/`ERROS` e valores em `PARAMS_*` de `src/enums/eventosAnalytics.js`. Só envia em `VITE_APP_MODE=producao`. Lista completa, parâmetros e relatórios em `docs/guias/analytics-eventos.md` (§4.7, §5 e §6.3.1).
+- **Privacidade:** nenhum evento leva nome, e-mail, celular, setores, UID, id de operação ou texto de busca. Parâmetros permitidos: `campo`, `direcao`, `preset`, `acao`, `alteracao`, `formulario`, `motivo`, `operacao`, `codigo`.
+- **Telas:** `acesso_tela` com `usuarios`, `usuario_novo`, `usuario_editar` (automático pelo guard).
+- **Lista:** `usuarios_novo`, `usuarios_editar`, `usuarios_ordenar` (`campo`, `direcao`), `usuarios_buscar` (`campo`, só com texto), `usuarios_paginar` (`direcao`).
+- **Formulário:** `usuarios_aplicar_preset` (`preset`), `usuarios_ver_setores`, `usuarios_abrir_confirmacao` (`acao` = criar, salvar, desativar, reativar; não dispara nas confirmações de preset e recarga), `usuarios_acompanhar_operacao` (`acao` = consultar, concluir).
+- **Sucesso confirmado pelo servidor:** `usuarios_criar` (`preset` = chip selecionada), `usuarios_salvar_edicao` (`alteracao` = `cadastro` ou `acesso`, este quando muda e-mail ou permissões), `usuarios_alterar_situacao` (`acao`).
+- **Erros:**
+  - `erro_formulario` com `formulario` = `usuario_novo`/`usuario_editar`. Usa `motivo = validacao` ao tentar criar ou salvar com erro; a validação em tempo real não dispara. Usa `motivo = integracao` com `codigo` quando o servidor recusa ou não confirma.
+  - `erro_integracao_firebase` com `operacao` = `listar_usuarios`, `carregar_usuario`, `carregar_setores_usuario` ou `alterar_situacao_usuario`, mais `codigo`.
+  - `codigo` é o código estável do servidor (`details.codigo`) ou, sem ele, a categoria do erro (ex.: `incerto`). Resultados `ocupado` e `obsoleto` não geram evento.
+- `usarOperacaoUsuario` devolve `codigo` junto com `categoria` nas falhas, para alimentar esse parâmetro.
+

@@ -10,11 +10,7 @@ import {
   listarAuditoria,
 } from '@/servicos/repositorios/repositorioSolicitacoes'
 import { baixarArquivo } from '@/servicos/infraestrutura_arquivos'
-import {
-  ACAO_AUDITORIA,
-  ROTULOS_ACAO_AUDITORIA,
-  rotuloAcaoAuditoria,
-} from '@/enums/acoesAuditoria'
+import { ACAO_AUDITORIA, ROTULOS_ACAO_AUDITORIA, rotuloAcaoAuditoria } from '@/enums/acoesAuditoria'
 
 // Tipos oficiais de solicitação (contrato do MVP).
 export const TIPOS_SOLICITACAO = [

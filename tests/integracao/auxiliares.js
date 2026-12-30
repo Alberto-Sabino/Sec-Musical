@@ -8,7 +8,7 @@ const { getAuth } = exigirDeFunctions('firebase-admin/auth')
 const { getFirestore, FieldValue } = exigirDeFunctions('firebase-admin/firestore')
 
 export const PROJETO = 'sec-musical-mvp'
-export const SENHA_DE_TESTE = 'senha-de-teste-1'
+const SENHA_DE_TESTE = 'senha-de-teste-1'
 
 initializeApp({ projectId: PROJETO })
 
@@ -23,7 +23,7 @@ export const capabilitiesCom = (ativas = []) =>
 export const esperar = (milissegundos) =>
   new Promise((resolver) => setTimeout(resolver, milissegundos))
 
-export const ID_OPERACAO_BASE = '0b9c3e0e-6a47-4c7e-9b2d-1f6d2d4c8a'
+const ID_OPERACAO_BASE = '0b9c3e0e-6a47-4c7e-9b2d-1f6d2d4c8a'
 
 let contadorDeOperacoes = 10
 
@@ -71,6 +71,7 @@ export async function semearGovernanca(total) {
 export async function criarUsuarioDeTeste({
   email,
   nome = email,
+  cargo = 'Cargo',
   setores,
   capabilities = capabilitiesCom(),
   ativo = true,
@@ -82,7 +83,7 @@ export async function criarUsuarioDeTeste({
     email,
     celular: '12999990000',
     comum_congregacao: 'Sede',
-    cargo: 'Cargo',
+    cargo,
     ativo,
     ids_setor: setores,
     capabilities,

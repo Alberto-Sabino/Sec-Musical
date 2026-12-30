@@ -5,12 +5,14 @@
       class="modal"
       role="dialog"
       aria-modal="true"
+      :aria-labelledby="idTitulo"
       @click.self="$emit('cancelar')"
     >
       <Transition name="modal-pop" appear>
-        <div ref="caixa" class="modal__caixa" tabindex="-1" :aria-label="titulo">
-          <h2 class="modal__titulo">{{ titulo }}</h2>
+        <div ref="caixa" class="modal__caixa" tabindex="-1">
+          <h2 :id="idTitulo" class="modal__titulo">{{ titulo }}</h2>
           <p v-if="mensagem" class="modal__mensagem">{{ mensagem }}</p>
+          <slot />
           <div class="modal__acoes acoes-responsivas">
             <BaseBotao variante="secundario" @click="$emit('cancelar')">
               {{ rotuloCancelar }}
@@ -30,7 +32,7 @@
 </template>
 
 <script setup>
-import { ref, toRef } from 'vue'
+import { ref, toRef, useId } from 'vue'
 import BaseBotao from './BaseBotao.vue'
 import { usarModalAcessivel } from '@/composables/usarModalAcessivel'
 
@@ -46,6 +48,7 @@ const props = defineProps({
 const emit = defineEmits(['confirmar', 'cancelar'])
 
 const caixa = ref(null)
+const idTitulo = useId()
 usarModalAcessivel(toRef(props, 'aberto'), caixa, () => emit('cancelar'))
 </script>
 

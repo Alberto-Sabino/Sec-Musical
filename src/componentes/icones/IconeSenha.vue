@@ -1,4 +1,4 @@
-<!-- Ícone local (Lucide "library", ISC). SVG estático, sem dependência de runtime. -->
+<!-- Ícone local (Lucide "key", ISC). SVG estático, sem dependência de runtime. -->
 <template>
   <svg
     xmlns="http://www.w3.org/2000/svg"

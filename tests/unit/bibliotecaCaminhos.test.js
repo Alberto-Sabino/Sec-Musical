@@ -9,7 +9,12 @@ import {
 
 test('montarIdNuvem usa nivel_1 para público e nivel_2 para privado', () => {
   assert.equal(
-    montarIdNuvem({ idSetor: 'cachoeira', arquivoPrivado: false, idArquivo: 'a1', extensao: 'pdf' }),
+    montarIdNuvem({
+      idSetor: 'cachoeira',
+      arquivoPrivado: false,
+      idArquivo: 'a1',
+      extensao: 'pdf',
+    }),
     'biblioteca/cachoeira/nivel_1/a1.pdf',
   )
   assert.equal(
@@ -31,7 +36,13 @@ test('montarIdNuvem usa biblioteca_global para escopo global (Spec 18)', () => {
 
 test('montarIdNuvem com escopo setor (ou ausente) usa o caminho por setor', () => {
   assert.equal(
-    montarIdNuvem({ escopo: 'setor', idSetor: 's', arquivoPrivado: false, idArquivo: 'a', extensao: 'pdf' }),
+    montarIdNuvem({
+      escopo: 'setor',
+      idSetor: 's',
+      arquivoPrivado: false,
+      idArquivo: 'a',
+      extensao: 'pdf',
+    }),
     'biblioteca/s/nivel_1/a.pdf',
   )
   // Ausência de escopo = legado = setor.

@@ -71,7 +71,7 @@ const destinos = SETORES_DESTINO.length
   : TODOS_SETORES.filter((s) => s !== SETOR_ORIGEM)
 
 // Credenciais do seed para autenticar no emulador (storage.rules exigem auth).
-const SEED_EMAIL = process.env.SEED_EMAIL || 'alberto@exemplo.com'
+const SEED_EMAIL = process.env.SEED_EMAIL || 'preset-master@exemplo.com'
 const SEED_SENHA = process.env.SEED_SENHA || 'senha123'
 
 // MIME por extensão — as storage.rules aceitam apenas PDF/XLSX no create.
@@ -95,7 +95,10 @@ function extensaoDoArquivo(dados) {
   if (dados.extensao_arquivo) {
     return String(dados.extensao_arquivo).toLowerCase()
   }
-  const nome = String(dados.id_nuvem || '').split('/').pop() || ''
+  const nome =
+    String(dados.id_nuvem || '')
+      .split('/')
+      .pop() || ''
   const ponto = nome.lastIndexOf('.')
   return ponto >= 0 ? nome.slice(ponto + 1).toLowerCase() : 'pdf'
 }
@@ -232,7 +235,9 @@ async function main() {
 
   await testEnv.cleanup()
 
-  console.log(`Concluído. Total clonado: ${totalClonados} arquivo(s) em ${destinos.length} setor(es).`)
+  console.log(
+    `Concluído. Total clonado: ${totalClonados} arquivo(s) em ${destinos.length} setor(es).`,
+  )
   process.exit(0)
 }
 

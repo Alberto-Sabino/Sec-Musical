@@ -23,7 +23,7 @@ Isso significa:
 - upload e download acontecem pela aplicação;
 - regras do Firebase fazem parte da proteção real do sistema;
 - Firestore e Storage não são detalhes de infraestrutura, mas parte central da arquitetura;
-- Cloud Functions só entram por necessidade real e aprovada; hoje existem a sincronização de claims e o envio de notificações (documento técnico mestre §8).
+- Cloud Functions só entram por necessidade real e aprovada; hoje existem a sincronização de claims, o envio de notificações e as callables de gestão de usuários (documento técnico mestre §8).
 
 ## Organização sugerida do projeto
 - `src/app`
@@ -32,6 +32,8 @@ Isso significa:
 - `src/modulos/biblioteca`
 - `src/modulos/solicitacoes`
 - `src/modulos/admin`
+- `src/modulos/usuarios`
+- `src/enums` (fontes únicas: capabilities, presets, claims)
 - `src/componentes`
 - `src/composables`
 - `src/servicos/firebase`
@@ -39,7 +41,9 @@ Isso significa:
 - `src/servicos/casos_de_uso`
 - `src/router`
 - `public` (arquivos estáticos servidos na raiz, como o Service Worker do FCM)
-- `functions` (pacote isolado das Cloud Functions; não importa de `src/`)
+- `functions` (pacote isolado das Cloud Functions; não importa de `src/`); `functions/usuarios` concentra a gestão de usuários
+- `scripts` (seed do emulador e utilitários)
+- `tests` (`unit`, `regras`, `integracao`)
 
 ## Separação de responsabilidades
 ### Interface
@@ -85,7 +89,12 @@ Responsável por:
 - centralizar consultas por entidade em repositórios;
 - evitar abstrações genéricas cedo demais;
 - evitar “framework interno” dentro do projeto;
-- estruturar por domínio real, não por categorias excessivamente abstratas.
+- estruturar por domínio real, não por categorias excessivamente abstratas;
+- código autoexplicativo: nomes claros, bem indentado, sem comentários desnecessários; comentário só para o porquê não óbvio;
+- sem overengineering (YAGNI): nada de abstração, opção ou camada sem uso real hoje;
+- regras de escopo e autorização no servidor ficam em um único ponto (`functions/usuarios/escopo.js`); a UI nunca é a barreira;
+- toda tela com dados trata carregando, erro e vazio; quando a sessão termina, a tela sai da rota (login) em vez de ficar em branco;
+- chamadas a callables no cliente têm timeout explícito (`repositorioUsuarios.js`: `TEMPO_LIMITE_MS`).
 
 ## Decisões contra overengineering
 Não criar no início:
@@ -117,6 +126,7 @@ ativo) — é selecionado por `VITE_APP_MODE`, de forma central, sem bifurcaçã
 espalhada pela UI nem contrato diferente por ambiente.
 
 ### Proibição
+- o modo emulador nunca toca produção: sem chave real em desenvolvimento (valores fixos `emulador-local`) e sem gtag, FCM ou Analytics fora de `VITE_APP_MODE=producao`;
 - não espalhar seleção de ambiente dentro de componentes visuais;
 - não duplicar regra de negócio por causa da infraestrutura;
 - não variar o contrato de arquivos entre ambientes.

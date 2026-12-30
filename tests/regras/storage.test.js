@@ -22,7 +22,11 @@ const SETOR_A = 'setorA'
 const SETOR_B = 'setorB'
 
 // Caps por perfil (Spec 22 §2.2). Mantidos aqui explícitos para clareza do teste.
-const CAPS_ENCARREGADO = ['biblioteca_ler_publicos', 'solicitacoes_criar', 'solicitacoes_ver_proprias']
+const CAPS_ENCARREGADO = [
+  'biblioteca_ler_publicos',
+  'solicitacoes_criar',
+  'solicitacoes_ver_proprias',
+]
 const CAPS_ADMIN_SETOR = [
   'biblioteca_ler_publicos',
   'biblioteca_ler_privados',
@@ -97,7 +101,11 @@ function ctxSolicitante() {
   })
 }
 function ctxInativo() {
-  return contextoStorage(UID_INATIVO, { ativo: false, ids_setor: [SETOR_A], caps: CAPS_ADMIN_SETOR })
+  return contextoStorage(UID_INATIVO, {
+    ativo: false,
+    ids_setor: [SETOR_A],
+    caps: CAPS_ADMIN_SETOR,
+  })
 }
 function anonimo() {
   return testEnv.unauthenticatedContext().storage()
@@ -158,7 +166,9 @@ test('biblioteca: admin envia PDF no próprio setor dentro do limite (permitido)
 })
 
 test('biblioteca: admin envia XLSX no próprio setor (permitido)', async () => {
-  await assertSucceeds(enviar(ctxAdmin(), `biblioteca/${SETOR_A}/nivel_1/a2.xlsx`, 1 * MB, MIME_XLSX))
+  await assertSucceeds(
+    enviar(ctxAdmin(), `biblioteca/${SETOR_A}/nivel_1/a2.xlsx`, 1 * MB, MIME_XLSX),
+  )
 })
 
 test('biblioteca: usuário comum NÃO envia (bloqueado)', async () => {
@@ -229,7 +239,9 @@ test('global: usuário inativo NÃO lê global (bloqueado)', async () => {
 
 // ---- escrita ----
 test('global: admin_global envia PDF global dentro do limite (permitido)', async () => {
-  await assertSucceeds(enviar(ctxAdminGlobal(), `biblioteca_global/nivel_1/gw1.pdf`, 1 * MB, MIME_PDF))
+  await assertSucceeds(
+    enviar(ctxAdminGlobal(), `biblioteca_global/nivel_1/gw1.pdf`, 1 * MB, MIME_PDF),
+  )
 })
 
 test('global: admin_global envia XLSX global (permitido)', async () => {
@@ -253,11 +265,15 @@ test('global: usuário sem cap gerenciar_global NÃO escreve global (bloqueado)'
 })
 
 test('global: formato não aceito (imagem) é bloqueado', async () => {
-  await assertFails(enviar(ctxAdminGlobal(), `biblioteca_global/nivel_1/gw5.png`, 1000, 'image/png'))
+  await assertFails(
+    enviar(ctxAdminGlobal(), `biblioteca_global/nivel_1/gw5.png`, 1000, 'image/png'),
+  )
 })
 
 test('global: acima do teto de 50 MB é bloqueado', async () => {
-  await assertFails(enviar(ctxAdminGlobal(), `biblioteca_global/nivel_1/gw6.pdf`, 51 * MB, MIME_PDF))
+  await assertFails(
+    enviar(ctxAdminGlobal(), `biblioteca_global/nivel_1/gw6.pdf`, 51 * MB, MIME_PDF),
+  )
 })
 
 // ---- deleção ----
@@ -297,37 +313,67 @@ test('solicitacoes: admin NÃO lê a resposta (decisão: só o solicitante) (blo
 // ---- escrita: somente admin do setor ----
 test('solicitacoes: admin do setor envia PDF até 2 MB (permitido)', async () => {
   await assertSucceeds(
-    enviar(ctxAdmin(), `solicitacoes/${SETOR_A}/${UID_SOLICITANTE}/sol4/resposta.pdf`, 1 * MB, MIME_PDF),
+    enviar(
+      ctxAdmin(),
+      `solicitacoes/${SETOR_A}/${UID_SOLICITANTE}/sol4/resposta.pdf`,
+      1 * MB,
+      MIME_PDF,
+    ),
   )
 })
 
 test('solicitacoes: usuário comum NÃO envia resposta (bloqueado)', async () => {
   await assertFails(
-    enviar(ctxComum(), `solicitacoes/${SETOR_A}/${UID_SOLICITANTE}/sol5/resposta.pdf`, 1 * MB, MIME_PDF),
+    enviar(
+      ctxComum(),
+      `solicitacoes/${SETOR_A}/${UID_SOLICITANTE}/sol5/resposta.pdf`,
+      1 * MB,
+      MIME_PDF,
+    ),
   )
 })
 
 test('solicitacoes: admin NÃO envia em setor fora da claim (bloqueado)', async () => {
   await assertFails(
-    enviar(ctxAdmin(), `solicitacoes/${SETOR_B}/${UID_SOLICITANTE}/sol6/resposta.pdf`, 1 * MB, MIME_PDF),
+    enviar(
+      ctxAdmin(),
+      `solicitacoes/${SETOR_B}/${UID_SOLICITANTE}/sol6/resposta.pdf`,
+      1 * MB,
+      MIME_PDF,
+    ),
   )
 })
 
 test('solicitacoes: XLSX é bloqueado (só PDF)', async () => {
   await assertFails(
-    enviar(ctxAdmin(), `solicitacoes/${SETOR_A}/${UID_SOLICITANTE}/sol7/resposta.xlsx`, 1000, MIME_XLSX),
+    enviar(
+      ctxAdmin(),
+      `solicitacoes/${SETOR_A}/${UID_SOLICITANTE}/sol7/resposta.xlsx`,
+      1000,
+      MIME_XLSX,
+    ),
   )
 })
 
 test('solicitacoes: PDF acima de 2 MB é bloqueado', async () => {
   await assertFails(
-    enviar(ctxAdmin(), `solicitacoes/${SETOR_A}/${UID_SOLICITANTE}/sol8/resposta.pdf`, 3 * MB, MIME_PDF),
+    enviar(
+      ctxAdmin(),
+      `solicitacoes/${SETOR_A}/${UID_SOLICITANTE}/sol8/resposta.pdf`,
+      3 * MB,
+      MIME_PDF,
+    ),
   )
 })
 
 test('solicitacoes: não autenticado é bloqueado', async () => {
   await assertFails(
-    enviar(anonimo(), `solicitacoes/${SETOR_A}/${UID_SOLICITANTE}/sol9/resposta.pdf`, 1000, MIME_PDF),
+    enviar(
+      anonimo(),
+      `solicitacoes/${SETOR_A}/${UID_SOLICITANTE}/sol9/resposta.pdf`,
+      1000,
+      MIME_PDF,
+    ),
   )
 })
 
@@ -348,9 +394,7 @@ test('caminho não previsto é bloqueado por padrão', async () => {
 
 // C) MIME divergente com "extensão certa" no path: PDF de nome, imagem de conteúdo.
 test('anti-bypass: biblioteca path .pdf com contentType de imagem é bloqueado', async () => {
-  await assertFails(
-    enviar(ctxAdmin(), `biblioteca/${SETOR_A}/nivel_1/fake.pdf`, 1000, 'image/png'),
-  )
+  await assertFails(enviar(ctxAdmin(), `biblioteca/${SETOR_A}/nivel_1/fake.pdf`, 1000, 'image/png'))
 })
 
 test('anti-bypass: global path .pdf com contentType de imagem é bloqueado', async () => {
@@ -383,7 +427,9 @@ test('anti-bypass: leitura de path arbitrário fora do contrato é bloqueada (al
 
 test('anti-bypass: escrita em prefixo semelhante mas fora do contrato é bloqueada', async () => {
   // "bibliotecas" (plural) não casa com o match "biblioteca".
-  await assertFails(enviar(ctxAdminGlobal(), `bibliotecas/${SETOR_A}/nivel_1/x.pdf`, 1000, MIME_PDF))
+  await assertFails(
+    enviar(ctxAdminGlobal(), `bibliotecas/${SETOR_A}/nivel_1/x.pdf`, 1000, MIME_PDF),
+  )
 })
 
 // E) Path estruturalmente inválido: nível desconhecido na biblioteca.

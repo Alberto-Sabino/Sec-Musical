@@ -17,6 +17,7 @@
           rotulo="Senha atual"
           type="password"
           placeholder="Sua senha atual"
+          autocomplete="current-password"
           :disabled="enviando"
         />
         <BaseInput
@@ -24,6 +25,7 @@
           rotulo="Nova senha"
           type="password"
           placeholder="Nova senha"
+          autocomplete="new-password"
           :disabled="enviando"
         />
         <BaseInput
@@ -31,6 +33,7 @@
           rotulo="Confirmar nova senha"
           type="password"
           placeholder="Repita a nova senha"
+          autocomplete="new-password"
           :disabled="enviando"
         />
 

@@ -409,9 +409,7 @@ test('solicitacoes: responsável que assumiu responde a própria em andamento (p
 
 // Admin do setor ainda pode cancelar uma solicitação AINDA em_aberto (sem responsável).
 test('solicitacoes: admin do setor cancela em_aberto sem ser responsável (permitido)', async () => {
-  await assertSucceeds(
-    updateDoc(doc(cAdmin2(), 'solicitacoes', 'sol1'), { status: 'cancelada' }),
-  )
+  await assertSucceeds(updateDoc(doc(cAdmin2(), 'solicitacoes', 'sol1'), { status: 'cancelada' }))
 })
 
 // ---- auditoria ----
@@ -462,7 +460,10 @@ function anexoVisualizado(idUsuario = UID_USUARIO) {
 
 test('anexo_visualizado: solicitante registra em concluída com anexo (permitido)', async () => {
   await assertSucceeds(
-    setDoc(doc(cUsuario(), 'solicitacoes', 'sol_concluida', 'auditoria', 'av1'), anexoVisualizado()),
+    setDoc(
+      doc(cUsuario(), 'solicitacoes', 'sol_concluida', 'auditoria', 'av1'),
+      anexoVisualizado(),
+    ),
   )
 })
 

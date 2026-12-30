@@ -1,6 +1,14 @@
 <template>
   <ContainerPagina>
-    <CabecalhoPagina titulo="Fila de solicitações" :subtitulo="`Setor ativo: ${nomeSetorAtivo}`" />
+    <CabecalhoPagina titulo="Fila de solicitações" :subtitulo="`Setor ativo: ${nomeSetorAtivo}`">
+      <template v-if="temAmbasCapacidades" #acoes>
+        <BotaoAlternarVisao
+          rotulo="Ir para Minhas solicitações"
+          :para="{ name: 'minhas-solicitacoes' }"
+          @alternar="dispararEvento(ACOES.SOLICITACOES_ALTERNAR_VISAO, { destino: 'proprias' })"
+        />
+      </template>
+    </CabecalhoPagina>
 
     <FiltrosSolicitacoes v-model:status="lista.status.value" v-model:tipo="lista.tipo.value" />
 
@@ -56,11 +64,12 @@
 </template>
 
 <script setup>
-import { ref, onMounted } from 'vue'
+import { ref, computed, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import ContainerPagina from '@/componentes/ContainerPagina.vue'
 import CabecalhoPagina from '@/componentes/CabecalhoPagina.vue'
 import BaseCard from '@/componentes/BaseCard.vue'
+import BotaoAlternarVisao from '@/componentes/BotaoAlternarVisao.vue'
 import BadgeStatus from '@/componentes/BadgeStatus.vue'
 import EstadoCarregando from '@/componentes/EstadoCarregando.vue'
 import EstadoVazio from '@/componentes/EstadoVazio.vue'
@@ -78,7 +87,11 @@ import { dispararEvento } from '@/servicos/firebase/analytics'
 import { ACOES } from '@/enums/eventosAnalytics'
 
 const router = useRouter()
-const { estado, nomeSetorAtivo } = usarSessao()
+const { estado, nomeSetorAtivo, podeVerSolicitacoesSetor, podeVerSolicitacoesProprias } =
+  usarSessao()
+const temAmbasCapacidades = computed(
+  () => podeVerSolicitacoesSetor.value && podeVerSolicitacoesProprias.value,
+)
 
 const bruta = ref([])
 const carregandoInicial = ref(true)

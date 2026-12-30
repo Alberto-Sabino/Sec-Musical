@@ -1,18 +1,27 @@
 import { CODIGO, ErroUsuarios } from './erros.js'
+import { CAMPOS_ORDENAVEIS, DIRECOES, valorCompativelComCampo } from './ordenacao.js'
 
-export function codificarCursor({ nomeCompleto, idUsuario }) {
-  return Buffer.from(JSON.stringify([nomeCompleto, idUsuario])).toString('base64url')
+export function codificarCursor({ campo, direcao, valor, idUsuario }) {
+  return Buffer.from(JSON.stringify([campo, direcao, valor, idUsuario])).toString('base64url')
 }
 
 export function decodificarCursor(cursor) {
   try {
-    const [nomeCompleto, idUsuario] = JSON.parse(Buffer.from(cursor, 'base64url').toString('utf8'))
+    const [campo, direcao, valor, idUsuario] = JSON.parse(
+      Buffer.from(cursor, 'base64url').toString('utf8'),
+    )
 
-    if (typeof nomeCompleto !== 'string' || typeof idUsuario !== 'string') {
+    const cursorValido =
+      CAMPOS_ORDENAVEIS.includes(campo) &&
+      DIRECOES.includes(direcao) &&
+      valorCompativelComCampo(campo, valor) &&
+      typeof idUsuario === 'string'
+
+    if (!cursorValido) {
       throw new Error('cursor-invalido')
     }
 
-    return { nomeCompleto, idUsuario }
+    return { campo, direcao, valor, idUsuario }
   } catch {
     throw new ErroUsuarios(CODIGO.VALIDACAO, 'cursor inválido')
   }

@@ -6,9 +6,10 @@ const PADRAO_EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 const PADRAO_ID_SETOR = /^[A-Za-z0-9_-]{1,64}$/
 const PADRAO_CELULAR = /^[0-9()+\-.\s]+$/
 
-export const CAMPOS_CADASTRO = ['nome_completo', 'celular', 'comum_congregacao', 'cargo']
-export const CAMPOS_SENSIVEIS = ['email', 'ids_setor', 'capabilities']
+const CAMPOS_CADASTRO = ['nome_completo', 'celular', 'comum_congregacao', 'cargo']
+const CAMPOS_SENSIVEIS = ['email', 'capabilities']
 const CAMPOS_EDITAVEIS = [...CAMPOS_CADASTRO, ...CAMPOS_SENSIVEIS]
+const CAMPOS_NOVO_USUARIO = [...CAMPOS_EDITAVEIS, 'ids_setor']
 
 function recusar(mensagem) {
   throw new ErroUsuarios(CODIGO.VALIDACAO, mensagem)
@@ -57,7 +58,7 @@ function validarCargo(valor) {
   return textoComTamanho(valor, 'cargo', 1, 80)
 }
 
-export function validarIdsSetor(valor) {
+function validarIdsSetor(valor) {
   if (!Array.isArray(valor) || valor.length === 0) {
     recusar('ids_setor inválido')
   }
@@ -109,7 +110,7 @@ export function validarCadastroNovo(entrada) {
   }
 
   return Object.fromEntries(
-    CAMPOS_EDITAVEIS.map((campo) => [campo, VALIDADORES[campo](entrada[campo])]),
+    CAMPOS_NOVO_USUARIO.map((campo) => [campo, VALIDADORES[campo](entrada[campo])]),
   )
 }
 

@@ -9,11 +9,32 @@ Não registrar intenção como se fosse entrega concluída.
 
 ---
 
+### Estado atual (2026-12-29, branch `feature/v0.9.0`, Specs 27 e 28 e as revisões abaixo sem commit)
+- Funciona e validado: gestão de usuários ponta a ponta (lista, ordenação, detalhe, edição, criação, ativar e desativar, primeiro acesso, sessão encerrada por alteração de acesso), com callables reais no emulador (`firebase-tools` 16.0.1, JRE 25).
+- Ambiente local sem produção: `VITE_APP_MODE=emulador` não usa chave nem credencial (`emulador-local`), não carrega gtag, Analytics nem FCM.
+- Testes: unitários 337 (336 ok, 1 ignorado por `.env.prod` ausente), regras 218/218, integração 36/36 (Docker: `docker build -f Dockerfile.rules-test` + `docker run`), eslint e build ok.
+- Regressão no navegador: cenários e resultados em `docs/regressao/` (autenticação e sessão, usuários, rotas, ambiente local).
+- Pendente: cenários marcados PENDENTE em `docs/regressao/`; interface não revalidada depois da regra de escopo por setor em comum; publicação e IAM; primeiro gestor e remapeamento dos 2 usuários de produção; senha gerada e e-mail de boas-vindas (spec futura); `firebase-tools` do projeto ainda em 13.29.1 nos testes em Docker.
+
+### Limpeza e revisão de documentos (2026-12-29)
+- Removidos exports sem consumidor, funções sem uso do repositório de autenticação, a instância `functions` de região padrão e comentários repetitivos; steering 01, 02, 03 e 05, documento mestre, `CONTRIBUTING.md` e `README.md` atualizados com a gestão de usuários, o modo emulador e os novos padrões de código (comentário só para o porquê, escopo no servidor, estados de tela, timeout de callable, rebuild da imagem dos emuladores ao mudar `functions/`).
+
+### Revisão do escopo de gestão de usuários (2026-12-29)
+- Decisão do responsável: o gestor administra todo usuário com ao menos um setor em comum; os setores de um usuário existente não são editáveis pelo módulo (ajuste manual no Firestore) e continuam definidos na criação.
+- Feito: `compartilhaSetor` em lista, detalhe, edição, status, operação e sincronização de claims; `ids_setor` recusado na edição; detalhe devolve `setores` com nome; `pode_detalhar` removido da lista; seed com 6 setores e só contas de preset.
+- Correções da regressão: redirecionamento ao login quando a sessão termina, login de conta sem documento (tela em branco), edição de arquivo inexistente, timeout de 20 s nas callables de usuários, gtag só em produção, favicon, `autocomplete` nos campos de senha.
+
+### Spec 28 — Interface do módulo de gestão de usuários
+- Status: **implementada, validada localmente e regredida no navegador em 2026-12-29 (sem commit)**; publicação pendente — `docs/specs/spec-28-modulo-gestao-usuarios-parte-dois.md` §18
+- Feito: rota `/usuarios` (guard OU), card na home e barra reativa; lista com ordenação no servidor e paginação por cursor; modal de detalhes, edição e criação com confirmações, proteção da própria conta e resultado incerto; `BaseSwitch`, `ChipsSelecao`, `ModalFormulario` e pilha de modais (no `MASTER.md`)
+- Contrato: `usuariosListar` com `ordenar_por` e `direcao`; seis índices compostos de `usuarios`
+- Pendências: cenários PENDENTE em `docs/regressao/usuarios.md` (só `usuarios_ver`, paginação com várias páginas, conflito e resultado incerto na interface, 375 px, `prefers-reduced-motion`); publicar na ordem de `gestao-usuarios-operacao.md`
+
 ### Spec 27 — Fundação segura para gestão de usuários (server-side)
 - Status: **implementada e validada localmente em 2026-12-29 (branch `feature/v0.9.0`, sem commit)**; sem interface (Spec 28). **Publicação, bootstrap, IAM do Storage→Firestore, validação em produção e regressão no navegador pendentes** — `docs/specs/spec-27-modulo-gestao-usuarios-parte-um.md` §18 e `docs/guias/gestao-usuarios-operacao.md`
 - Feito: sete callables `usuarios*` (`southamerica-east1`) e `syncClaimsFromUsuario` restrita a `usuarios_gerenciar`/escopo; barreira de sessão (`usuarios.sessao_valida_desde` + `auth_time`) nas Rules do Firestore e do Storage; `governanca/usuarios` (último gestor), `usuarios_operacoes` (idempotência e estados) e auditoria append-only; detecção de sessão obsoleta no cliente
 - Contrato novo: campos `sessao_valida_desde` e `operacao_pendente` em `usuarios`; coleções `governanca` e `usuarios_operacoes`; subcoleção `usuarios/{uid}/auditoria`; índice `usuarios` (`ids_setor` + `nome_completo`). Documentos sem `sessao_valida_desde` são negados pelas Rules: o bootstrap precisa rodar antes
-- Validação: test:unit 274 (273 ok, 1 ignorado), regras via Docker 218/218, integração com emuladores 32/32, script de criação 151/151, bootstrap 6/6, eslint e builds ok
+- Validação: test:unit 274 (273 ok, 1 ignorado), regras via Docker 218/218, integração com emuladores 32/32 (hoje: 337 unitários e 36 de integração), script de criação 151/151, bootstrap 6/6, eslint e builds ok
 - Sem evidência até produção: diferença `checkRevoked`, recusa do refresh revogado, assinatura do token, IAM e custo; `onCall` sem teste ponta a ponta no emulador de Functions
 - Pendências: publicar na ordem de `gestao-usuarios-operacao.md`; conceder o papel IAM (autorização específica); cadastrar o primeiro gestor no Console; remapear os 2 usuários de produção pelo módulo (Spec 28)
 

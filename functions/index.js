@@ -41,10 +41,8 @@ export {
   usuariosSetoresElegiveis,
 } from './usuarios/endpoints.js'
 
-// ---------------------------------------------------------------------------
 // Notificações FCM (Spec 25): triggers de `solicitacoes` que enviam push aos FIDs de
 // usuarios/{uid}/fcm_ids. Contexto, retry e janelas de falha: Spec 25 §5.3.
-// ---------------------------------------------------------------------------
 
 // O Firestore está em southamerica-east1; o trigger precisa ficar na mesma região.
 // A callable acima segue em us-central1.

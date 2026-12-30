@@ -10,24 +10,21 @@ Guia curto para rodar o projeto localmente. Não cobre produção.
 ## Instalação
 ```bash
 npm install
-cp .env.example .env.local   # preencher as chaves do Firebase
+cp .env.example .env.local   # só define VITE_APP_MODE=emulador; não há chaves a preencher
 ```
 
 ## Variáveis de ambiente
-Ver `.env.example`. Destaques:
-- `VITE_APP_MODE` — modo único da aplicação (flag única que deriva emuladores + destino dos arquivos):
-  - `emulador` — emuladores locais ligados; upload/download/remoção reais via **Storage emulator**. Modo de desenvolvimento (padrão). O login e o desenvolvimento dependem dos emuladores.
-  - `producao` — sem emuladores; **Cloud Storage real** de produção (Billing/Blaze ativo). Usado pela build `build:prod`.
-
-- `VITE_FIREBASE_VAPID_KEY` — chave pública VAPID do FCM Web (opcional; Console do Firebase > Cloud Messaging > Web Push certificates). Sem ela o SDK usa a chave padrão.
+Ver `.env.example`. Em desenvolvimento só existe uma variável:
+- `VITE_APP_MODE` — modo único da aplicação:
+  - `emulador` — padrão. Usa só os emuladores locais (Auth, Firestore, Storage e Functions). O app **ignora** qualquer `VITE_FIREBASE_*` e usa o valor fixo `emulador-local` para chaves e identificadores que o emulador não valida (`apiKey`, `authDomain`, `messagingSenderId`, `appId`, `measurementId`). Nenhuma chave ou credencial do Firebase é necessária e o app nunca acessa produção.
+  - `producao` — sem emuladores; Cloud Storage real. Usado pela build `build:prod`, que lê as chaves `VITE_FIREBASE_*` (e a `VITE_FIREBASE_VAPID_KEY`, opcional) do `.env.prod`, não versionado.
 
 ## Notificações push (FCM Web, Spec 25)
-- O FCM **não tem emulador**. Em desenvolvimento só dá para verificar a interface (convite "Ativar notificações", ciclo de registro, escrita em `usuarios/{uid}/fcm_ids` no emulador do Firestore). O envio real por Cloud Functions depende do projeto em produção.
-- No `.env.local`, `VITE_FIREBASE_API_KEY`, `VITE_FIREBASE_MESSAGING_SENDER_ID` e `VITE_FIREBASE_APP_ID` precisam estar preenchidos com os valores públicos reais (ver `.env.example`), **mesmo no emulador**. O Auth aceitaria valores fictícios, mas o Firebase Installations (base do FCM) falha com `installations/missing-app-config-values` se faltarem, e o registro de FID não acontece.
+- O FCM **não tem emulador**. No modo `emulador` o app o desativa (`suportado()` devolve `false`, fase `nao_suportado`), para não chamar o Firebase Installations nem o FCM reais. O ciclo de registro, o envio e o convite "Ativar notificações" só são verificáveis em produção.
 - Service Worker e Push exigem contexto seguro: funcionam em `http://localhost` e HTTPS. Acessando por IP da rede em HTTP, o app detecta a falta de suporte e não registra nada.
 - O Service Worker é o arquivo estático `public/firebase-messaging-sw.js`. Ele guarda a configuração pública do app web e a versão do SDK (`importScripts` do compat). Ao mudar a versão de `firebase` no `package-lock.json` ou as chaves do `.env.prod`, atualize o arquivo: `npm run test:unit` falha se divergirem (`tests/unit/serviceWorkerFcm.test.js`).
 - Os triggers (`notificarSolicitacaoCriada` e `notificarSolicitacaoAtualizada`) ficam na região `southamerica-east1` e usam `firebase-admin` 14, que exige Node >= 22.
-- O **disparo** dos triggers não é validável no emulador: o `firebase-tools` 13.29.1 mata a função ao invocá-la (chama `functions.config()`, removido no `firebase-functions` 7). É defeito só do emulador; produção não é afetada. O disparo e o envio são validados pelo smoke em produção (`guia-publicacao-v2.md` Parte D). Detalhes: Spec 25 §11.4.
+- O **disparo** dos triggers não é validável no emulador: o `firebase-tools` 13.29.1 matava a função ao invocá-la (chamava `functions.config()`, removido no `firebase-functions` 7). A imagem dos emuladores usa agora o `firebase-tools` 16.0.1. O disparo e o envio são validados pelo smoke em produção (`guia-publicacao-v2.md` Parte D). Detalhes: Spec 25 §11.4.
 
 ## Executar a aplicação
 ```bash
@@ -75,13 +72,24 @@ Com os emuladores no ar, popular dados de teste:
 npm run seed:emulador          # setores + usuários (cria contas no Auth e injeta claims)
 npm run seed:clonar-arquivos   # clona arquivos da Biblioteca entre setores (opcional)
 ```
-O `seed:emulador` cria os 4 setores do piloto e os usuários (com `cargo`,
+O `seed:emulador` cria 6 setores (`cachoeira`, `cruzeiro`, `queluz`, `sjbarreiro`, `lorena`, `aparecida`) e **somente** as contas sintéticas de preset (com `cargo`,
 `capabilities` e claims `ativo`/`ids_setor`/`caps`). Não cria arquivos nem
 solicitações: arquivos entram pela UI de admin ou via `seed:clonar-arquivos`;
-solicitações nascem pelo uso na interface. Também cria contas **sintéticas** dos
-presets da Spec 26 (`preset-master@`, `preset-admin@`, `preset-subadmin@`,
-`preset-user@`, `preset-readonly@` — este com 4 setores — e `preset-personalizado@`,
-todas `@exemplo.com`, senha `senha123`). O seed também grava `sessao_valida_desde: 0` e
+solicitações nascem pelo uso na interface. As contas (todas `@exemplo.com`, senha `senha123`)
+têm setores sobrepostos de propósito, para exercitar o escopo por interseção da gestão de usuários:
+
+| Conta | Perfil | Setores |
+| --- | --- | --- |
+| `preset-master@` | master | cachoeira, cruzeiro, queluz |
+| `preset-master-b@` | master | sjbarreiro, aparecida, lorena |
+| `preset-admin@` | admin | cachoeira, cruzeiro, lorena |
+| `preset-subadmin@` | subadmin | cruzeiro, queluz |
+| `preset-user@` | user | cachoeira |
+| `preset-readonly@` | readonly | os 6 setores |
+| `preset-personalizado@` | personalizado | sjbarreiro, aparecida |
+
+O `preset-master@` não enxerga o `preset-personalizado@` (sem setor em comum) e administra o
+`preset-admin@` mesmo sem o setor `lorena` dele. O seed também grava `sessao_valida_desde: 0` e
 `operacao_pendente: null` em todos e cria `governanca/usuarios` com a contagem de gestores
 (Spec 27); sem esses campos as Rules negam o acesso. O nome do preset só gera o mapa no seed: não é gravado.
 

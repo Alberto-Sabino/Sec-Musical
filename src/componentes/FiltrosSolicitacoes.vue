@@ -81,6 +81,8 @@ function aoMudarTipo(valor) {
   gap: var(--espaco-sm);
 }
 .chip {
+  flex-shrink: 0;
+  white-space: nowrap;
   background: var(--cor-superficie);
   border: 1px solid var(--cor-borda);
   border-radius: 999px;
@@ -94,5 +96,23 @@ function aoMudarTipo(valor) {
   color: var(--cor-primaria);
   border-color: var(--cor-primaria);
   background: var(--cor-primaria-clara);
+}
+
+/* Celular: status numa linha só, com rolagem horizontal. A faixa vai até as bordas
+   da tela (compensa o padding do ContainerPagina) e o chip cortado na borda indica
+   que há mais opções. */
+@media (max-width: 599px) {
+  .filtros__status {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    margin: 0 calc(-1 * var(--espaco-md));
+    padding: 2px var(--espaco-md);
+    scroll-padding: 0 var(--espaco-md);
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+  }
+  .filtros__status::-webkit-scrollbar {
+    display: none;
+  }
 }
 </style>

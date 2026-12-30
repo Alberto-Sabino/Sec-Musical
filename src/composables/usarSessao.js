@@ -27,17 +27,14 @@ import {
 const CHAVE_SETOR_ATIVO = 'portal_musical:setor_ativo'
 
 const estado = reactive({
-  // ciclo de vida da sessão
   inicializando: true, // aguardando primeira resposta do observador de auth
   carregandoContexto: false,
   autenticado: false,
-  // dados
   usuarioAuth: null, // usuário do Firebase Auth
   contexto: null, // contexto operacional resolvido (ou null)
   claims: {}, // custom claims do ID token: ativo, ids_setor, caps (Spec 22)
   setorAtivo: null,
   nomesSetores: {}, // mapa { id_setor: nome } dos setores do usuário
-  // erros de sessão
   erroContexto: null, // 'sem_documento' | 'inativo' | 'sem_setor' | 'sessao_encerrada'
 })
 
@@ -128,6 +125,19 @@ function limparSessao() {
   }
 }
 
+async function carregarContextoSemFalhar(idUsuario) {
+  try {
+    return await carregarContextoUsuario(idUsuario)
+  } catch (erro) {
+    const semPermissaoDeLeitura = erro?.code === 'permission-denied'
+    return {
+      ok: false,
+      motivo: semPermissaoDeLeitura ? 'sem_documento' : 'erro_contexto',
+      contexto: null,
+    }
+  }
+}
+
 async function aplicarUsuarioAuth(usuario) {
   geracaoSessao += 1
   const geracao = geracaoSessao
@@ -150,7 +160,7 @@ async function aplicarUsuarioAuth(usuario) {
     estado.claims = {}
   }
 
-  const resultado = await carregarContextoUsuario(usuario.uid)
+  const resultado = await carregarContextoSemFalhar(usuario.uid)
 
   if (!resultado.ok) {
     // Autenticado, porém sem contexto operacional válido.
@@ -190,8 +200,11 @@ function iniciarObservadorSessao() {
   }
   observadorIniciado = true
   observarTokenId(async (usuario) => {
-    await aplicarUsuarioAuth(usuario)
-    estado.inicializando = false
+    try {
+      await aplicarUsuarioAuth(usuario)
+    } finally {
+      estado.inicializando = false
+    }
   })
 }
 
@@ -261,6 +274,14 @@ export function usarSessao() {
     podeVerSolicitacoesProprias: computed(() =>
       temCapability(estado.contexto?.capabilities, CAP.SOLICITACOES_VER_PROPRIAS),
     ),
+    podeAcessarUsuarios: computed(
+      () =>
+        temCapability(estado.contexto?.capabilities, CAP.USUARIOS_VER) ||
+        temCapability(estado.contexto?.capabilities, CAP.USUARIOS_GERENCIAR),
+    ),
+    podeGerenciarUsuarios: computed(() =>
+      temCapability(estado.contexto?.capabilities, CAP.USUARIOS_GERENCIAR),
+    ),
     // derivados dos custom claims (Spec 23) — fonte usada pelas Storage Rules
     claims: computed(() => estado.claims || {}),
     idsSetorClaim: computed(() => estado.claims?.ids_setor || []),
@@ -275,7 +296,6 @@ export function usarSessao() {
     // nome do setor ativo para exibição
     nomeSetorAtivo: computed(() => nomeSetor(estado.setorAtivo)),
     nomeSetor,
-    // ações
     iniciarObservadorSessao,
     login,
     logout,

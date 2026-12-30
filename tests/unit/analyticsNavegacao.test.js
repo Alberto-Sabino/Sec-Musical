@@ -33,10 +33,7 @@ test('normalizarPath mascara segmentos dinâmicos com #', () => {
 })
 
 test('normalizarPath mascara múltiplos segmentos dinâmicos', () => {
-  assert.equal(
-    normalizarPath({ path: '/a/1/b/2', matched: [{ path: '/a/:x/b/:y' }] }),
-    '/a/#/b/#',
-  )
+  assert.equal(normalizarPath({ path: '/a/1/b/2', matched: [{ path: '/a/:x/b/:y' }] }), '/a/#/b/#')
 })
 
 test('normalizarPath usa a última rota casada (rota filha) e ignora query', () => {

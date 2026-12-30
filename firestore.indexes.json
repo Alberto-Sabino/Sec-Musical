@@ -113,6 +113,46 @@
         { "fieldPath": "ids_setor", "arrayConfig": "CONTAINS" },
         { "fieldPath": "nome_completo", "order": "ASCENDING" }
       ]
+    },
+    {
+      "collectionGroup": "usuarios",
+      "queryScope": "COLLECTION",
+      "fields": [
+        { "fieldPath": "ids_setor", "arrayConfig": "CONTAINS" },
+        { "fieldPath": "nome_completo", "order": "DESCENDING" }
+      ]
+    },
+    {
+      "collectionGroup": "usuarios",
+      "queryScope": "COLLECTION",
+      "fields": [
+        { "fieldPath": "ids_setor", "arrayConfig": "CONTAINS" },
+        { "fieldPath": "cargo", "order": "ASCENDING" }
+      ]
+    },
+    {
+      "collectionGroup": "usuarios",
+      "queryScope": "COLLECTION",
+      "fields": [
+        { "fieldPath": "ids_setor", "arrayConfig": "CONTAINS" },
+        { "fieldPath": "cargo", "order": "DESCENDING" }
+      ]
+    },
+    {
+      "collectionGroup": "usuarios",
+      "queryScope": "COLLECTION",
+      "fields": [
+        { "fieldPath": "ids_setor", "arrayConfig": "CONTAINS" },
+        { "fieldPath": "ativo", "order": "ASCENDING" }
+      ]
+    },
+    {
+      "collectionGroup": "usuarios",
+      "queryScope": "COLLECTION",
+      "fields": [
+        { "fieldPath": "ids_setor", "arrayConfig": "CONTAINS" },
+        { "fieldPath": "ativo", "order": "DESCENDING" }
+      ]
     }
   ],
   "fieldOverrides": []

@@ -7,7 +7,6 @@
     <MensagemFeedback v-else-if="erro" tipo="erro">{{ erro }}</MensagemFeedback>
 
     <template v-else-if="solicitacao">
-      <!-- 1. Identificação da solicitação -->
       <BaseCard>
         <div class="topo">
           <component :is="iconeTipoSolicitacao(solicitacao.tipo)" class="topo__icone" />
@@ -29,7 +28,6 @@
         </div>
       </BaseCard>
 
-      <!-- 2. Status atual e responsável -->
       <BaseCard>
         <dl class="dados">
           <div>
@@ -47,7 +45,6 @@
         </dl>
       </BaseCard>
 
-      <!-- 3. Dados da solicitação -->
       <BaseCard>
         <dl class="dados">
           <div>
@@ -73,7 +70,6 @@
         </div>
       </BaseCard>
 
-      <!-- 4. Retorno/resposta da secretaria -->
       <BaseCard v-if="mostrarConclusao">
         <h3 class="secao__titulo">Resposta da secretaria</h3>
         <div class="mensagem mensagem--responsavel">
@@ -82,7 +78,6 @@
         </div>
       </BaseCard>
 
-      <!-- 5. Anexo final -->
       <BaseCard v-if="podeBaixar">
         <h3 class="secao__titulo">Anexo final</h3>
         <div class="secao__acoes">
@@ -90,7 +85,6 @@
         </div>
       </BaseCard>
 
-      <!-- 6. Histórico -->
       <BaseCard>
         <h3 class="secao__titulo">Histórico</h3>
         <EstadoVazio

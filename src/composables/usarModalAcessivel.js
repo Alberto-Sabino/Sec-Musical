@@ -7,6 +7,7 @@
 //   usarModalAcessivel(() => props.aberto, caixa, () => emit('fechar'))
 // onde `caixa` é o ref do elemento container do diálogo.
 import { watch, nextTick, onBeforeUnmount } from 'vue'
+import { registrarModal, removerModal, ehModalDoTopo } from './pilhaDeModais'
 
 const SELETOR_FOCAVEIS = [
   'a[href]',
@@ -19,6 +20,7 @@ const SELETOR_FOCAVEIS = [
 
 export function usarModalAcessivel(estaAberto, refCaixa, aoFechar) {
   let gatilhoAnterior = null
+  let tokenDaPilha = null
 
   function elementosFocaveis() {
     const caixa = refCaixa.value
@@ -33,6 +35,10 @@ export function usarModalAcessivel(estaAberto, refCaixa, aoFechar) {
   }
 
   function aoTeclar(evento) {
+    if (!ehModalDoTopo(tokenDaPilha)) {
+      return
+    }
+
     if (evento.key === 'Escape') {
       evento.preventDefault()
 
@@ -67,6 +73,7 @@ export function usarModalAcessivel(estaAberto, refCaixa, aoFechar) {
 
   async function ativar() {
     gatilhoAnterior = document.activeElement
+    tokenDaPilha = registrarModal()
     document.addEventListener('keydown', aoTeclar, true)
 
     await nextTick()
@@ -82,6 +89,8 @@ export function usarModalAcessivel(estaAberto, refCaixa, aoFechar) {
 
   function desativar() {
     document.removeEventListener('keydown', aoTeclar, true)
+    removerModal(tokenDaPilha)
+    tokenDaPilha = null
 
     if (gatilhoAnterior && typeof gatilhoAnterior.focus === 'function') {
       gatilhoAnterior.focus()
@@ -104,5 +113,7 @@ export function usarModalAcessivel(estaAberto, refCaixa, aoFechar) {
 
   onBeforeUnmount(() => {
     document.removeEventListener('keydown', aoTeclar, true)
+    removerModal(tokenDaPilha)
+    tokenDaPilha = null
   })
 }

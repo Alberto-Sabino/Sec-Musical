@@ -16,11 +16,16 @@ Referência operacional da fundação que a interface da Spec 28 vai consumir. A
 
 Autorização sempre vem do **documento atual do executor** (`ativo`, capability, setores) e do token verificado com checagem de revogação. Nunca de `caps` do token.
 
+## Interface (Spec 28)
+
+A tela fica em `/usuarios` (`src/modulos/usuarios/`). Acesso por `usuarios_ver` (só lista) ou `usuarios_gerenciar` (lista, detalhes, criação, edição e situação). As alterações de e-mail, capabilities e situação encerram a sessão do usuário afetado; mudanças só de cadastro não. Resultado incerto aparece com o identificador da operação e oferece "Consultar estado" e "Tentar concluir" (mesmo id; nunca cria outra conta). Criação sem senha: a conta usa a senha provisória e exige troca no primeiro acesso.
+
 ## Regras de escopo
 
-- Lista: usuários que compartilham ao menos um setor com o executor (`array-contains-any`), paginada por `nome_completo` + id, sem e-mail, celular, capabilities nem setores.
-- Detalhe e gestão: todos os setores do alvo devem estar entre os do executor. Setores novos também. Não dá para "corrigir" um alvo parcial removendo o setor de fora.
-- `usuarios_ver` só lista; `pode_detalhar` é sempre `false` para quem não tem `usuarios_gerenciar`.
+- Lista: usuários que compartilham ao menos um setor com o executor (`array-contains-any`), paginada por cursor, ordenável no servidor por `nome_completo`, `cargo` ou `ativo` (asc/desc, desempate pelo id), sem e-mail, celular, capabilities nem setores. Documentos sem o campo ordenado não aparecem naquela ordenação (confira `cargo` nos usuários legados antes de publicar).
+- Detalhe e gestão: basta o alvo ter ao menos um setor em comum com o executor, mesmo que tenha outros setores fora do alcance dele. O detalhe mostra todos os setores do alvo, com nome.
+- Os setores de um usuário existente não são editáveis pelo módulo (o servidor recusa `ids_setor` na edição). Se for preciso mudar, edite `usuarios/{uid}.ids_setor` no Firestore e sincronize os claims com `syncClaimsFromUsuario`. Na criação, os setores escolhidos precisam estar todos entre os do executor.
+- `usuarios_ver` só lista: não há detalhe nem ação.
 
 ## Fluxo de uma operação sensível
 
@@ -69,7 +74,7 @@ Completa `sessao_valida_desde: 0` e `operacao_pendente: null` nos usuários que 
 
 1. Spec 26 publicada (ou sequência equivalente) e conferência dos documentos de usuário.
 2. Cadastrar o primeiro gestor pelo Console.
-3. Publicar o índice novo (`usuarios`: `ids_setor` + `nome_completo`) e as Functions (callables novas e `syncClaimsFromUsuario` restrita). As Rules antigas continuam: nada fica permissivo.
+3. Publicar os índices novos (`usuarios`: `ids_setor` + `nome_completo`/`cargo`/`ativo`, ASC e DESC) e as Functions (callables novas e `syncClaimsFromUsuario` restrita). As Rules antigas continuam: nada fica permissivo.
 4. Bootstrap (simulação, conferir, `--aplicar`).
 5. Conceder ao agente de serviço do Storage o papel de acesso ao Firestore para Rules (**autorização específica**, ver abaixo) e publicar as Rules do Firestore e do Storage. Hosting por último.
 6. Smoke com contas sintéticas: criar usuário, trocar senha, editar e-mail, remover capability (sessão antiga em dois dispositivos cai), desativar, tentar desativar o último gestor, recuperar uma operação pendente.
@@ -85,9 +90,9 @@ Reverter Hosting e Rules para o release anterior **não desfaz** contas, claims,
 ## Limites conhecidos
 
 - **Emulador x produção.** No emulador não dá para provar: a diferença entre `verifyIdToken` com e sem `checkRevoked`; a recusa do refresh com refresh token revogado; a verificação de assinatura do token (o emulador aceita tokens sem assinatura); o IAM do Storage; o custo real. Esses pontos ficam como pendência de produção.
-- **Callables no emulador de Functions.** `firebase-tools` 13.29.1 com `firebase-functions` 7 não carrega as funções (`functions.config()`). Os endpoints são finos e o núcleo é testado direto contra os emuladores de Auth e Firestore.
+- **Callables no emulador de Functions.** `firebase-tools` 13.29.1 com `firebase-functions` 7 não carregava as funções (`functions.config()`); a imagem dos emuladores usa agora o 16.0.1 e as callables rodam no emulador. Os endpoints são finos e o núcleo é testado direto contra os emuladores de Auth e Firestore.
 - **Barreira com granularidade de 1 segundo.** Um login feito no mesmo segundo da barreira é negado e precisa ser repetido.
 - **Requisições já autorizadas** antes da barreira não são canceladas.
-- **Ordenação da lista** por `nome_completo` como gravado: acentos podem ordenar fora do esperado.
+- **Ordenação da lista** pelo valor gravado: acentos e maiúsculas podem ordenar fora do esperado.
 - **Segurança da senha provisória.** A conta nova usa `senha123` (pública) até o primeiro acesso; a senha nunca entra em resposta, log ou auditoria.
 - **Cobertura.** Testes de integração e de Rules rodam no Docker (`Dockerfile.rules-test`); a UI de gestão e a regressão no navegador pertencem à Spec 28.

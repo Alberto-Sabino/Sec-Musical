@@ -6,17 +6,14 @@ import { codificarCursor, decodificarCursor } from '../../functions/usuarios/cur
 import { ACAO_GOVERNANCA, planejarBootstrap } from '../../functions/usuarios/bootstrap.js'
 import { calcularDiferenca } from '../../functions/usuarios/diferenca.js'
 import { CODIGO, ErroUsuarios } from '../../functions/usuarios/erros.js'
-import {
-  alvoDentroDoEscopo,
-  compartilhaSetor,
-  novosSetoresDentroDoEscopo,
-} from '../../functions/usuarios/escopo.js'
+import { compartilhaSetor, novosSetoresDentroDoEscopo } from '../../functions/usuarios/escopo.js'
 import {
   calcularNovoTotalDeGestores,
   ehGestorAtivo,
   variacaoDeGestores,
   violaAutoProtecao,
 } from '../../functions/usuarios/gestores.js'
+import { validarOrdenacao } from '../../functions/usuarios/ordenacao.js'
 import { calcularHashDoPayload, idOperacaoValido } from '../../functions/usuarios/operacoes.js'
 import {
   possuiAlteracaoSensivel,
@@ -71,21 +68,20 @@ test('barreira nega valores ausentes ou inválidos', () => {
   assert.equal(sessaoValida({ authTime: NaN, sessaoValidaDesde: 0 }), false)
 })
 
-test('lista exige interseção e detalhe exige contenção integral', () => {
+test('o escopo exige ao menos um setor em comum, mesmo que o alvo tenha outros', () => {
   assert.equal(compartilhaSetor(['a'], ['a', 'b']), true)
-  assert.equal(compartilhaSetor(['a'], ['b']), false)
-  assert.equal(alvoDentroDoEscopo(['a'], ['a', 'b']), false)
-  assert.equal(alvoDentroDoEscopo(['a', 'b'], ['a']), true)
-  assert.equal(alvoDentroDoEscopo(['a', 'b'], ['a', 'b']), true)
+  assert.equal(compartilhaSetor(['a', 'b'], ['a']), true)
+  assert.equal(compartilhaSetor(['a', 'b'], ['b', 'c', 'd']), true)
+  assert.equal(compartilhaSetor(['a'], ['b', 'c']), false)
 })
 
 test('escopo nega arrays vazios, ausentes e malformados', () => {
   for (const alvo of [[], null, undefined, 'a', {}, [''], [1]]) {
-    assert.equal(alvoDentroDoEscopo(['a'], alvo), false)
+    assert.equal(compartilhaSetor(['a'], alvo), false)
   }
 
-  assert.equal(alvoDentroDoEscopo([], ['a']), false)
-  assert.equal(alvoDentroDoEscopo(undefined, ['a']), false)
+  assert.equal(compartilhaSetor([], ['a']), false)
+  assert.equal(compartilhaSetor(undefined, ['a']), false)
   assert.equal(compartilhaSetor(null, ['a']), false)
 })
 
@@ -201,13 +197,14 @@ test('capabilities todas desligadas são válidas e a entrada não é alterada',
   assert.deepEqual(validada, entrada)
 })
 
-test('alterações rejeitam campos extras, vazias e campos protegidos', () => {
+test('alterações rejeitam campos extras, vazias, campos protegidos e setores', () => {
   for (const alteracoes of [
     {},
     { ativo: false },
     { uid: 'x' },
     { senha: 'x' },
     { primeiro_acesso: false },
+    { ids_setor: ['a'] },
     null,
     [],
   ]) {
@@ -220,10 +217,9 @@ test('alterações rejeitam campos extras, vazias e campos protegidos', () => {
   assert.deepEqual(validarAlteracoes({ cargo: ' Novo ' }), { cargo: 'Novo' })
 })
 
-test('alteração sensível é e-mail, setores ou capabilities', () => {
+test('alteração sensível é e-mail ou capabilities', () => {
   assert.equal(possuiAlteracaoSensivel({ cargo: 'x' }), false)
   assert.equal(possuiAlteracaoSensivel({ email: 'a@b.co' }), true)
-  assert.equal(possuiAlteracaoSensivel({ ids_setor: ['a'] }), true)
   assert.equal(possuiAlteracaoSensivel({ capabilities: capabilitiesCompletas() }), true)
 })
 
@@ -264,9 +260,19 @@ test('versão deriva de data_atualizacao', () => {
 })
 
 test('cursor é opaco, reversível e recusa lixo', () => {
-  const cursor = codificarCursor({ nomeCompleto: 'Ana', idUsuario: 'u1' })
+  const cursor = codificarCursor({
+    campo: 'cargo',
+    direcao: 'desc',
+    valor: 'Ancião',
+    idUsuario: 'u1',
+  })
 
-  assert.deepEqual(decodificarCursor(cursor), { nomeCompleto: 'Ana', idUsuario: 'u1' })
+  assert.deepEqual(decodificarCursor(cursor), {
+    campo: 'cargo',
+    direcao: 'desc',
+    valor: 'Ancião',
+    idUsuario: 'u1',
+  })
   assert.equal(
     codigoDoErro(() => decodificarCursor('%%%')),
     CODIGO.VALIDACAO,
@@ -275,6 +281,47 @@ test('cursor é opaco, reversível e recusa lixo', () => {
     codigoDoErro(() => decodificarCursor(Buffer.from('[1,2]').toString('base64url'))),
     CODIGO.VALIDACAO,
   )
+})
+
+test('cursor valida o tipo do valor conforme a coluna', () => {
+  const codificar = (itens) => Buffer.from(JSON.stringify(itens)).toString('base64url')
+
+  assert.ok(decodificarCursor(codificar(['ativo', 'asc', true, 'u1'])))
+  assert.equal(
+    codigoDoErro(() => decodificarCursor(codificar(['ativo', 'asc', 'x', 'u1']))),
+    CODIGO.VALIDACAO,
+  )
+  assert.equal(
+    codigoDoErro(() => decodificarCursor(codificar(['cargo', 'asc', true, 'u1']))),
+    CODIGO.VALIDACAO,
+  )
+  assert.equal(
+    codigoDoErro(() => decodificarCursor(codificar(['senha', 'asc', 'x', 'u1']))),
+    CODIGO.VALIDACAO,
+  )
+  assert.equal(
+    codigoDoErro(() => decodificarCursor(codificar(['cargo', 'lado', 'x', 'u1']))),
+    CODIGO.VALIDACAO,
+  )
+})
+
+test('ordenação aceita só colunas e direções conhecidas e tem padrão', () => {
+  assert.deepEqual(validarOrdenacao({}), { campo: 'nome_completo', direcao: 'asc' })
+  assert.deepEqual(validarOrdenacao({ ordenarPor: 'ativo', direcao: 'desc' }), {
+    campo: 'ativo',
+    direcao: 'desc',
+  })
+
+  for (const entrada of [
+    { ordenarPor: 'email' },
+    { ordenarPor: 'capabilities' },
+    { direcao: 'x' },
+  ]) {
+    assert.equal(
+      codigoDoErro(() => validarOrdenacao(entrada)),
+      CODIGO.VALIDACAO,
+    )
+  }
 })
 
 test('o espelho de capabilities das Functions cobre todos os presets do frontend', () => {

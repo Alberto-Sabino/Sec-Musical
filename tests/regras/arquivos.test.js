@@ -222,9 +222,7 @@ test('primeiro_acesso: NÃO muda junto com outro campo (bloqueado)', async () =>
 })
 
 test('primeiro_acesso: NÃO altera o doc de outro usuário (bloqueado)', async () => {
-  await assertFails(
-    updateDoc(doc(ctxUsuario(), 'usuarios', UID_ADMIN), { primeiro_acesso: false }),
-  )
+  await assertFails(updateDoc(doc(ctxUsuario(), 'usuarios', UID_ADMIN), { primeiro_acesso: false }))
 })
 
 test('primeiro_acesso: NÃO altera outro campo (garantia antiga mantida) (bloqueado)', async () => {

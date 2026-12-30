@@ -135,6 +135,8 @@ Funcionalidades do Admin:
 - fila do admin
 - detalhe administrativo da solicitação
 - cadastro/edição de arquivo
+- alterar senha e perfil (`/alterar-senha`, `/perfil`) e recuperação de senha (`/esqueci-senha`, `/redefinir-senha`)
+- gestão de usuários (`/usuarios`; Specs 27 e 28), por capability
 
 ---
 
@@ -147,7 +149,7 @@ A solução será construída com arquitetura simples baseada em **Vue + Firebas
 - **Cloud Firestore** para dados
 - **Cloud Storage** para arquivos
 - **Firebase Hosting** para publicação
-- **Cloud Functions** (Node 22) para lógica privilegiada: sincronização de claims e envio de notificações
+- **Cloud Functions** (Node 22) para lógica privilegiada: sincronização de claims, envio de notificações e gestão de usuários
 - **Firebase Cloud Messaging (Web)** para notificações push
 - **Firebase Security Rules** para autorização
 - **Firebase Emulator Suite** para desenvolvimento e testes locais
@@ -165,6 +167,7 @@ No MVP:
 | Função | Tipo | Região | Estado |
 |---|---|---|---|
 | `syncClaimsFromUsuario` | callable; sincroniza Custom Claims (Spec 17/23) | `us-central1` | publicada |
+| `usuariosListar`, `usuariosSetoresElegiveis`, `usuariosDetalhar`, `usuariosCriar`, `usuariosEditar`, `usuariosAlterarStatus`, `usuariosOperacao` | callables de gestão de usuários (Spec 27), em `functions/usuarios/`; autorizam pelo documento atual do executor, com escopo por setor em comum (`functions/usuarios/escopo.js`) | `southamerica-east1` | implementadas, **não publicadas** |
 | `notificarSolicitacaoCriada`, `notificarSolicitacaoAtualizada` | triggers de `solicitacoes`; enviam push FCM por FID quando a solicitação é criada, assumida ou concluída (Spec 25) | `southamerica-east1` (a do Firestore) | implementadas, **não publicadas** |
 
 As funções de notificação não escrevem em `solicitacoes` e não criam coleção de auditoria de envios. O estado vivo de publicação fica em `docs/decisoes/status-execucao.md`.
@@ -191,6 +194,8 @@ Campos principais:
 - `ids_setor`
 - `capabilities`
 - `primeiro_acesso`
+- `sessao_valida_desde`
+- `operacao_pendente`
 - `data_criacao`
 - `data_atualizacao`
 
@@ -311,6 +316,7 @@ Campos principais:
 - `arquivos/{id_arquivo}/auditoria`
 - `solicitacoes/{id_solicitacao}/auditoria`
 - `usuarios/{id_usuario}/fcm_ids` (registro de instalações FCM, Spec 25)
+- `usuarios/{id_usuario}/auditoria` (só servidor, Spec 27)
 
 > A auditoria de solicitações é append-only (`acao`, `id_usuario`,
 > `status_anterior`, `status_novo`, `data`) e registra os eventos do fluxo
@@ -351,6 +357,8 @@ implementação. Em desenvolvimento aponta para o **Storage emulator local**; em
 produção aponta para o **Cloud Storage real**. A seleção de destino fica isolada
 na camada de infraestrutura, controlada por `VITE_APP_MODE` (`emulador` |
 `producao`).
+
+Em `emulador` o app não precisa de chave alguma: usa valores fixos (`emulador-local`), ignora `VITE_FIREBASE_*` e não carrega gtag, Analytics nem FCM. As chaves reais só existem no `.env.prod` (`npm run build:prod`).
 
 ### Invariantes de arquitetura (ambos os modos)
 - a interface e os casos de uso são idênticos nos dois modos;
@@ -398,7 +406,8 @@ em produção está registrada em `docs/decisoes/dia-da-virada.md`.
 - Usuário vê apenas as próprias solicitações;
 - Admin vê e trata solicitações dos setores em que atua (`solicitacoes_agir_setor`); quem só tem `solicitacoes_ver_setor` (somente leitura) consulta fila, detalhe e histórico, mas não grava solicitação nem auditoria;
 - o anexo final da solicitação é legível apenas pelo próprio solicitante (nem o admin lê); apenas o admin do setor o envia;
-- uma vez assumida, a solicitação só pode ser alterada pelo responsável que a assumiu.
+- uma vez assumida, a solicitação só pode ser alterada pelo responsável que a assumiu;
+- `governanca`, `usuarios_operacoes` e `usuarios/{uid}/auditoria` não têm acesso pelo cliente; criar, editar e ativar/desativar usuário só pelas callables `usuarios*`, sempre dentro dos setores em comum com o executor.
 
 ### Proteção operacional
 - arquivos não serão públicos;
@@ -506,13 +515,17 @@ O desenvolvimento será **assistido por agente de IA**, com uso do **Kiro** como
 - `src/modulos/solicitacoes`
 - `src/modulos/autenticacao`
 - `src/modulos/admin`
+- `src/modulos/usuarios`
+- `src/enums`
 - `src/servicos/firebase`
 - `src/servicos/repositorios`
 - `src/servicos/casos_de_uso`
 - `src/componentes`
 - `src/composables`
 - `src/router`
-- `src/tests`
+- `functions` e `functions/usuarios` (Cloud Functions; pacote isolado)
+- `scripts` (seed do emulador)
+- `tests` (`unit`, `regras`, `integracao`)
 
 ---
 
@@ -557,6 +570,8 @@ Objetivo: garantir consistência visual, acelerar implementação e reduzir retr
 
 ### Abordagem
 - uso do **Firebase Emulator Suite**;
+- testes automatizados: `npm run test:unit` (sem emulador) e, em container (`Dockerfile.rules-test`), regras (`tests/regras`) e integração com Auth e Firestore (`tests/integracao`);
+- cenários de regressão manual em `docs/regressao/`;
 - testes manuais guiados pelos fluxos críticos;
 - validação humana do código assistido por IA;
 - verificação de segurança em Firestore e Storage.
@@ -566,7 +581,7 @@ Objetivo: garantir consistência visual, acelerar implementação e reduzir retr
 ## 18. Fora de escopo do MVP
 - geração automática de fichas;
 - preenchimento automático de PDFs;
-- gestão completa de usuários por interface;
+- gestão de usuários além do módulo `/usuarios` (edição de setores de usuário existente, hierarquia Regional/Administração);
 - múltiplos perfis ativos na interface;
 - múltiplos anexos por solicitação;
 - comentários internos separados dos públicos;

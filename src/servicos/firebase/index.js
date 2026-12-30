@@ -11,7 +11,7 @@ const app = initializeApp(firebaseConfig)
 export const auth = getAuth(app)
 export const db = getFirestore(app)
 export const storage = getStorage(app)
-export const functions = getFunctions(app)
+export const functionsUsuarios = getFunctions(app, 'southamerica-east1')
 
 if (usarEmuladores) {
   // Usa o mesmo host pelo qual a página foi aberta (localhost no PC,
@@ -22,15 +22,13 @@ if (usarEmuladores) {
   connectAuthEmulator(auth, `http://${hostEmulador}:9099`, { disableWarnings: true })
   connectFirestoreEmulator(db, hostEmulador, 8080)
   connectStorageEmulator(storage, hostEmulador, 9199)
-  connectFunctionsEmulator(functions, hostEmulador, 5001)
+  connectFunctionsEmulator(functionsUsuarios, hostEmulador, 5001)
 }
 
 // Log do modo ativo na inicialização, tornando explícito o destino da
 // infraestrutura de arquivos (sempre SDK real).
 {
-  const destinoArquivos = usarEmuladores
-    ? 'Storage emulator local'
-    : 'Storage de produção'
+  const destinoArquivos = usarEmuladores ? 'Storage emulator local' : 'Storage de produção'
 
   console.info(
     `[Secretaria Musical] Modo=${MODO_APP} | emuladores=${usarEmuladores ? 'ligados' : 'desligados'} | arquivos → ${destinoArquivos}`,

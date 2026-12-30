@@ -8,93 +8,97 @@
     <Transition name="form-estado" mode="out-in">
       <EstadoCarregando v-if="carregandoInicial" key="carregando" texto="Carregando arquivo..." />
 
+      <MensagemFeedback v-else-if="erroCarga" key="erro-carga" tipo="erro">
+        {{ erroCarga }}
+      </MensagemFeedback>
+
       <MensagemFeedback v-else-if="bloqueado" key="bloqueado" tipo="erro">
         Você não tem permissão para editar este arquivo global.
       </MensagemFeedback>
 
       <BaseCard v-else key="form">
         <form class="form" @submit.prevent="salvar">
-        <BaseInput
-          v-model="form.titulo"
-          rotulo="Título"
-          placeholder="Título do documento"
-          :erro="erros.titulo"
-        />
-
-        <BaseSelect
-          v-model="form.tipo"
-          rotulo="Tipo"
-          placeholder="Selecione o tipo"
-          :opcoes="opcoesTipo"
-          :erro="erros.tipo"
-        />
-
-        <BaseSelect
-          v-model="form.arquivo_privado"
-          rotulo="Visibilidade"
-          :opcoes="opcoesVisibilidade"
-          :erro="erros.arquivo_privado"
-        />
-
-        <!-- Escopo do arquivo (Spec 18). Governança de UI:
-             - quem gerencia global: controla o escopo (checkbox + select de setor);
-             - demais: sem controles (escopo sempre = setor ativo), apenas um aviso. -->
-        <div v-if="podeGlobal" class="escopo">
-          <label class="escopo__check">
-            <input
-              type="checkbox"
-              :checked="form.restringir"
-              @change="aoAlternarRestringir($event.target.checked)"
-            />
-            <span>Restringir o arquivo ao setor</span>
-          </label>
-
-          <BaseSelect
-            v-model="form.id_setor"
-            rotulo="Setor"
-            placeholder="Selecione o setor"
-            :opcoes="opcoesSetor"
-            :disabled="!form.restringir"
-            :erro="erros.id_setor"
+          <BaseInput
+            v-model="form.titulo"
+            rotulo="Título"
+            placeholder="Título do documento"
+            :erro="erros.titulo"
           />
 
-          <Transition name="dica" mode="out-in">
-            <p v-if="form.restringir" key="setor" class="escopo__dica-setor">
-              <IconeBiblioteca class="escopo__dica-icone" aria-hidden="true" />
-              Visível apenas no setor selecionado.
-            </p>
-            <p v-else key="global" class="escopo__dica-global">
-              <IconeGlobal class="escopo__dica-icone" aria-hidden="true" />
-              Arquivo global: visível em todos os setores.
-            </p>
-          </Transition>
-        </div>
+          <BaseSelect
+            v-model="form.tipo"
+            rotulo="Tipo"
+            placeholder="Selecione o tipo"
+            :opcoes="opcoesTipo"
+            :erro="erros.tipo"
+          />
 
-        <MensagemFeedback v-else tipo="info">
-          Este arquivo ficará restrito ao setor ativo: {{ nomeSetorAtivo }}.
-        </MensagemFeedback>
+          <BaseSelect
+            v-model="form.arquivo_privado"
+            rotulo="Visibilidade"
+            :opcoes="opcoesVisibilidade"
+            :erro="erros.arquivo_privado"
+          />
 
-        <UploaderArquivo
-          :rotulo="ehEdicao ? 'Substituir arquivo (opcional)' : 'Arquivo'"
-          :texto-padrao="ehEdicao ? 'Manter arquivo atual' : 'Selecionar arquivo'"
-          :accept="accept"
-          :hint="hint"
-          :erro="erros.arquivo"
-          @selecionar="aoSelecionarArquivo"
-        />
+          <!-- Escopo do arquivo (Spec 18). Governança de UI:
+             - quem gerencia global: controla o escopo (checkbox + select de setor);
+             - demais: sem controles (escopo sempre = setor ativo), apenas um aviso. -->
+          <div v-if="podeGlobal" class="escopo">
+            <label class="escopo__check">
+              <input
+                type="checkbox"
+                :checked="form.restringir"
+                @change="aoAlternarRestringir($event.target.checked)"
+              />
+              <span>Restringir o arquivo ao setor</span>
+            </label>
 
-        <MensagemFeedback v-if="mensagemErro" tipo="erro">{{ mensagemErro }}</MensagemFeedback>
-        <MensagemFeedback v-if="mensagemSucesso" tipo="sucesso">{{
-          mensagemSucesso
-        }}</MensagemFeedback>
+            <BaseSelect
+              v-model="form.id_setor"
+              rotulo="Setor"
+              placeholder="Selecione o setor"
+              :opcoes="opcoesSetor"
+              :disabled="!form.restringir"
+              :erro="erros.id_setor"
+            />
 
-        <div class="form__acoes acoes-responsivas">
-          <BaseBotao type="submit" :carregando="salvando" :disabled="!!erros.arquivo">
-            {{ ehEdicao ? 'Salvar alterações' : 'Cadastrar arquivo' }}
-          </BaseBotao>
-        </div>
-      </form>
-    </BaseCard>
+            <Transition name="dica" mode="out-in">
+              <p v-if="form.restringir" key="setor" class="escopo__dica-setor">
+                <IconeBiblioteca class="escopo__dica-icone" aria-hidden="true" />
+                Visível apenas no setor selecionado.
+              </p>
+              <p v-else key="global" class="escopo__dica-global">
+                <IconeGlobal class="escopo__dica-icone" aria-hidden="true" />
+                Arquivo global: visível em todos os setores.
+              </p>
+            </Transition>
+          </div>
+
+          <MensagemFeedback v-else tipo="info">
+            Este arquivo ficará restrito ao setor ativo: {{ nomeSetorAtivo }}.
+          </MensagemFeedback>
+
+          <UploaderArquivo
+            :rotulo="ehEdicao ? 'Substituir arquivo (opcional)' : 'Arquivo'"
+            :texto-padrao="ehEdicao ? 'Manter arquivo atual' : 'Selecionar arquivo'"
+            :accept="accept"
+            :hint="hint"
+            :erro="erros.arquivo"
+            @selecionar="aoSelecionarArquivo"
+          />
+
+          <MensagemFeedback v-if="mensagemErro" tipo="erro">{{ mensagemErro }}</MensagemFeedback>
+          <MensagemFeedback v-if="mensagemSucesso" tipo="sucesso">{{
+            mensagemSucesso
+          }}</MensagemFeedback>
+
+          <div class="form__acoes acoes-responsivas">
+            <BaseBotao type="submit" :carregando="salvando" :disabled="!!erros.arquivo">
+              {{ ehEdicao ? 'Salvar alterações' : 'Cadastrar arquivo' }}
+            </BaseBotao>
+          </div>
+        </form>
+      </BaseCard>
     </Transition>
   </ContainerPagina>
 </template>
@@ -156,6 +160,7 @@ const ehEdicao = computed(() => !!route.params.id)
 // vazio por um frame antes do fetch (evita o flash vazio → carrega → preenchido).
 const carregandoInicial = ref(!!route.params.id)
 const bloqueado = ref(false)
+const erroCarga = ref('')
 const salvando = ref(false)
 const mensagemErro = ref('')
 const mensagemSucesso = ref('')
@@ -293,7 +298,11 @@ async function salvar() {
     const escopo =
       podeGlobal.value && !form.restringir ? ESCOPO_ARQUIVO.GLOBAL : ESCOPO_ARQUIVO.SETOR
     const idSetor =
-      escopo === ESCOPO_ARQUIVO.SETOR ? (podeGlobal.value ? form.id_setor : estado.setorAtivo) : null
+      escopo === ESCOPO_ARQUIVO.SETOR
+        ? podeGlobal.value
+          ? form.id_setor
+          : estado.setorAtivo
+        : null
     const dados = {
       escopo,
       id_setor: idSetor,
@@ -334,7 +343,7 @@ onMounted(async () => {
     const doc = await obterArquivo(route.params.id)
 
     if (!doc) {
-      mensagemErro.value = 'Arquivo não encontrado.'
+      erroCarga.value = 'Arquivo não encontrado.'
       return
     }
 
@@ -363,7 +372,7 @@ onMounted(async () => {
       id_setor: form.id_setor,
     }
   } catch {
-    mensagemErro.value = 'Não foi possível carregar o arquivo.'
+    erroCarga.value = 'Não foi possível carregar o arquivo.'
   } finally {
     carregandoInicial.value = false
   }

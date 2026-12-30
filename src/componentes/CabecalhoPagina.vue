@@ -61,12 +61,17 @@ function aoClicarVoltar() {
 <style scoped>
 .cabecalho {
   display: flex;
-  align-items: flex-start;
+  /* Sem espaço para título e ações lado a lado (celular estreito, título longo com
+     ação junto ao título), as ações descem para a linha de baixo em vez de espremer
+     ou cortar o título. */
+  flex-wrap: wrap;
+  align-items: center;
   justify-content: space-between;
   gap: var(--espaco-md);
   margin-bottom: var(--espaco-lg);
 }
 .cabecalho__esquerda {
+  flex: 1 1 10rem;
   display: flex;
   align-items: flex-start;
   gap: var(--espaco-sm);
@@ -87,6 +92,9 @@ function aoClicarVoltar() {
   width: 22px;
   height: 22px;
 }
+.cabecalho__texto {
+  min-width: 0;
+}
 .cabecalho__titulo {
   margin: 0;
   font-size: var(--fonte-tamanho-xl);
@@ -99,6 +107,6 @@ function aoClicarVoltar() {
 .cabecalho__acoes {
   flex-shrink: 0;
   display: flex;
-  gap: var(--espaco-md);
+  gap: var(--espaco-sm);
 }
 </style>

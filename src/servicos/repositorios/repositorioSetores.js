@@ -4,7 +4,7 @@ import { doc, getDoc } from 'firebase/firestore'
 import { db } from '@/servicos/firebase'
 
 // Obtém um setor por id. Retorna { id_setor, nome, ... } ou null.
-export async function obterSetor(idSetor) {
+async function obterSetor(idSetor) {
   const snap = await getDoc(doc(db, 'setores', idSetor))
   if (!snap.exists()) {
     return null
@@ -18,7 +18,7 @@ export async function obterNomesSetores(ids) {
   await Promise.all(
     (ids || []).map(async (id) => {
       const setor = await obterSetor(id)
-      mapa[id] = setor?.nome || id // fallback para o id se não encontrar
+      mapa[id] = setor?.nome || id
     }),
   )
   return mapa

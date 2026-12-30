@@ -5,7 +5,7 @@ import { calcularDiferenca } from './diferenca.js'
 import { exigirEmailDisponivel } from './emailDisponivel.js'
 import { CODIGO, ErroUsuarios } from './erros.js'
 import { lerExecutorNaTransacao } from './executor.js'
-import { alvoDentroDoEscopo } from './escopo.js'
+import { compartilhaSetor } from './escopo.js'
 import { TIPO_OPERACAO } from './operacoes.js'
 import { executarOperacaoSensivel } from './operacaoSensivel.js'
 import { referenciaUsuario } from './referencias.js'
@@ -35,7 +35,7 @@ async function editarCadastro({ db, executor }, { idUsuario, versao, alteracoes 
 
     if (
       !snapshotAlvo.exists ||
-      !alvoDentroDoEscopo(executor.setores, snapshotAlvo.data().ids_setor)
+      !compartilhaSetor(executor.setores, snapshotAlvo.data().ids_setor)
     ) {
       throw new ErroUsuarios(CODIGO.ESCOPO_NEGADO)
     }

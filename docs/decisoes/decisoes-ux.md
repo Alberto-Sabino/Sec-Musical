@@ -29,6 +29,22 @@ aqui explicamos as escolhas.
   mobile os botões empilham em largura total; no desktop ficam lado a lado com a
   ação destrutiva à direita. É uma classe utilitária única, reaproveitada em
   formulários, detalhes e modais.
+- **CTA principal de criação centralizado** (2026-12-30): toda tela que cria algo
+  ("Novo arquivo", "Nova solicitação", "Novo usuário") tem um único botão de criar,
+  o `BotaoCriar`. No desktop ele é o botão primário do cabeçalho, com "+" e o texto
+  completo. No celular ele vira um **botão flutuante** no canto inferior direito,
+  acima da barra, com "+" e o texto curto ("Novo"/"Nova") e uma sombra pequena
+  (`--sombra-flutuante`). A mesma ação não se repete na tela: o "Nova solicitação"
+  do estado vazio de Minhas solicitações foi removido. Motivo: no celular, o botão
+  no cabeçalho descia para baixo do título e virava um bloco pesado no topo; o botão
+  flutuante fica sempre ao alcance do polegar e o topo da tela fica limpo.
+- **Troca entre Fila e Minhas solicitações** (2026-12-30): para quem vê as duas,
+  um ícone no cabeçalho, à direita do título, sem cara de botão e sem texto (o
+  destino fica no nome acessível e na dica ao passar o mouse; um texto curto
+  "Fila"/"Minhas" junto do ícone foi testado e descartado). Substitui os botões com texto longo que
+  quebravam o cabeçalho no celular.
+- **Filtros de status no celular**: os chips ficam numa linha só, com rolagem
+  horizontal até a borda da tela, para não ocupar duas linhas no topo.
 - **Hierarquia de botões**: um CTA primário por contexto; apoio é secundário;
   destrutivo usa `destrutivo` (ou `destrutivo-sutil`, sem preenchimento, nas
   ações por item de lista, para pesar menos que a ação principal).
@@ -40,6 +56,13 @@ aqui explicamos as escolhas.
   informações". As ações da conta ficam agrupadas lá, mantendo o topo da home
   enxuto. Telas de conta ficam fora do conceito de módulo (sem barra inferior) e
   usam o `← Voltar` do cabeçalho via a prop `voltar` do `CabecalhoPagina`.
+
+- **Módulo Usuários** (Spec 28): quarto item da barra inferior, visível só com `usuarios_ver`
+  ou `usuarios_gerenciar`. Lista com cabeçalhos ordenáveis (ordenação no servidor, sem
+  total nem páginas numeradas) e linhas empilhadas no celular. Quem só visualiza não vê
+  coluna de ação; todo usuário da lista tem ação de detalhes. No detalhe, os setores são só leitura. Confirmações
+  usam `ModalConfirmacao` sobre `ModalFormulario` com um único focus trap; aviso de
+  impacto administrativo usa texto padrão sobre o fundo de alerta (contraste).
 
 ## Estados de carregamento
 

@@ -2,17 +2,15 @@
   <ContainerPagina>
     <CabecalhoPagina titulo="Biblioteca" :subtitulo="`Setor ativo: ${nomeSetorAtivo}`">
       <template v-if="podeGerenciarBibliotecaSetor" #acoes>
-        <BaseBotao variante="secundario" @click="irParaNovo">Novo arquivo</BaseBotao>
+        <BotaoCriar rotulo="Novo arquivo" rotulo-curto="Novo" @click="irParaNovo" />
       </template>
     </CabecalhoPagina>
 
-    <!-- Busca por nome (só na tela inicial) -->
     <form class="busca" @submit.prevent="buscar">
       <BaseInput v-model="termo" rotulo="Buscar" placeholder="Buscar por nome do arquivo" />
       <BaseBotao type="submit" :disabled="!termo.trim()">Buscar</BaseBotao>
     </form>
 
-    <!-- Cards de tipo -->
     <ul class="tipos">
       <li v-for="t in tipos" :key="t.valor">
         <BaseCard class="tipo">
@@ -40,6 +38,7 @@ import ContainerPagina from '@/componentes/ContainerPagina.vue'
 import CabecalhoPagina from '@/componentes/CabecalhoPagina.vue'
 import BaseCard from '@/componentes/BaseCard.vue'
 import BaseBotao from '@/componentes/BaseBotao.vue'
+import BotaoCriar from '@/componentes/BotaoCriar.vue'
 import BaseInput from '@/componentes/BaseInput.vue'
 import { usarSessao } from '@/composables/usarSessao'
 import { TIPOS_ARQUIVO } from '@/servicos/casos_de_uso/biblioteca'

@@ -1,6 +1,6 @@
 import { setDoc, doc } from 'firebase/firestore'
 
-export const AUTH_TIME_PADRAO = 1
+const AUTH_TIME_PADRAO = 1
 
 export function contextoAutenticado(testEnv, uid, claims = {}) {
   return testEnv.authenticatedContext(uid, { auth_time: AUTH_TIME_PADRAO, ...claims })

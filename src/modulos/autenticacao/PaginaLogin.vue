@@ -4,8 +4,20 @@
 
     <BaseCard>
       <form class="login" @submit.prevent="enviar">
-        <BaseInput v-model="email" rotulo="E-mail" type="email" placeholder="seu@email.com" />
-        <BaseInput v-model="senha" rotulo="Senha" type="password" placeholder="Sua senha" />
+        <BaseInput
+          v-model="email"
+          rotulo="E-mail"
+          type="email"
+          placeholder="seu@email.com"
+          autocomplete="username"
+        />
+        <BaseInput
+          v-model="senha"
+          rotulo="Senha"
+          type="password"
+          placeholder="Sua senha"
+          autocomplete="current-password"
+        />
 
         <MensagemFeedback v-if="mensagemErro" tipo="erro">
           {{ mensagemErro }}
