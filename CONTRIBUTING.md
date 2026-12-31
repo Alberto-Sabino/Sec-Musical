@@ -206,8 +206,8 @@ Coisas que você vai encontrar e é bom seguir para manter a consistência:
 - **Emulador é persistente**: os dados ficam num volume Docker (exporta ao
   derrubar, importa ao subir). Para começar limpo, remova o volume — ver
   `docs/guias/setup-local.md`.
-- **Publicação.** Storage e a callable de claims já estão em produção; as funções de
-  notificação e as callables `usuarios*` ainda não. Estado: `docs/decisoes/status-execucao.md`. Ordem de
+- **Publicação.** Storage, as funções de notificação e as callables `usuarios*` estão em
+  produção. Estado: `docs/decisoes/status-execucao.md`. Ordem de
   publicação das callables de usuários: `docs/guias/gestao-usuarios-operacao.md`.
 
 ## Como evoluir (autorização e novos recursos)

@@ -1,7 +1,7 @@
 # Spec 26 — Presets de capabilities
 
 **Projeto:** Secretaria Musical / Portal Musical (Vue + Firebase)  
-**Status:** implementada e validada localmente em 29 de dezembro de 2026, na branch `feature/v0.8.0` (a primeira implementação, de 24 de novembro de 2026, foi perdida sem commit e refeita a partir desta spec); **regressão manual no navegador, publicação em produção, execução do script em produção e aceite funcional (§9.2) pendentes** de autorização específica.  
+**Status:** implementada e validada localmente em 29 de dezembro de 2026, na branch `feature/v0.8.0` (a primeira implementação, de 24 de novembro de 2026, foi perdida sem commit e refeita a partir desta spec); **publicada em produção em 2026-12-31** (Rules e Hosting, junto com as Specs 27 e 28); regressão manual no navegador, execução do script em produção e aceite funcional (§9.2) sem registro.  
 **Data:** 24 de novembro de 2026  
 **Base:** Specs 22–25, contrato vigente de capabilities e decisões de produto desta discussão. Confirmar o estado real do repositório antes de implementar.
 
@@ -315,9 +315,9 @@ Registrar evidência, impacto e pergunta específica. Não substituir decisão h
 - Setor ativo: `usarSessao().podeAlternarSetor` e `setorAtivo.js` não dependem de capability; a lista de usuários da Spec 28 opera sobre todos os `ids_setor` do gestor, não sobre o setor ativo.
 - `syncClaimsFromUsuario` não foi alterada (política de sincronização é da Spec 27 §3.1).
 
-**Publicação e rollback.** Nada foi publicado nem executado em produção. Plano, teste controlado e reversão: `docs/guias/guia-publicacao-piloto.md` §10. A publicação afeta Hosting e regras do Firestore; Storage, índices e Functions não mudam.
+**Publicação e rollback.** Publicada em 2026-12-31 (ver status abaixo). Reversão: `docs/guias/gestao-usuarios-operacao.md`. A publicação afeta Hosting e regras do Firestore; Storage, índices e Functions não mudam.
 
-**Status de deploy/provisionamento:** **pendente** (aguarda autorização específica).
+**Status de deploy/provisionamento:** Rules e Hosting publicados em 2026-12-31 com as Specs 27 e 28. Execução do script em produção: sem registro.
 
 **Nota posterior (Spec 27, 2026-12-29).** Os números e arquivos acima são os da entrega da Spec 26 (commit `660d7c2`). A Spec 27 alterou depois as Rules (barreira de sessão), o seed, o script de criação (campos `sessao_valida_desde` e `operacao_pendente`; preset com `usuarios_gerenciar` exige `governanca/usuarios`) e a suíte de regras (218 testes). A Spec 26 pode ser publicada isolada a partir do commit `660d7c2`; publicar o estado atual da branch exige antes o bootstrap da Spec 27 (`docs/guias/gestao-usuarios-operacao.md`).
 

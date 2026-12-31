@@ -1,7 +1,7 @@
 # Spec 27 — Fundação segura para gestão de usuários
 
 **Projeto:** Secretaria Musical / Portal Musical — Vue + Firebase  
-**Status:** fundação implementada e validada localmente em 29 de dezembro de 2026 (branch `feature/v0.9.0`, sem commit); **publicação, bootstrap, IAM do Storage, validação em produção, regressão no navegador e Spec 28 pendentes**.  
+**Status:** fundação implementada e validada localmente em 29 de dezembro de 2026 (branch `feature/v0.9.0`, sem commit); **publicada em produção em 2026-12-31** (índices, Rules, Functions e Hosting, com a Spec 28), com smoke por usuário fictício; evidências de produção que o emulador não prova seguem sem registro.  
 **Revisão:** 29 de dezembro de 2026, por decisão do responsável: o gestor administra **todo usuário que compartilhe ao menos um setor com ele**, mesmo que o usuário tenha outros setores fora do alcance do gestor. **Os setores de um usuário existente não são editáveis pelo módulo** (alteração manual no Firestore, caso rara). Os setores continuam sendo definidos na criação, e só entre os setores do gestor. O detalhe exibe todos os setores do usuário, com nome. Onde esta spec disser "contenção integral", "escopo integral" ou "alvo parcialmente fora do alcance", vale esta regra.  
 **Data:** 25 de novembro de 2026  
 **Base:** documento mestre, steering 01–05, Specs 13, 16–17, 19–26, contrato vigente de capabilities e decisões de produto desta discussão.  

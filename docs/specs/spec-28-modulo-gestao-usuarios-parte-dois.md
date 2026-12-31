@@ -1,7 +1,7 @@
 # Spec 28 — Interface e conclusão do módulo de gestão de usuários
 
 **Projeto:** Secretaria Musical / Portal Musical — Vue + Firebase  
-**Status:** implementada e validada localmente em 29 de dezembro de 2026 (branch `feature/v0.9.0`, sem commit), **sem validação no navegador**; regressão manual, publicação e aceite em produção pendentes.  
+**Status:** implementada e validada localmente em 29 de dezembro de 2026 (branch `feature/v0.9.0`, sem commit), regredida no navegador; **publicada em produção em 2026-12-31**, com smoke por usuário fictício criado e com capabilities alteradas pelo módulo. Remapeamento dos 2 usuários reais e demais cenários PENDENTE de `docs/regressao/usuarios.md` seguem abertos.  
 **Revisão:** 29 de dezembro de 2026, por decisão do responsável: o gestor administra **todo usuário que compartilhe ao menos um setor com ele**, mesmo que o usuário tenha outros setores fora do alcance do gestor. **Os setores de um usuário existente não são editáveis pelo módulo** (alteração manual no Firestore, caso rara). Os setores continuam sendo definidos na criação, e só entre os setores do gestor. O detalhe exibe todos os setores do usuário, com nome. Onde esta spec disser "contenção integral", "escopo integral" ou "alvo parcialmente fora do alcance", vale esta regra.  
 **Revisão de layout e regras (30 de dezembro de 2026):** a §19 é normativa e prevalece sobre as §§1, 4–8 e 10 onde divergir. Em especial: criação e edição são **páginas**, não modal; a lista tem busca server-side por nome ou cargo e total; a ação da lista é **editar**; setores na criação usam autocomplete múltiplo; validação em tempo real com máscara de celular.  
 **Data:** 25 de novembro de 2026  
@@ -427,7 +427,7 @@ Parar, registrar evidência, impacto e pergunta objetiva se:
 
 **Riscos.** Senha provisória `senha123` até o primeiro acesso (nunca exibida). Edição manual no Console fora do protocolo diverge o contador de gestores (relatado pelo bootstrap). Ordenar por coluna omite documentos sem o campo.
 
-**Produção:** pendente (publicação na ordem de `docs/guias/gestao-usuarios-operacao.md`, bootstrap, IAM, regressão manual e remapeamento dos 2 usuários reais pelo módulo). **Spec de senha automática e e-mail de boas-vindas:** posterior.
+**Produção:** publicada em 2026-12-31; smoke feito. Pendente: remapeamento dos 2 usuários reais pelo módulo. **Spec de senha automática e e-mail de boas-vindas:** posterior.
 
 ---
 

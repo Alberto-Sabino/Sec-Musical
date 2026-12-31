@@ -9,7 +9,13 @@ Não registrar intenção como se fosse entrega concluída.
 
 ---
 
-### Estado atual (2026-12-29, branch `feature/v0.9.0`, Specs 27 e 28 e as revisões abaixo sem commit)
+### Publicação das Specs 26, 27 e 28 (2026-12-31)
+- Publicados em `sec-musical-mvp`: índices e Rules do Firestore, Rules do Storage, Functions (callables `usuarios*`) e Hosting, nesta ordem. Informado pelo responsável: tudo implantado sem erro.
+- Smoke em produção: usuário fictício criado pelo módulo `/usuarios` e capabilities dele alteradas pelo módulo, com sucesso.
+- Não detalhado pelo responsável: bootstrap, IAM do Storage→Firestore e a remoção em produção de `syncClaimsFromUsuario`. Os dois primeiros ficaram operacionais, pois o módulo e o smoke funcionaram. Registrar a evidência de cada um se for necessário auditar.
+- Pendências: remapear os 2 usuários reais pelo módulo; demais cenários PENDENTE de `docs/regressao/usuarios.md`; monitorar leituras, escritas e custo (cada operação sensível faz de 10 a 15 leituras e escritas); evidências de produção que o emulador não prova (`checkRevoked`, refresh revogado, assinatura do token); senha gerada e e-mail de boas-vindas (spec futura).
+
+### Estado atual (2026-12-29, branch `feature/v0.9.0`; as Specs 27 e 28 foram publicadas em 2026-12-31, ver acima)
 - Funciona e validado: gestão de usuários ponta a ponta (lista, ordenação, detalhe, edição, criação, ativar e desativar, primeiro acesso, sessão encerrada por alteração de acesso), com callables reais no emulador (`firebase-tools` 16.0.1, JRE 25).
 - Ambiente local sem produção: `VITE_APP_MODE=emulador` não usa chave nem credencial (`emulador-local`), não carrega gtag, Analytics nem FCM.
 - Testes: unitários 337 (336 ok, 1 ignorado por `.env.prod` ausente), regras 218/218, integração 36/36 (Docker: `docker build -f Dockerfile.rules-test` + `docker run`), eslint e build ok.
@@ -25,26 +31,26 @@ Não registrar intenção como se fosse entrega concluída.
 - Correções da regressão: redirecionamento ao login quando a sessão termina, login de conta sem documento (tela em branco), edição de arquivo inexistente, timeout de 20 s nas callables de usuários, gtag só em produção, favicon, `autocomplete` nos campos de senha.
 
 ### Spec 28 — Interface do módulo de gestão de usuários
-- Status: **implementada, validada localmente e regredida no navegador em 2026-12-29 (sem commit)**; publicação pendente — `docs/specs/spec-28-modulo-gestao-usuarios-parte-dois.md` §18
+- Status: **implementada, validada localmente e regredida no navegador em 2026-12-29; publicada em produção em 2026-12-31 (Firestore índices e Rules, Storage Rules, Functions e Hosting) e validada por smoke com usuário fictício criado e com capabilities alteradas pelo módulo** — `docs/specs/spec-28-modulo-gestao-usuarios-parte-dois.md` §18
 - Feito: rota `/usuarios` (guard OU), card na home e barra reativa; lista com ordenação no servidor e paginação por cursor; modal de detalhes, edição e criação com confirmações, proteção da própria conta e resultado incerto; `BaseSwitch`, `ChipsSelecao`, `ModalFormulario` e pilha de modais (no `MASTER.md`)
 - Contrato: `usuariosListar` com `ordenar_por` e `direcao`; seis índices compostos de `usuarios`
-- Pendências: cenários PENDENTE em `docs/regressao/usuarios.md` (só `usuarios_ver`, paginação com várias páginas, conflito e resultado incerto na interface, 375 px, `prefers-reduced-motion`); publicar na ordem de `gestao-usuarios-operacao.md`
+- Pendências: cenários PENDENTE em `docs/regressao/usuarios.md` (só `usuarios_ver`, paginação com várias páginas, conflito e resultado incerto na interface, 375 px, `prefers-reduced-motion`); remapear os 2 usuários reais
 
 ### Spec 27 — Fundação segura para gestão de usuários (server-side)
-- Status: **implementada e validada localmente em 2026-12-29 (branch `feature/v0.9.0`, sem commit)**; sem interface (Spec 28). **Publicação, bootstrap, IAM do Storage→Firestore, validação em produção e regressão no navegador pendentes** — `docs/specs/spec-27-modulo-gestao-usuarios-parte-um.md` §18 e `docs/guias/gestao-usuarios-operacao.md`
+- Status: **implementada e validada localmente em 2026-12-29 (branch `feature/v0.9.0`); publicada em produção em 2026-12-31 (Firestore índices e Rules, Storage Rules, Functions e Hosting) e validada por smoke com usuário fictício criado e com capabilities alteradas pelo módulo**. Evidências de produção que o emulador não prova seguem sem registro — `docs/specs/spec-27-modulo-gestao-usuarios-parte-um.md` §18 e `docs/guias/gestao-usuarios-operacao.md`
 - Feito: sete callables `usuarios*` (`southamerica-east1`) e `syncClaimsFromUsuario` restrita a `usuarios_gerenciar`/escopo; barreira de sessão (`usuarios.sessao_valida_desde` + `auth_time`) nas Rules do Firestore e do Storage; `governanca/usuarios` (último gestor), `usuarios_operacoes` (idempotência e estados) e auditoria append-only; detecção de sessão obsoleta no cliente
 - Contrato novo: campos `sessao_valida_desde` e `operacao_pendente` em `usuarios`; coleções `governanca` e `usuarios_operacoes`; subcoleção `usuarios/{uid}/auditoria`; índice `usuarios` (`ids_setor` + `nome_completo`). Documentos sem `sessao_valida_desde` são negados pelas Rules: o bootstrap precisa rodar antes
 - Validação: test:unit 274 (273 ok, 1 ignorado), regras via Docker 218/218, integração com emuladores 32/32 (hoje: 337 unitários e 36 de integração), script de criação 151/151, bootstrap 6/6, eslint e builds ok
 - Sem evidência até produção: diferença `checkRevoked`, recusa do refresh revogado, assinatura do token, IAM e custo; `onCall` sem teste ponta a ponta no emulador de Functions
-- Pendências: publicar na ordem de `gestao-usuarios-operacao.md`; conceder o papel IAM (autorização específica); cadastrar o primeiro gestor no Console; remapear os 2 usuários de produção pelo módulo (Spec 28)
+- Pendências: remapear os 2 usuários de produção pelo módulo (Spec 28)
 
 ### Spec 26 — Presets de capabilities, setor ativo, somente leitura e script de criação de usuários
-- Status: **implementada e validada localmente em 2026-12-29 (branch `feature/v0.8.0`, working tree sem commit)**; a primeira implementação (2026-11-24) foi perdida sem commit e refeita do zero a partir da spec. **Publicação, execução do script em produção, regressão manual no navegador e aceite funcional (§9.2) pendentes** — `docs/specs/spec-26-presets-capabilities.md` §11
+- Status: **implementada e validada localmente em 2026-12-29 (branch `feature/v0.8.0`); publicada em produção em 2026-12-31 junto com as Specs 27 e 28** (Rules e Hosting); a primeira implementação (2026-11-24) foi perdida sem commit e refeita do zero a partir da spec. Execução do script `criar-usuario.mjs` em produção, regressão manual no navegador e aceite funcional (§9.2) sem registro — `docs/specs/spec-26-presets-capabilities.md` §11
 - Feito: `src/enums/presets.js` (cinco presets = matriz §3, cópias independentes, mapa personalizado validado); setor ativo por vínculo (`setorAtivo.js`, `usarSessao.js`, seletor da home com mais de um setor); fila/detalhe somente leitura (controles de gestão só com `solicitacoes_agir_setor`); guards de rota de Solicitações por capability; seed com contas sintéticas dos presets; `functions/criar-usuario.mjs` (não versionado, uso manual no Cloud Shell)
 - Regra corrigida: `firestore.rules` — a `auditoria` de solicitação aceitava escrita de quem só tinha `solicitacoes_ver_setor` (evidência: teste anti-bypass falhou 198/200 antes da correção, 200/200 depois). Agora exige `solicitacoes_agir_setor` de quem não é o solicitante
 - Validação: test:unit 241 (240 ok, 1 ignorado por `.env.prod` ausente); regras via Docker 200/200; script de criação 149/149 nos emuladores (validação manual, não versionada); eslint OK; build e build:prod OK. `format:check` global segue falhando por arquivos anteriores
 - Produção (informado em 2026-12-29): 2 usuários, ambos admin; serão remapeados pelo módulo de gestão após o lançamento (Specs 27 e 28). Esta entrega não migra nem reclassifica usuários
-- Pendências: regressão manual no navegador; publicação (Hosting + `firestore.rules`) e smoke com contas sintéticas; A2 (Specs 27 e 28) não iniciado
+- Pendências: regressão manual no navegador; A2 entregue pelas Specs 27 e 28
 
 ### Spec 25 — FCM Web com FIDs + envio server-side via Cloud Functions
 - Status: **publicada em produção e validada (desktop e Android) em 2026-11-03**; validação no iOS pendente (depende do PWA instalado na tela de início) — detalhes em `docs/specs/spec-25-firestore-cloud-messages.md` §11
@@ -62,8 +68,8 @@ Não registrar intenção como se fosse entrega concluída.
 ---
 
 ## Estado atual
-- Fase ativa: Sprints 1 a 3 concluídas e Specs 11 a 24 aplicadas (Spec 26 implementada localmente na branch `feature/v0.8.0`, publicação pendente) (Specs 13 a 25 têm entrada própria abaixo, com resultado e validação). **Spec 25** (notificações FCM) publicada em produção em 2026-11-03 e validada em desktop e Android; validação no iOS pendente (PWA na tela de início).
-- Ambiente de produção: **funcional e completo** — Hosting (v0.5.0), Firestore (regras + índices), Authentication, **Cloud Storage real** e a callable `syncClaimsFromUsuario` (`us-central1`, `nodejs20`) publicados, operando e validados; Analytics GA4 ativo. **Não publicado:** os triggers de notificação (Spec 25), o índice de `usuarios` e as regras de `fcm_ids`
+- Fase ativa: Sprints 1 a 3 concluídas e Specs 11 a 24 aplicadas (Specs 26, 27 e 28 publicadas em 2026-12-31) (Specs 13 a 25 têm entrada própria abaixo, com resultado e validação). **Spec 25** (notificações FCM) publicada em produção em 2026-11-03 e validada em desktop e Android; validação no iOS pendente (PWA na tela de início).
+- Ambiente de produção: **funcional e completo** — Hosting (v0.5.0), Firestore (regras + índices), Authentication, **Cloud Storage real** e a callable `syncClaimsFromUsuario` (`us-central1`, `nodejs20`) publicados, operando e validados; Analytics GA4 ativo. Desde 2026-12-31: também as callables `usuarios*`, os índices de `usuarios` e as Rules das Specs 26 a 28. Os triggers de notificação e as regras de `fcm_ids` estão em produção desde 2026-11-03 (Spec 25)
 - Sprints anteriores: Sprint 1 (Spec 09) e Sprint 2 (Spec 10) concluídas; ajustes Spec 11 e Spec 12 aplicados
 - Status geral: **MVP em produção plena (dia da virada concluído)** — ver `docs/decisoes/dia-da-virada.md`
 - **Billing/Blaze:** **ativo**. Cloud Storage real (bucket `sec-musical-mvp.firebasestorage.app` em `southamerica-east1`) e Cloud Functions no ar. Não há mais pendência de Billing.

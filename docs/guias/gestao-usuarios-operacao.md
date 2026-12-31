@@ -1,6 +1,6 @@
 # Gestão de usuários: fundação server-side (Spec 27)
 
-Referência operacional da fundação que a interface da Spec 28 vai consumir. A interface ainda não existe: nada aqui é acessível ao usuário final.
+Referência operacional da fundação consumida pela interface da Spec 28. Publicada em produção em 2026-12-31.
 
 ## O que existe
 
@@ -69,7 +69,7 @@ Completa `sessao_valida_desde: 0` e `operacao_pendente: null` nos usuários que 
 
 **Divergência do contador.** Qualquer edição manual de `ativo` ou `usuarios_gerenciar` no Console não passa pela transação. Rode o bootstrap (simulação): ele relata `divergente` com o total real; corrija `governanca/usuarios.total_gestores_ativos` à mão.
 
-## Ordem de publicação proposta (não executada)
+## Ordem de publicação (executada em 2026-12-31)
 
 1. Spec 26 publicada (ou sequência equivalente) e conferência dos documentos de usuário.
 2. Cadastrar o primeiro gestor pelo Console.
