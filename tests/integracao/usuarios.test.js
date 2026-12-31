@@ -11,7 +11,6 @@ import { alterarStatusDoUsuario, editarUsuario } from '../../functions/usuarios/
 import { CODIGO } from '../../functions/usuarios/erros.js'
 import { carregarExecutor } from '../../functions/usuarios/executor.js'
 import { consultarOperacao, retomarOperacao } from '../../functions/usuarios/operacao.js'
-import { sincronizarClaimsDoUsuario } from '../../functions/usuarios/sincronizarClaims.js'
 import { versaoDoDocumento } from '../../functions/usuarios/versao.js'
 import {
   auth,
@@ -1046,33 +1045,5 @@ test('executor: não autoriza por claims do token, só pelo documento atual', as
       await capturarErro(carregarExecutor({ db, auth, token, capabilitiesAceitas: GESTAO })),
     ),
     CODIGO.SEM_PERMISSAO,
-  )
-})
-
-test('sincronizar claims: exige setor em comum e ausência de pendência', async () => {
-  const dentro = await criarUsuarioDeTeste({
-    email: 'sync@exemplo.test',
-    setores: ['a'],
-    capabilities: capabilitiesCom([CAP.BIBLIOTECA_LER_PUBLICOS]),
-  })
-  const fora = await criarUsuarioDeTeste({ email: 'syncfora@exemplo.test', setores: ['c'] })
-  const parcial = await criarUsuarioDeTeste({ email: 'syncparc@exemplo.test', setores: ['a', 'c'] })
-  await auth.setCustomUserClaims(dentro, { ativo: true, ids_setor: ['a'], caps: [] })
-
-  const resposta = await sincronizarClaimsDoUsuario(contexto(), { uid: dentro })
-
-  assert.deepEqual(resposta, { ok: true })
-  assert.deepEqual((await auth.getUser(dentro)).customClaims.caps, [CAP.BIBLIOTECA_LER_PUBLICOS])
-  assert.equal(
-    codigoDe(await capturarErro(sincronizarClaimsDoUsuario(contexto(), { uid: fora }))),
-    CODIGO.ESCOPO_NEGADO,
-  )
-  assert.deepEqual(await sincronizarClaimsDoUsuario(contexto(), { uid: parcial }), { ok: true })
-
-  await db.collection('usuarios').doc(dentro).update({ operacao_pendente: novoIdOperacao() })
-
-  assert.equal(
-    codigoDe(await capturarErro(sincronizarClaimsDoUsuario(contexto(), { uid: dentro }))),
-    CODIGO.OPERACAO_PENDENTE,
   )
 })

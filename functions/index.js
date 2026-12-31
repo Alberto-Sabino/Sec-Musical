@@ -1,17 +1,11 @@
 // Cloud Functions do Secretaria Musical:
-//  - syncClaimsFromUsuario (callable): sincroniza Custom Claims a partir de usuarios/{uid}
-//    (Specs 17 e 23; docs/guias/claims-e-sincronizacao.md);
 //  - notificarSolicitacaoCriada e notificarSolicitacaoAtualizada (triggers de solicitacoes):
 //    enviam push FCM por FID (Spec 25).
 import { initializeApp } from 'firebase-admin/app'
 import { getFirestore } from 'firebase-admin/firestore'
 import { getMessaging } from 'firebase-admin/messaging'
-import { onCall } from 'firebase-functions/v2/https'
 import { onDocumentCreated, onDocumentUpdated } from 'firebase-functions/v2/firestore'
 import { logger } from 'firebase-functions'
-import { CAP } from './claims.js'
-import { criarHandler } from './usuarios/endpoints.js'
-import { sincronizarClaimsDoUsuario } from './usuarios/sincronizarClaims.js'
 import {
   calcularIdadeEventoMs,
   classificarEvento,
@@ -23,13 +17,6 @@ import {
 import { criarAdaptadores } from './notificacoesAdaptadores.js'
 
 initializeApp()
-
-export const syncClaimsFromUsuario = onCall(
-  criarHandler({
-    capabilitiesAceitas: [CAP.USUARIOS_GERENCIAR],
-    caso: sincronizarClaimsDoUsuario,
-  }),
-)
 
 export {
   usuariosAlterarStatus,

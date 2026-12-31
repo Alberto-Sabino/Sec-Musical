@@ -181,8 +181,8 @@ Coisas que você vai encontrar e é bom seguir para manter a consistência:
 - **Autorização por capabilities (Spec 23).** O Firestore autoriza lendo o mapa
   `usuarios/{uid}.capabilities`. O Storage **não lê o Firestore**, então autoriza
   por Custom Claims no token: `ativo`, `ids_setor` e `caps` (lista de capabilities),
-  provisionados pela Cloud Function `syncClaimsFromUsuario` (e injetados pelo seeder
-  no emulador). Não há mais `nivel_acesso`/`admin_global`. Capability ausente =
+  gravados pelas callables `usuarios*` (`sincronizarConta` em
+  `functions/usuarios/operacaoSensivel.js`) e injetados pelo seeder no emulador. Não há mais `nivel_acesso`/`admin_global`. Capability ausente =
   negado (fail-closed).
 - **Notificações push (Spec 25).** O envio é feito só por Cloud Functions
   (`functions/notificacoes.js` é puro e testável; `index.js` liga os triggers). No

@@ -6,7 +6,7 @@
 // sendo exclusivamente o mapa efetivo `usuarios/{uid}.capabilities` + `ids_setor`.
 //
 // Módulo puro (sem SDK, Vue ou alias), importável pelo frontend, pelos testes e
-// pelo script operacional functions/criar-usuario.mjs.
+// pelo seed do emulador.
 //
 // Regra: cada preset enumera EXPLICITAMENTE as capabilities ativadas. Não usar
 // TODAS_CAPABILITIES como concessão automática: uma capability futura nasce

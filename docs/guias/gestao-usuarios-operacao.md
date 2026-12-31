@@ -7,7 +7,6 @@ Referência operacional da fundação que a interface da Spec 28 vai consumir. A
 | Peça | Onde | Função |
 |---|---|---|
 | Callables `usuarios*` | `functions/usuarios/endpoints.js` (`southamerica-east1`) | Listar, detalhar, criar, editar, alterar status, consultar/retomar operação e listar setores elegíveis |
-| `syncClaimsFromUsuario` | `functions/index.js` (`us-central1`, mesmo nome) | Passa a exigir `usuarios_gerenciar`, alvo no escopo e sem operação pendente |
 | Barreira de sessão | `usuarios/{uid}.sessao_valida_desde` + Rules | O token só vale se `auth_time > sessao_valida_desde` (Firestore e Storage) |
 | Governança | `governanca/usuarios` | Total de gestores ativos (nunca abaixo de 1) |
 | Operações | `usuarios_operacoes/{id_operacao}` | Idempotência e estado de cada operação sensível |
@@ -24,7 +23,7 @@ A tela fica em `/usuarios` (`src/modulos/usuarios/`). Acesso por `usuarios_ver` 
 
 - Lista: usuários que compartilham ao menos um setor com o executor (`array-contains-any`), paginada por cursor, ordenável no servidor por `nome_completo`, `cargo` ou `ativo` (asc/desc, desempate pelo id), sem e-mail, celular, capabilities nem setores. Documentos sem o campo ordenado não aparecem naquela ordenação (confira `cargo` nos usuários legados antes de publicar).
 - Detalhe e gestão: basta o alvo ter ao menos um setor em comum com o executor, mesmo que tenha outros setores fora do alcance dele. O detalhe mostra todos os setores do alvo, com nome.
-- Os setores de um usuário existente não são editáveis pelo módulo (o servidor recusa `ids_setor` na edição). Se for preciso mudar, edite `usuarios/{uid}.ids_setor` no Firestore e sincronize os claims com `syncClaimsFromUsuario`. Na criação, os setores escolhidos precisam estar todos entre os do executor.
+- Os setores de um usuário existente não são editáveis pelo módulo (o servidor recusa `ids_setor` na edição). Se for preciso mudar, edite `usuarios/{uid}.ids_setor` no Firestore e ajuste os claims `ids_setor` e `caps` do usuário no Auth (a callable `syncClaimsFromUsuario` foi removida; não há mais ferramenta para isso). Na criação, os setores escolhidos precisam estar todos entre os do executor.
 - `usuarios_ver` só lista: não há detalhe nem ação.
 
 ## Fluxo de uma operação sensível
@@ -74,7 +73,7 @@ Completa `sessao_valida_desde: 0` e `operacao_pendente: null` nos usuários que 
 
 1. Spec 26 publicada (ou sequência equivalente) e conferência dos documentos de usuário.
 2. Cadastrar o primeiro gestor pelo Console.
-3. Publicar os índices novos (`usuarios`: `ids_setor` + `nome_completo`/`cargo`/`ativo`, ASC e DESC) e as Functions (callables novas e `syncClaimsFromUsuario` restrita). As Rules antigas continuam: nada fica permissivo.
+3. Publicar os índices novos (`usuarios`: `ids_setor` + `nome_completo`/`cargo`/`ativo`, ASC e DESC) e as Functions (callables novas). As Rules antigas continuam: nada fica permissivo.
 4. Bootstrap (simulação, conferir, `--aplicar`).
 5. Conceder ao agente de serviço do Storage o papel de acesso ao Firestore para Rules (**autorização específica**, ver abaixo) e publicar as Rules do Firestore e do Storage. Hosting por último.
 6. Smoke com contas sintéticas: criar usuário, trocar senha, editar e-mail, remover capability (sessão antiga em dois dispositivos cai), desativar, tentar desativar o último gestor, recuperar uma operação pendente.

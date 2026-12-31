@@ -45,9 +45,7 @@ Storage `9199`.
 > As Cloud Functions (`functions/`) são copiadas e têm as dependências
 > instaladas **dentro da imagem** (`Dockerfile.emuladores`). Ao alterar o código
 > em `functions/`, refazer o build: `docker compose up -d --build emuladores`.
-> A callable `syncClaimsFromUsuario` fica em
-> `http://127.0.0.1:5001/sec-musical-mvp/us-central1/syncClaimsFromUsuario`. Os
-> triggers de notificação são declarados pelo mesmo pacote e o emulador de Functions
+> Os triggers de notificação são declarados pelo mesmo pacote e o emulador de Functions
 > os carrega; o envio real exige o FCM, que não tem emulador (ver a seção de
 > notificações abaixo). Não testei a execução desses triggers no emulador.
 Persistência: os dados são mantidos entre reinícios num volume Docker

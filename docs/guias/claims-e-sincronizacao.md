@@ -47,6 +47,8 @@ Não usar nomes reservados de OIDC (`sub`, `iat`, `iss`, etc.).
 
 ## 2) Como sincronizar claims (produção)
 
+> **Descontinuado.** A callable `syncClaimsFromUsuario` foi removida do código. Os claims passam a ser gravados pelas callables `usuarios*` (`sincronizarConta`, ao concluir cada operação sensível). Remover a função publicada: `firebase functions:delete syncClaimsFromUsuario --region us-central1`. O texto abaixo é histórico.
+
 A sincronização é feita pela Cloud Function callable **`syncClaimsFromUsuario`**
 (`functions/index.js`).
 
@@ -168,6 +170,8 @@ a futura A2). Procedimento autorizado, no Console/Cloud Shell:
 3. O usuário precisa renovar o token (§3: sair e entrar, ou `getIdToken(true)`). O
    Firestore passa a valer na hora; o Storage só obedece ao novo token após o refresh
    (não há revogação instantânea).
+
+> **Descontinuado.** O script `functions/criar-usuario.mjs` foi removido; a criação de usuários é feita pelo módulo de gestão de usuários. O texto abaixo é histórico.
 
 **Script de criação (`functions/criar-usuario.mjs`, não versionado).** Cria somente
 contas novas (nunca edita nem apaga existentes). Execução manual no Cloud Shell:

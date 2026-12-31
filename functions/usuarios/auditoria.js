@@ -9,7 +9,6 @@ export const ACAO_AUDITORIA_USUARIO = Object.freeze({
   CONCLUIDA: 'concluida',
   ABANDONADA: 'abandonada',
   CADASTRO_EDITADO: 'cadastro_editado',
-  CLAIMS_SINCRONIZADOS: 'claims_sincronizados',
 })
 
 export function registrarEventoNaTransacao({ transacao, db, evento }) {
@@ -24,16 +23,4 @@ export function registrarEventoNaTransacao({ transacao, db, evento }) {
     registrado_em: FieldValue.serverTimestamp(),
     versao_esquema: VERSAO_ESQUEMA_AUDITORIA,
   })
-}
-
-export async function registrarEvento({ db, evento }) {
-  await db
-    .collection(COLECAO_USUARIOS)
-    .doc(evento.alvo_uid)
-    .collection('auditoria')
-    .add({
-      ...evento,
-      registrado_em: FieldValue.serverTimestamp(),
-      versao_esquema: VERSAO_ESQUEMA_AUDITORIA,
-    })
 }
