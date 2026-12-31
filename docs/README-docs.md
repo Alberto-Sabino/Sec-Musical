@@ -90,9 +90,7 @@ evoluções.
 Runbooks e referências operacionais:
 
 - `setup-local.md` — como rodar o projeto localmente (emuladores via Docker, seeds, testes).
-- `guia-publicacao-piloto.md` — runbook de publicação e ativação do Billing (deploys restantes).
 - `gestao-usuarios-operacao.md` — fundação de gestão de usuários (Spec 27): contrato, runbooks (bootstrap, operação pendente), ordem de publicação, IAM, rollback e limites.
-- `guia-publicacao-v2.md` — roteiro da publicação da Spec 25 (notificações FCM) e do upgrade de base: regressão local, console, deploy, teste em produção e reversão.
 - `claims-e-sincronizacao.md` — Custom Claims do Storage: o que são, como sincronizar e depurar.
 - `analytics-eventos.md` — eventos GA4, parâmetros e relatórios sugeridos.
 - `piloto-seed-dados.md` — estrutura exata dos documentos iniciais (contrato de dados).

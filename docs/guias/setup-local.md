@@ -24,7 +24,7 @@ Ver `.env.example`. Em desenvolvimento só existe uma variável:
 - Service Worker e Push exigem contexto seguro: funcionam em `http://localhost` e HTTPS. Acessando por IP da rede em HTTP, o app detecta a falta de suporte e não registra nada.
 - O Service Worker é o arquivo estático `public/firebase-messaging-sw.js`. Ele guarda a configuração pública do app web e a versão do SDK (`importScripts` do compat). Ao mudar a versão de `firebase` no `package-lock.json` ou as chaves do `.env.prod`, atualize o arquivo: `npm run test:unit` falha se divergirem (`tests/unit/serviceWorkerFcm.test.js`).
 - Os triggers (`notificarSolicitacaoCriada` e `notificarSolicitacaoAtualizada`) ficam na região `southamerica-east1` e usam `firebase-admin` 14, que exige Node >= 22.
-- O **disparo** dos triggers não é validável no emulador: o `firebase-tools` 13.29.1 matava a função ao invocá-la (chamava `functions.config()`, removido no `firebase-functions` 7). A imagem dos emuladores usa agora o `firebase-tools` 16.0.1. O disparo e o envio são validados pelo smoke em produção (`guia-publicacao-v2.md` Parte D). Detalhes: Spec 25 §11.4.
+- O **disparo** dos triggers não é validável no emulador: o `firebase-tools` 13.29.1 matava a função ao invocá-la (chamava `functions.config()`, removido no `firebase-functions` 7). A imagem dos emuladores usa agora o `firebase-tools` 16.0.1. O disparo e o envio são validados pelo smoke em produção. Detalhes: Spec 25 §11.4.
 
 ## Executar a aplicação
 ```bash

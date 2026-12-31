@@ -143,4 +143,4 @@ graph LR
     D --> I
 ```
 
-Publicação: `docs/guias/guia-publicacao-v2.md`. Estado do que já está em produção: `docs/decisoes/status-execucao.md`.
+Publicação: `docs/guias/gestao-usuarios-operacao.md`. Estado do que já está em produção: `docs/decisoes/status-execucao.md`.

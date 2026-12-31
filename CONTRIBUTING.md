@@ -207,8 +207,8 @@ Coisas que você vai encontrar e é bom seguir para manter a consistência:
   derrubar, importa ao subir). Para começar limpo, remova o volume — ver
   `docs/guias/setup-local.md`.
 - **Publicação.** Storage e a callable de claims já estão em produção; as funções de
-  notificação e as callables `usuarios*` ainda não. Estado: `docs/decisoes/status-execucao.md`. Roteiro:
-  `docs/guias/guia-publicacao-v2.md`.
+  notificação e as callables `usuarios*` ainda não. Estado: `docs/decisoes/status-execucao.md`. Ordem de
+  publicação das callables de usuários: `docs/guias/gestao-usuarios-operacao.md`.
 
 ## Como evoluir (autorização e novos recursos)
 

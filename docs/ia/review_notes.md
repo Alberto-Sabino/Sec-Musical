@@ -36,7 +36,7 @@ Nenhum conflito foi encontrado entre os arquivos de `docs/ia/` e o `CONTRIBUTING
 | `notificacoes.js` (montagem de mensagem e lotes) | Eventos, destinatários e limites lidos. Corpo e título exatos não | O arquivo e a Spec 25 |
 | Contrato de dados completo | Derivado das Rules e do código, não do documento mestre | `docs/master/documento-tecnico-mestre-portal-musical-mvp.md` |
 | `tests/` | Só a estrutura e os nomes dos arquivos | `tests/unit`, `tests/regras`, `tests/integracao` |
-| Publicação e IAM | Não detalhados | `docs/guias/guia-publicacao-v2.md`, `gestao-usuarios-operacao.md` |
+| Publicação e IAM | Não detalhados | `gestao-usuarios-operacao.md` |
 
 ## Recomendações
 
